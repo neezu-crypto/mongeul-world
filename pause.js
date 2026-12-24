@@ -1,6 +1,6 @@
 // Esc 메뉴: 게임 설정, 단축키, 기록. 설정은 이 브라우저에만 저장한다.
-import { LOCAL, SERVER } from './where.js?v=191';
-import { MULTI } from './save.js?v=191';
+import { LOCAL, SERVER } from './where.js?v=193';
+import { MULTI } from './save.js?v=193';
 const KEY = 'fow:settings:v1';
 const BASE = { all: 100, music: 100, fx: 100, sens: 100, invert: false, fov: 68, quality: 2, hud: true, cast: false, seat: false };
 const RANGE = { all: [0, 100], music: [0, 100], fx: [0, 100], sens: [30, 250], fov: [50, 90], quality: [0, 2] };
@@ -67,7 +67,7 @@ export function createPause(g) {
     out.push(make('p', 'fine', '숨기면 내 화면에서만 사라져요. 상대에게는 알려지지 않고, 다음에 만나도 이어져요.'));
     if (!L.length) out.push(make('p', '', '지금은 함께 있는 사람이 없어요'));
     for (const q of L) {
-      const r = make('div', 'setRow palRow'), n = make('span', '', `${q.icon} ${q.name}${q.far ? ' · 숨김' : ''}`), c = make('span', 'choice'); c.append(btn(`f${q.id}`, q.far ? '다시 보기' : '숨기기', () => g.pals.far(q.id, !q.far)), btn(`r${q.id}`, '신고', () => { ask = ask === q.id ? -1 : q.id; people(); }, ask === q.id)); r.append(n, c); out.push(r);
+      const r = make('div', 'setRow palRow'), n = make('span', '', `${q.icon} ${q.name}${q.far ? ' · 숨김' : ''}`), c = make('span', 'choice'); c.append(btn(`f${q.id}`, q.far ? '다시 보기' : '숨기기', () => g.pals.far(q.id, !q.far)), btn(`r${q.id}`, '신고', () => { ask = ask === q.id ? -1 : q.id; people(); }, ask === q.id)); if (g.pals.boss()) c.append(btn(`p${q.id}`, '권한', () => g.pals.perms(q.id))); r.append(n, c); out.push(r);
       if (ask === q.id) { const w = make('div', 'palWhy'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '신고하는 까닭'); for (const [k, [icon, text]] of Object.entries(g.pals.why())) w.append(btn(`w${k}`, `${icon} ${text}`, () => { g.pals.report(q.id, k); ask = -1; people(); })); out.push(w); }
     }
     pals.replaceChildren(...out); if (keep) (pals.querySelector(`[data-k="${keep}"]`) || $('pauseGo')).focus({ preventScroll: true });

@@ -1,5 +1,5 @@
 // 케이블카: 줄의 모양과 곤돌라의 때. 모두 같은 시계로 돌아서, '시작한 뒤 지난 시간'만 알면 누구나 같은 자리를 계산한다. 화면과 서버가 같이 쓴다.
-import { ROPE } from './shared.js?v=191';
+import { ROPE } from './shared.js?v=193';
 const { LANE, HANG, ZONE, stops, posts } = ROPE, FAST = 5.5, SLOW = 0.85, PULL = 0.7, STEP = 0.5;
 /** 줄이 지나는 점 [x, z, 높이, 처짐 없음]. 역 안은 반듯하고, 기둥 사이는 살짝 처진다 */
 function lane(side) {

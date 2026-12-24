@@ -1,10 +1,10 @@
 // 썰매: 제작대에서 만들어 눈섬 언덕을 미끄러져 내려온다. 몽실이는 앞자리에 탄다. 앞이 -z, 눈에 닿는 날이 y=0
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, coldAt, seaEdge } from './shared.js?v=191';
-import { MULTI, store } from './save.js?v=191';
-import { season } from './season.js?v=191';
-import { bus } from './bus.js?v=191';
-const PI = Math.PI, TAU = PI * 2, KEY = 'fow:sled:v1', PUSH = 3.4, TOP = 13.4, REACH = 2.4, LIFT = 0.3, H = 1 / 120, HILL = SNOW.hill, FROM = HILL.z + 2, TO = HILL.z + HILL.len;
+import { SNOW, coldAt, seaEdge } from './shared.js?v=193';
+import { MULTI, store } from './save.js?v=193';
+import { season } from './season.js?v=193';
+import { bus } from './bus.js?v=193';
+const PI = Math.PI, TAU = PI * 2, KEY = 'fow:sled:v1', PUSH = 6.8, TOP = 26.8, REACH = 2.4, LIFT = 0.3, H = 1 / 120, HILL = SNOW.hill, FROM = HILL.z + 2, TO = HILL.z + HILL.len;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
 export function createSled(g) {
@@ -25,7 +25,7 @@ export function createSled(g) {
   let mine = null; const N = 12, shade = new THREE.InstancedMesh(g.flat, g.shadeMat, N); shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; scene.add(shade); let shades = 0;
   function pose(M, x, y, z, dir, sp, w, dt) {
     const c = g.camera.position; M.root.visible = Math.hypot(x - c.x, z - c.z) < g.far() + 4; if (!M.root.visible) return; const s = Math.sin(dir), k = Math.cos(dir), a = g.groundAt(x - s * 0.7, z - k * 0.7), b = g.groundAt(x + s * 0.7, z + k * 0.7);
-    M.root.position.set(x, Math.abs(y - (a + b) / 2) < 0.5 ? (a + b) / 2 : y, z); M.root.rotation.y = dir; M.root.rotation.x = Math.abs(a - b) < 1.6 ? Math.atan2(a - b, 1.4) : 0; M.tilt += (cl(w * sp * 0.02, -0.2, 0.2) * (calm ? 0.4 : 1) - M.tilt) * (1 - Math.exp(-dt * 8)); M.root.rotation.z = M.tilt; if (shades < N) { shade.setMatrixAt(shades, g.layFlat(x, z, 0.85, M.root.position.y)); shades += 1; }
+    M.root.position.set(x, Math.abs(y - (a + b) / 2) < 0.5 ? (a + b) / 2 : y, z); M.root.rotation.y = dir; M.root.rotation.x = Math.abs(a - b) < 1.6 ? Math.atan2(a - b, 1.4) : 0; M.tilt += (cl(w * sp * 0.005, -0.2, 0.2) * (calm ? 0.4 : 1) - M.tilt) * (1 - Math.exp(-dt * 8)); M.root.rotation.z = M.tilt; if (shades < N) { shade.setMatrixAt(shades, g.layFlat(x, z, 0.85, M.root.position.y)); shades += 1; }
   }
 
   // ───────── 타기·내리기 ─────────
@@ -44,9 +44,9 @@ export function createSled(g) {
   const out = { vx: 0, vz: 0, w: 0 }; let rest = 0;
   function step(dt, mx, mz, on) {
     if (dt <= 0) return out; if (lx !== null) v = Math.min(v, Math.hypot(player.x - lx, player.z - lz) / out.dt + 0.4 + v * 0.06); lx = player.x; lz = player.z; out.dt = dt;
-    const d = on ? turnTo(S.dir, Math.atan2(-mx, -mz)) : 0, back = on && Math.abs(d) > 2.1, sx = Math.sin(S.dir), sz = Math.cos(S.dir), slope = cl((g.groundAt(player.x + sx * 0.7, player.z + sz * 0.7) - g.groundAt(player.x - sx * 0.7, player.z - sz * 0.7)) / 1.4, -0.6, 0.6), bare = coldAt(player.x, player.z) < 0.5;
-    let w = back ? (v < 0.6 ? cl(d * 3, -1, 1) * 1.8 : 0) : cl(d * 3, -1, 1) * (2.4 / (1 + v * 0.1)); if (Math.abs(w * dt) > Math.abs(d)) w = d / dt; S.dir += w * dt; out.w = w;
-    rest += dt; while (rest >= H) { rest -= H; let a = slope * 9.8 - 0.012 * v * v - Math.abs(w) * v * 0.12; if (on && !back && v < PUSH) a += 3.6 * Math.max(0, Math.cos(d)); if (back) a -= 7; if (bare) a -= 12; const rub = 0.42 * H; v += a * H; v = v > rub ? v - rub : 0; if (v > TOP) v = TOP; }
+    const d = on ? turnTo(S.dir, Math.atan2(-mx, -mz)) : 0, back = on && Math.abs(d) > 2.1, /* 2배 빠르기: 힘은 모두 4배, 도는 빠르기는 2배라 지나는 길과 멈추는 자리는 예전과 같다 */ sx = Math.sin(S.dir), sz = Math.cos(S.dir), slope = cl((g.groundAt(player.x + sx * 0.7, player.z + sz * 0.7) - g.groundAt(player.x - sx * 0.7, player.z - sz * 0.7)) / 1.4, -0.6, 0.6), bare = coldAt(player.x, player.z) < 0.5;
+    let w = back ? (v < 1.2 ? cl(d * 3, -1, 1) * 3.6 : 0) : cl(d * 3, -1, 1) * (4.8 / (1 + v * 0.05)); if (Math.abs(w * dt) > Math.abs(d)) w = d / dt; S.dir += w * dt; out.w = w;
+    rest += dt; while (rest >= H) { rest -= H; let a = slope * 39.2 - 0.012 * v * v - Math.abs(w) * v * 0.12; if (on && !back && v < PUSH) a += 14.4 * Math.max(0, Math.cos(d)); if (back) a -= 28; if (bare) a -= 48; const rub = 1.68 * H; v += a * H; v = v > rub ? v - rub : 0; if (v > TOP) v = TOP; }
     out.vx = -Math.sin(S.dir) * v; out.vz = -Math.cos(S.dir) * v; return out;
   }
   /** 출발 깃발에서 도착 깃발까지. 내 최고 기록만 남긴다 */

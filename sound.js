@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=191'; import * as nat from './natsound.js?v=191'; import { createRoofRain } from './roofrain.js?v=191';
+import * as rec from './cooksound.js?v=193'; import * as nat from './natsound.js?v=193'; import { createRoofRain } from './roofrain.js?v=193';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -239,7 +239,7 @@ export function bikeRoll(v, on = '') {
 let sledS = null, sledF, sledG;
 /** 썰매 날이 눈을 스치는 소리. v: 빠르기(0이면 그침) */
 export function sledRoll(v) {
-  if (!ctx || (!sledS && v < 0.3)) return; const at = ctx.currentTime, u = Math.min(1, v / 13);
+  if (!ctx || (!sledS && v < 0.3)) return; const at = ctx.currentTime, u = Math.min(1, v / 26);
   if (!sledS) { sledS = ctx.createBufferSource(); sledS.buffer = noiseBuf; sledS.loop = true; sledF = ctx.createBiquadFilter(); sledF.type = 'bandpass'; sledF.Q.value = 0.5; sledG = ctx.createGain(); sledG.gain.value = 0; sledS.connect(sledF); sledF.connect(sledG); sledG.connect(nature); sledS.start(); }
   sledF.frequency.setTargetAtTime(900 + u * 1500, at, 0.15); sledG.gain.setTargetAtTime(v < 0.3 || mode === 2 ? 0 : 0.04 + u * 0.15, at, 0.15);
 }
