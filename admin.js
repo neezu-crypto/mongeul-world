@@ -1,6 +1,6 @@
 // 관리 화면만 여는 쪽. 월드의 자리를 차지하지 않는다.
-import { SOCKET } from './where.js?v=187';
-import { settings } from './pause.js?v=187'; import { createDesk } from './desk.js?v=187'; import { prepare, testServer } from './login.js?v=187'; import { BYE } from './shared.js?v=187';
+import { SOCKET } from './where.js?v=188';
+import { settings } from './pause.js?v=188'; import { createDesk } from './desk.js?v=188'; import { prepare, testServer } from './login.js?v=188'; import { BYE } from './shared.js?v=188';
 const $ = (id) => document.getElementById(id), state = (t) => { $('state').textContent = t; }; let ws = null, hi = null, again = 0, wait = 1500;
 setInterval(() => { if (ws?.readyState === 1) ws.send('{"t":"k"}'); }, 55000);
 const desk = createDesk($('desk'), (o) => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); }, true, () => settings.cast);

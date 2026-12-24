@@ -2,8 +2,8 @@
 //  팬페이지 등 같은 주소의 다른 서비스에서 이미 로그인했으면 저절로 이어진다. 계정 기록을 지운 사람은 다시 로그인을 누를 때까지 잇지 않는다.
 //  로그인하면 가방·도감·일기 등을 계정에도 보관한다: 바뀐 것이 있을 때만, 3분에 한 번까지. 사진은 보내지 않는다.
 //  서로 다른 두 기록이 만나면 저절로 합치거나 지우지 않고 어느 쪽을 쓸지 묻는다. 바뀌기 전 기록은 한 벌 남긴다.
-import { SERVER } from './where.js?v=187';
-import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=187'; import { prepare, session } from './login.js?v=187';
+import { SERVER } from './where.js?v=188';
+import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=188'; import { prepare, session } from './login.js?v=188';
 const LINK = 'fow:cloud:v1', BEFORE = 'fow:before:v1', GUEST = 'fow:guest:v1', SOLO = 'fow:solo:v1', SEEN = 'fow:seen:v1', GAP = 180000, $ = (id) => document.getElementById(id);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
 /** 로그인 없이 함께하기에 들어갈 때의 열쇠. 이 브라우저에만 있고 기록 파일에는 넣지 않는다 */

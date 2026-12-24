@@ -5,6 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://developers.kakao.com https://t1.kakaocdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://stimg.sooplive.com; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://mongeul-world.neezu-crypto.workers.dev wss://mongeul-world.neezu-crypto.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://us-central1-soop-stock-market.cloudfunctions.net https://soop-stock-market-default-rtdb.firebaseio.com https://*.kakao.com https://www.gstatic.com https://apis.google.com; frame-src https://soop-stock-market.firebaseapp.com https://*.kakao.com; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>느릿느릿 몽글월드</title>
+<meta name="description" content="천천히 걷고, 낚시하고, 집을 꾸미고, 친구들과 함께 노는 3D 산책 게임. 설치와 로그인 없이 컴퓨터 브라우저에서 바로 놀 수 있어요.">
+<link rel="canonical" href="https://neezu-crypto.github.io/mongeul-world/">
+<link rel="icon" type="image/svg+xml" href="vendor/mongsil.svg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="느릿느릿 몽글월드"><meta property="og:title" content="느릿느릿 몽글월드"><meta property="og:description" content="천천히 걷고, 낚시하고, 집을 꾸미고, 친구들과 함께 노는 3D 산책 게임. 설치와 로그인 없이 컴퓨터 브라우저에서 바로 놀 수 있어요."><meta property="og:url" content="https://neezu-crypto.github.io/mongeul-world/"><meta property="og:image" content="https://neezu-crypto.github.io/mongeul-world/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="풀밭에 텐트와 모닥불이 있는 몽글월드 쉼터"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   @font-face { font-family: "Gowun Dodum"; src: url("vendor/GowunDodum-Regular.woff2") format("woff2"); font-display: swap; }
@@ -29,7 +33,7 @@
   #hint.gone, .quiet #status { opacity: 0; }
   #clickHint { bottom: 48%; left: 50%; transform: translateX(-50%); font-size: 19px; padding: 12px 28px; display: none; }
   #loading { position: fixed; inset: 0; z-index: 56; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(#cfe8f7, #fdf1e2 62%, #dcebc4); color: #5d3f31; text-align: center; transition: opacity .5s; } #loading.gone { opacity: 0; pointer-events: none; }
-  #loading h1 { margin: 10px 0 0; font-size: 34px; font-weight: 400; } #loading p { margin: 4px 0; font-size: 17px; } #loading .late { font-size: 14px; opacity: 0; animation: lateIn .5s 20s forwards; }
+  #loading h1 { margin: 10px 0 0; font-size: 34px; font-weight: 400; } #loading p { margin: 4px 0; font-size: 17px; } #loading .startRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; } #loading .late { font-size: 14px; opacity: 0; animation: lateIn .5s 20s forwards; }
   #loading .puff { transform-origin: 50% 100%; animation: puff 1.1s ease-in-out infinite alternate; } #loading .dots i { display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: currentColor; animation: dot 1.2s infinite; } #loading .dots i:nth-child(2) { animation-delay: .2s; } #loading .dots i:nth-child(3) { animation-delay: .4s; }
   @keyframes puff { from { transform: translateY(0) scale(1.03, .97); } to { transform: translateY(-9px) scale(.98, 1.03); } } @keyframes dot { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } } @keyframes lateIn { to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { #loading .puff, #loading .dots i { animation: none; } #loading { transition: none; } }
@@ -438,6 +442,6 @@
   </div>
 </div>
 
-<script type="module" src="game.js?v=187"></script>
+<script type="module" src="start.js?v=188"></script>
 </body>
 </html>

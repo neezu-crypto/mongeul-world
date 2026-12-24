@@ -1,14 +1,14 @@
 // 집짓기: 집은 한 번에 한 채만 둔다(새로 지으려면 먼저 허문다). 도면을 고르고, 자리를 잡고, 재료를 넣어 터 → 뼈대 → 벽 → 지붕 순서로 올린다. 완공하면 들어가 살 수 있다.
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, STEP, createKit } from './housekit.js?v=187';
-import { createRooms } from './housein.js?v=187';
-import './homes.js?v=187'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
-import { FURNI, COLORS, YARD, painter } from './furni.js?v=187';
-import { season } from './season.js?v=187';
+import { PLANS, STEP, createKit } from './housekit.js?v=188';
+import { createRooms } from './housein.js?v=188';
+import './homes.js?v=188'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
+import { FURNI, COLORS, YARD, painter } from './furni.js?v=188';
+import { season } from './season.js?v=188';
 const FURNI_ORDER = Object.keys(FURNI), ROOM_MAX = 26, TABS = ['가구', '바닥·화분', '벽·창문'];
-import { store, load, MULTI } from './save.js?v=187';
-import { cleanHome, isleAt } from './shared.js?v=187';
-import { nearby } from './nearby.js?v=187';
+import { store, load, MULTI } from './save.js?v=188';
+import { cleanHome, isleAt } from './shared.js?v=188';
+import { nearby } from './nearby.js?v=188';
 const KEY = 'fow:home:v1', MAX = 1, HOLD = 2 /* 짓는 것은 한 채, 선물받은 집까지는 두 채 */, ORDER = Object.keys(PLANS), TURN = Math.PI / 6, PIECE = (n) => ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function createHouse(g) {

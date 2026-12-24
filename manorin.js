@@ -1,9 +1,9 @@
 // 대저택의 실내: 1층과 2층이 한 덩어리로 이어지고, 가운데 계단을 진짜로 걸어 오르내린다.
 //  좌표는 저택 가운데가 (0, 0), 현관이 +z, 1층 바닥이 y=0. 바깥 모양(manor.js)과 크기가 같아 창밖 풍경도 제자리에 있다
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=187';
-import { FURNI } from './furni.js?v=187';
-import { ROOMS, hearth, frameOf, doorIn } from './housein.js?v=187';
+import { slab, arch } from './housekit.js?v=188';
+import { FURNI } from './furni.js?v=188';
+import { ROOMS, hearth, frameOf, doorIn } from './housein.js?v=188';
 const PI = Math.PI, H = 3.6 /* 한 층 높이 */, C = 3.4 /* 천장 */, T = 0.12, DOOR = 1.5, DH = 2.4;
 export const FLOOR = H, HALF = [12, 8];
 const WOOD = 0xe0b182, DARK = 0xc48f62, CREAM = 0xfff6ea, GOLD = 0xf6cf6a;
