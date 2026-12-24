@@ -1,5 +1,5 @@
 // 숨바꼭질: 친구가 된 몽실이가 나무 뒤에 숨고, 웃음소리와 살짝 내민 얼굴을 따라 찾는다. 지는 일은 없다.
-import { store } from './save.js?v=189';
+import { store } from './save.js?v=190';
 const KEY = 'fow:seek:v1', COUNT = 5.2, LONG = 110, R = (a, b) => a + Math.random() * (b - a);
 const FOUND = ['까르르 웃어요', '깜짝 놀라 폴짝 뛰어요', '들켰다며 품에 쏙 안겨요', '더 놀자고 빙글빙글 돌아요'];
 

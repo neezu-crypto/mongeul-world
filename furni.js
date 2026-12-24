@@ -1,6 +1,6 @@
 // 집 안 가구와 앞마당 장식의 모양. 가구는 +z가 앞, 바닥이 y=0. half: 바닥을 차지하는 절반 크기
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=189';
+import { slab, arch } from './housekit.js?v=190';
 const PI = Math.PI, WOOD = 0xe0b182, DARK = 0xc48f62, V2 = (a) => a.map((q) => new THREE.Vector2(...q));
 const ball = (b, x, y, z, sx, sy, sz, color, line = true) => b.put(0, 'plain', new THREE.SphereGeometry(1, 16, 10), { at: [x, y, z], scale: [sx, sy, sz], color, line });
 const cyl = (b, x, y, z, r0, r1, h, color, tex = 'plain', n = 22) => b.put(0, tex, new THREE.CylinderGeometry(r0, r1, h, n), { at: [x, y + h / 2, z], color });

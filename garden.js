@@ -1,7 +1,8 @@
 // 꽃밭: 주워 온 꽃·열매·버섯을 심고, 물을 주고, 거둔다. 시들거나 죽는 일은 없다.
 //  실제 시각으로 자라므로 게임을 꺼 두어도 자란다. 거둔 자리에는 뿌리가 남아 다시 핀다.
-import { bus } from './bus.js?v=189';
-import { load, store } from './save.js?v=189';
+import { bus } from './bus.js?v=190';
+import { load, store } from './save.js?v=190';
+import { MINE } from './shared.js?v=190';
 import * as THREE from './vendor/three.module.min.js';
 const KEY = 'fow:garden:v1', MIN = 60000, WET = 5 * MIN, BOOST = 3 * MIN;
 export const SPOT = { x: 11.25, z: 3 }, COLS = 4, ROWS = 3, GAP = 1.5;
@@ -176,22 +177,25 @@ export function createGarden(g) {
   function dig(p) {
     if (!p?.t) return false; const type = p.t, name = goods[type].name; if (bus.multi) { if (!bus.may('garden')) return false; if (!g.canHold(type)) { toast('🎒 가방이 가득 차서 파낼 수 없어요'); return false; } return bus.ask({ t: 'gd', a: 'dig', i: p.i }, { type }); } if (!g.give(type, false)) { toast('🎒 가방이 가득 차서 파낼 수 없어요'); return false; } Object.assign(p, { t: null, at: 0, b: 0, w: 0 }); checkAt = 0; save(); sound.garden('plant'); burst('puff', p, 7); toast(`${name}${josa(name)} 파내서 가방에 넣었어요`); return true;
   }
+  /** 남이 심은 꽃인가. 심은 사람이 없거나, 다 자라고 사흘이 지났으면 누구의 것도 아니다 */
+  const theirs = (p) => bus.multi && !!p.o && p.o !== bus.pid && Date.now() - p.at + p.b - span(p) < MINE.STALE;
   const ready = () => (last && g.count(last) > 0 ? last : null);
   /** 이 자리에서 할 수 있는 일. quick이면 고를 것 없이 바로 한다 */
   function menu(p) {
     if (!p.t) {
+      if (bus.multi && plots.filter((q) => q.t && q.o === bus.pid).length >= MINE.PLOTS) return { title: '🌱 빈 땅', note: `한 사람이 ${MINE.PLOTS}칸까지 심을 수 있어요`, quick: () => toast(`꽃밭에는 한 사람이 ${MINE.PLOTS}칸까지 심을 수 있어요`), opts: [] };
       const type = ready(), list = choices(), pick = () => g.openPicker(p); if (!list.length) return { title: '🌱 빈 땅', note: '들꽃이나 열매를 주워 오면 심을 수 있어요', quick: () => toast('들꽃이나 열매, 버섯을 주워 오면 심을 수 있어요'), opts: [] };
       if (!type) return { title: '🌱 빈 땅에 심기', note: '', quick: pick, opts: [] };
       return { title: '🌱 빈 땅', note: '', opts: [[goods[type].icon, `${goods[type].name} 심기`, () => plant(p, type)], ...(list.length > 1 ? [['🧺', '다른 것 심기', pick]] : [])] };
     }
     const s = stage(p), left = Math.max(1, Math.ceil((span(p) - (Date.now() - p.at + p.b)) / MIN)), title = `${goods[p.t].icon} ${goods[p.t].name}`, out = ['🧺', '파내서 가방에 넣기', () => dig(p)];
-    if (s === 2) return { title, note: '활짝', opts: [['✨', '거두기', () => harvest(p)], out] };
-    const dewy = g.count('dew') > 0 ? [['✨', '이슬 구슬 주기 (쑥쑥)', () => { if (!g.count('dew')) return; if (bus.multi) { if (!bus.may('garden')) return; g.take('dew'); const no = () => g.give('dew', false); if (!bus.ask({ t: 'gd', a: 'dew', i: p.i }, { no })) no(); return; } g.take('dew'); p.b += span(p) * 0.4; checkAt = 0; save(); sound.chime(false); burst('puff', p, 6); toast('이슬을 머금고 쑥 자랐어요'); }]] : []; const note = `${s ? (p.t === 'mushroom' ? '아기 버섯' : '봉오리') : '새싹'} · ${left}분쯤 뒤에 다 자라요`; return { title, note, opts: [wet(p) ? ['🌿', '그대로 두기', () => {}] : ['💧', '물 주기', () => water(p)], ...dewy, out] };
+    const far = theirs(p), may = !far || bus.can('estate'); if (s === 2) return { title, note: far ? '활짝 · 다른 사람이 심었어요' : '활짝', opts: far ? [['🌿', '구경하기', () => {}], ...(may ? [out] : [])] : [['✨', '거두기', () => harvest(p)], out] };
+    const dewy = g.count('dew') > 0 ? [['✨', '이슬 구슬 주기 (쑥쑥)', () => { if (!g.count('dew')) return; if (bus.multi) { if (!bus.may('garden')) return; g.take('dew'); const no = () => g.give('dew', false); if (!bus.ask({ t: 'gd', a: 'dew', i: p.i }, { no })) no(); return; } g.take('dew'); p.b += span(p) * 0.4; checkAt = 0; save(); sound.chime(false); burst('puff', p, 6); toast('이슬을 머금고 쑥 자랐어요'); }]] : []; const note = `${s ? (p.t === 'mushroom' ? '아기 버섯' : '봉오리') : '새싹'} · ${left}분쯤 뒤에 다 자라요${far ? ' · 다른 사람이 심었어요' : ''}`; return { title, note, opts: [wet(p) ? ['🌿', '그대로 두기', () => {}] : ['💧', '물 주기', () => water(p)], ...dewy, ...(may ? [out] : [])] };
   }
   /** 비가 꽃밭에 물을 준다 */
   function shower() { if (bus.multi) return 0; let n = 0; for (const p of plots) if (p.t && stage(p) !== 2 && !wet(p)) { p.w = Date.now() + WET; p.b += BOOST; n += 1; } if (n) { checkAt = 0; save(); } return n; }
-  // ── 함께 쓰는 꽃밭: 서버가 알려 준 대로 바꾼다. q = [무엇, 심은 지, 덤, 젖은 채 남은 시간]
-  function put(p, q) { if (q && goods[q[0]]) Object.assign(p, { t: q[0], at: Date.now() - q[1], b: q[2], w: q[3] ? Date.now() + q[3] : 0 }); else Object.assign(p, { t: null, at: 0, b: 0, w: 0 }); checkAt = 0; }
+  // ── 함께 쓰는 꽃밭: 서버가 알려 준 대로 바꾼다. q = [무엇, 심은 지, 덤, 젖은 채 남은 시간, 심은 사람]
+  function put(p, q) { if (q && goods[q[0]]) Object.assign(p, { t: q[0], at: Date.now() - q[1], b: q[2], w: q[3] ? Date.now() + q[3] : 0, o: q[4] || '' }); else Object.assign(p, { t: null, at: 0, b: 0, w: 0, o: '' }); checkAt = 0; }
   const remote = {
     all(l) { l.forEach((q, i) => plots[i] && put(plots[i], q)); },
     got(m) {

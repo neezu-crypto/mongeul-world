@@ -1,9 +1,9 @@
 // 나무 베기, 캠프파이어, 제작대와 만든 물건 놓기. 벤 나무는 그루터기에서 새싹이 나 사흘 뒤 다시 큰 나무가 된다.
-import { ART, picture, pictureURL } from './woodart.js?v=189';
-import { createPlay } from './woodplay.js?v=189';
-import { load, store } from './save.js?v=189';
-import { bus } from './bus.js?v=189';
-import { nearby } from './nearby.js?v=189'; import { MANOR, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=189';
+import { ART, picture, pictureURL } from './woodart.js?v=190';
+import { createPlay } from './woodplay.js?v=190';
+import { load, store } from './save.js?v=190';
+import { bus } from './bus.js?v=190';
+import { nearby } from './nearby.js?v=190'; import { MANOR, MINE, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=190';
 const KEY = 'fow:wood:v1', TREE = ['참나무', '참나무', '벚나무', '소나무', '단풍나무', '은행나무'], LEAF = ['leaf', 'leaf', 'petal', 'needle', 'red', 'gold'];
 const SPROUT = 0.6, GROWN = 3, BURN = 0.4, FUEL_MAX = 2, SAFE = 19;
 export const MATS = { stone: { name: '돌멩이', icon: '🪨', hint: '땅에 굴러다녀요' }, log: { name: '나무토막', icon: '🪵', hint: '돌멩이로 나무를 베면' }, acorn: { name: '도토리', icon: '🌰', hint: '참나무를 살살 흔들면' }, cone: { name: '솔방울', icon: '🌲', hint: '소나무를 살살 흔들면' }, dew: { name: '이슬 구슬', icon: '💧', hint: '비가 갠 풀밭에' } };
@@ -62,13 +62,13 @@ export function createWood(g) {
   // ── 떨어진 나무토막
   const logTex = texOf('log', [30, 78, 340, 228]), logMesh = pool(logTex, 80), LOG = 0.52, logs = [];
   const layLogs = () => { logs.forEach((p, i) => { p.index = i; const q = p.fly, s = p.s; if (q) { const k = Math.min(1, q.t / q.d); set(logMesh, i, q.x + (p.x - q.x) * k, p.y - 0.05 + Math.sin(k * 3.1416) * 1.5 + (k > 0.8 ? 0 : 0), q.z + (p.z - q.z) * k, s * p.aspect, s); } else set(logMesh, i, p.x, p.y - 0.05, p.z, s * p.aspect, s); }); logMesh.count = logs.length; logMesh.instanceMatrix.needsUpdate = true; };
-  function drop(x, z, from, id) { if (logs.length >= 80) return; const p = { type: 'log', id, once: true, mesh: logMesh, index: 0, x, z, y: g.groundAt(x, z), s: LOG, aspect: aspect(logTex), takenAt: 0, fly: from && !calm ? { x: from.x, z: from.z, t: 0, d: R(0.45, 0.7) } : null }; logs.push(p); g.pickups.push(p); }
+  function drop(x, z, from, id, till = 0) { if (logs.length >= 80) return; const p = { type: 'log', id, till, once: true, mesh: logMesh, index: 0, x, z, y: g.groundAt(x, z), s: LOG, aspect: aspect(logTex), takenAt: 0, fly: from && !calm ? { x: from.x, z: from.z, t: 0, d: R(0.45, 0.7) } : null }; logs.push(p); g.pickups.push(p); }
   for (const [x, z] of S.drops) drop(x, z); layLogs();
   //  함께하기: 가방에 먼저 담고 서버에 묻는다. 남이 먼저 주웠다면 도로 꺼낸다. held = 이미 담은 개수
   const owed = new Map(), lose = (p) => { p.takenAt = 1; for (const L of [logs, g.pickups]) { const i = L.indexOf(p); if (i >= 0) L.splice(i, 1); } };
   function claim(list, held = 0) { const ids = []; for (const [p, type] of list) { if (ids.length >= held && !g.hold(type)) break; ids.push(p.id); owed.set(p.id, type); } if (ids.length && !bus.post({ t: 'loot', ids })) { for (const id of ids) { g.take(owed.get(id)); owed.delete(id); } bus.toast('연결을 다시 잇는 중이에요. 잠시만 기다려 주세요'); return 0; } return ids.length; }
   /** 나무토막은 둘레 것을 한 번에 줍는다. 주운 개수를 돌려준다 */
-  function gather() { if (bus.multi) { const L = logs.filter((q) => dist(q, player) < 3.4).slice(0, 12), n = claim(L.map((p) => [p, 'log'])); for (const p of L.slice(0, n)) lose(p); layLogs(); return n; } let n = 0; for (const p of logs.filter((q) => dist(q, player) < 3.4)) { if (!g.hold('log')) break; n += 1; p.takenAt = 1; logs.splice(logs.indexOf(p), 1); g.pickups.splice(g.pickups.indexOf(p), 1); } layLogs(); save(); return n; }
+  function gather() { if (bus.multi) { const L = logs.filter((q) => dist(q, player) < 3.4 && !(q.till > performance.now())).slice(0, 12), n = claim(L.map((p) => [p, 'log'])); for (const p of L.slice(0, n)) lose(p); layLogs(); return n; } let n = 0; for (const p of logs.filter((q) => dist(q, player) < 3.4)) { if (!g.hold('log')) break; n += 1; p.takenAt = 1; logs.splice(logs.indexOf(p), 1); g.pickups.splice(g.pickups.indexOf(p), 1); } layLogs(); save(); return n; }
 
   // ── 나무
   const stumpMesh = pool(texOf('stump', [40, 60, 320, 342]), 240);
@@ -76,7 +76,7 @@ export function createWood(g) {
   const grownK = (i) => { const a = S.days - S.felled[i]; return a < SPROUT ? 0 : a >= GROWN ? 1 : 0.13 + 0.87 * ((a - SPROUT) / (GROWN - SPROUT)) ** 1.25; };
   function growTrees() {
     const list = Object.keys(S.felled), extra = list.length - 240; if (extra > 0) for (const i of list.sort((a, b) => S.felled[a] - S.felled[b]).slice(0, extra)) S.felled[i] = -99; let n = 0;
-    for (const i of Object.keys(S.felled)) { const tr = trees[i], k = grownK(i); if (k !== tr.k) { tr.k = k; setTree(tr, k); } if (k >= 1) { delete S.felled[i]; continue; } if (k < 0.45 && !(C && C.tr === tr)) { const s = 0.62 + tr.s * 0.03; set(stumpMesh, n++, ...((p) => [p[0], tr.h - 0.06, p[1]])(toCam(tr.x, tr.z, 0.05)), s * 0.936, s); } }
+    for (const i of Object.keys(S.felled)) { const tr = trees[i], k = grownK(i); if (tr.gone) continue; if (k !== tr.k) { tr.k = k; setTree(tr, k); } if (k >= 1) { delete S.felled[i]; continue; } if (k < 0.45 && !(C && C.tr === tr)) { const s = 0.62 + tr.s * 0.03; set(stumpMesh, n++, ...((p) => [p[0], tr.h - 0.06, p[1]])(toCam(tr.x, tr.z, 0.05)), s * 0.936, s); } }
     stumpMesh.count = n; stumpMesh.instanceMatrix.needsUpdate = true;
   }
   const guarded = (tr) => Math.hypot(tr.x, tr.z) < SAFE || g.piers.some((p) => Math.hypot(p.x - tr.x, p.z - tr.z) < 11);
@@ -148,7 +148,7 @@ export function createWood(g) {
   function dress() { let n = 0; for (const k in THING) { const L = of(k), s = THING[k].size; L.forEach((t, i) => { t.y = g.groundAt(t.x, t.z); const q = s * spring(t.pop ?? 1); set(mesh[k], i, t.x, t.y - 0.04, t.z, q, q); if (k === 'lamp') set(lampMesh, i, t.x, t.y - 0.04, t.z, q, q); g.layFlat(t.x, t.z, THING[k].r * 1.35 + 0.12, t.y); if (n < 90) shadeMesh.setMatrixAt(n++, dummy.matrix); }); mesh[k].count = L.length; mesh[k].instanceMatrix.needsUpdate = true; if (k === 'xtree') { L.forEach((t, i) => { const q = s * spring(t.pop ?? 1); set(treeLit, i, t.x, t.y - 0.04, t.z, q, q); }); treeLit.count = L.length; treeLit.instanceMatrix.needsUpdate = true; } if (k === 'lamp') { lampMesh.count = L.length; lampMesh.instanceMatrix.needsUpdate = true; } } shadeMesh.count = n; shadeMesh.instanceMatrix.needsUpdate = true; play.dress(spring); }
   const play = createPlay({ claim, g, S, pool, set, toCam, texOf, burst, setTree, actor, of, dist, R, save: () => save(), busy: () => !!C || !!P });
   for (const t of S.things) t.ob = g.addObstacle(t.x, t.z, THING[t.k].r); dress();
-  const dayNo = () => Math.floor(S.days - 0.25), giftReady = (t) => dayNo() > t.gift;
+  const dayNo = () => Math.floor(S.days - 0.25), giftReady = (t) => dayNo() > t.gift, gifted = (t) => !bus.multi || !t.o || t.o === bus.pid; // 새의 선물은 둥지를 놓은 사람 것
   function drawThings(t, dt) {
     if (S.things.some((q) => (q.pop ?? 1) < 1)) { for (const q of S.things) if ((q.pop ?? 1) < 1) q.pop = Math.min(1, q.pop + dt * 1.7); dress(); }
     const fires = of('fire'); let f = 0, n = 0; const gp = glowGeo.attributes.position, near = (q) => dist(q, player) < 130, glow = (x, y, z) => { if (n < GLOWS) { const [a, b] = toCam(x, z, 0.9); gp.setXYZ(n++, a, y, b); } };
@@ -161,7 +161,7 @@ export function createWood(g) {
   let P = null; const ringTex = g.makeTexture(128, 128, (c) => { c.lineWidth = 12; c.strokeStyle = '#fff'; c.setLineDash([22, 13]); c.beginPath(); c.arc(64, 64, 52, 0, 7); c.stroke(); }), ring = new THREE.Mesh(g.flat, new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); ring.visible = false; ring.renderOrder = 2; ring.matrixAutoUpdate = false; scene.add(ring); const ghost = pool(texOf('bench'), 1); ghost.count = 1; ghost.visible = false;
   /** 놓을 수 없으면 까닭을, 놓을 수 있으면 빈 글자를. 그림이 서로 조금 스치는 것은 괜찮다 */
   function whyNot(k, x, z) {
-    const r = THING[k].r; if (seaEdge(x, z) < 12) return '세계의 끝이에요'; if (g.inGarden(x, z, r + 0.1)) return '꽃밭이에요'; if (g.onPier(x, z) || bridgeY(x, z, 0.6) > -90) return '다리나 나루 위예요'; if (spotted(x, z, 0.1)) return '이정표나 명소 바로 앞이에요'; if (k === 'snowlamp' && coldAt(x, z) < 0.5) return '눈섬에서만 놓을 수 있어요'; if (onLake(x, z, 0.6)) return '겨울 호수 위예요'; if (Math.abs(x - SNOW.hill.x) < 4.5 && z > SNOW.hill.z - 4 && z < SNOW.hill.z + SNOW.hill.len + 6) return '썰매가 다니는 길이에요'; if (SNOW.igloos.some((q) => Math.hypot(q.x - x, q.z - z) < 3.4)) return '이글루 앞이에요';
+    const r = THING[k].r; if (seaEdge(x, z) < 12) return '세계의 끝이에요'; if (bus.yard(x, z)) return `${bus.yard(x, z)} 앞마당이에요`; if (g.inGarden(x, z, r + 0.1)) return '꽃밭이에요'; if (g.onPier(x, z) || bridgeY(x, z, 0.6) > -90) return '다리나 나루 위예요'; if (spotted(x, z, 0.1)) return '이정표나 명소 바로 앞이에요'; if (k === 'snowlamp' && coldAt(x, z) < 0.5) return '눈섬에서만 놓을 수 있어요'; if (onLake(x, z, 0.6)) return '겨울 호수 위예요'; if (Math.abs(x - SNOW.hill.x) < 4.5 && z > SNOW.hill.z - 4 && z < SNOW.hill.z + SNOW.hill.len + 6) return '썰매가 다니는 길이에요'; if (SNOW.igloos.some((q) => Math.hypot(q.x - x, q.z - z) < 3.4)) return '이글루 앞이에요';
     let lo = 99, hi = -99; for (let i = 0; i < 7; i += 1) { const a = i / 6 * 6.283, q = i === 6 ? 0 : r + 0.1, h = heightAt(x + Math.cos(a) * q, z + Math.sin(a) * q); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (lo < g.waterY + 0.1) return '물에 너무 가까워요'; if (hi - lo > 1.2) return '땅이 많이 기울었어요';
     if (bus.multi && Math.abs(MANOR.x - x) < 14.6 && z > MANOR.z - 10.1 && z < MANOR.z + 15.1) return '대저택 앞이에요'; if (g.keepOut.some(([a, b, q, put]) => Math.hypot(a - x, b - z) < (put ?? Math.min(q, 3) * 0.7) + r * 0.8)) return '쉼터 시설과 겹쳐요';
     const T = g.tentAt(); if (dist(T, { x, z }) < 1.9 + r * 0.8 || Math.hypot(T.x + Math.sin(T.dir) * 3.1 - x, T.z + Math.cos(T.dir) * 3.1 - z) < 0.7 + r) return '텐트와 겹쳐요'; // 텐트에서 나오는 자리는 비워 둔다
@@ -186,16 +186,17 @@ export function createWood(g) {
   function gift(t) { if (!giftReady(t)) return false; const type = g.seeds[Math.floor(Math.random() * g.seeds.length)]; if (bus.multi) { if (!g.canHold(type)) { toast('가방이 가득해요. 새가 기다려 줄 거예요'); return false; } return bus.ask({ t: 'put', a: 'gift', id: t.id }, { type }); } if (!g.hold(type)) { toast('가방이 가득해요. 새가 기다려 줄 거예요'); return false; } t.gift = dayNo(); save(); sound.chime(false); toast(`🐦 새가 두고 간 선물 — ${g.goods[type].name}`, 3200); return true; }
 
   // ── 서버가 알려 준 것을 이 화면에 옮긴다
-  const mine = (t) => !bus.multi || t.o === bus.pid || bus.can('build'), byIdOf = (id) => S.things.find((t) => t.id === id);
+  const mine = (t) => !bus.multi || t.o === bus.pid || bus.can('estate'), byIdOf = (id) => S.things.find((t) => t.id === id);
   function add(o, pop) { const t = { id: o.id, k: o.k, x: o.x, z: o.z, o: o.o, pop: calm || !pop ? 1 : 0, ob: g.addObstacle(o.x, o.z, THING[o.k].r), ...(o.k === 'fire' ? { till: o.till, fuel: Math.max(0, o.till - S.days) } : {}), ...(o.k === 'nest' ? { gift: o.gift ?? 0 } : {}), ...(o.who ? { who: o.who } : {}) }; S.things.push(t); return t; }
-  const scatter = (l, tr, from) => { for (const [id, k, x, z] of l) if (k === 'log') drop(x, z, from, id); else play.nut(k, x, z, tr, 0, id); layLogs(); };
+  /** o: 베거나 흔든 사람. 남의 것이면 1분 동안은 줍지 않는다. 늦게 들어온 사람은 줄마다 [주인, 남은 시간]을 받는다 */
+  const scatter = (l, tr, from, o = '') => { for (const [id, k, x, z, by = o, left = MINE.LOOT] of l) { const till = by && by !== bus.pid ? performance.now() + left : 0; if (k === 'log') drop(x, z, from, id, till); else play.nut(k, x, z, tr, 0, id, till); } layLogs(); };
   const remote = {
     land(m) { if (C) stopChop(); stopPlace(); for (const o of shows.values()) { o.a.busy = false; o.a.m.visible = o.a.tool.visible = false; } const old = [...shows.keys()]; shows.clear(); S.days = m.days; const F = S.felled; S.felled = {}; for (const tr of [...old, ...Object.keys(F).map((i) => trees[i])]) { tr.k = 1; setTree(tr, 1); } for (const [i, d] of m.felled) if (trees[i]) S.felled[i] = d; S.shaken = {}; for (const t of [...S.things]) { play.leave(t); g.dropObstacle(t.ob); } S.things.length = 0; for (const o of m.things) if (THING[o.k]) add(o); for (const p of [...logs]) lose(p); play.clear(); owed.clear(); scatter(m.loot); growTrees(); dress(); },
     tree(m) {
       const tr = trees[m.i], me = m.by === bus.id; if (!tr) return; bus.done(m); if (m.a === 'grow') { if (S.felled[m.i] !== undefined) { delete S.felled[m.i]; tr.k = 1; setTree(tr, 1); growTrees(); } return; }
-      if (m.a === 'shake') { if (m.rest) S.shaken[m.i] = S.days; if (me) play.shaken(tr, m.rest); scatter(m.l, tr); return; }
-      S.felled[m.i] = m.d; delete S.shaken[m.i]; const a = g.camYaw(), from = { x: tr.x + Math.cos(a) * m.s, z: tr.z - Math.sin(a) * m.s }; if (me) { tr.k = -1; growTrees(); scatter(m.l, tr, from); return; }
-      if (C?.tr === tr) { C = null; actor.visible = tool.visible = false; beat.classList.remove('on'); toast('다른 사람과 함께 나무를 벴어요'); } if (play.shaking?.tr === tr) play.quit(); if (seen(tr)) perform(tr, { kind: 'fall', side: m.s, done: () => scatter(m.l.filter(([id]) => !late.delete(id)), tr, from) }); else { growTrees(); scatter(m.l, tr); }
+      if (m.a === 'shake') { if (m.rest) S.shaken[m.i] = S.days; if (me) play.shaken(tr, m.rest); scatter(m.l, tr, null, m.o); return; }
+      S.felled[m.i] = m.d; delete S.shaken[m.i]; const a = g.camYaw(), from = { x: tr.x + Math.cos(a) * m.s, z: tr.z - Math.sin(a) * m.s }; if (me) { tr.k = -1; growTrees(); scatter(m.l, tr, from, m.o); return; }
+      if (C?.tr === tr) { C = null; actor.visible = tool.visible = false; beat.classList.remove('on'); toast('다른 사람과 함께 나무를 벴어요'); } if (play.shaking?.tr === tr) play.quit(); if (seen(tr)) perform(tr, { kind: 'fall', side: m.s, done: () => scatter(m.l.filter(([id]) => !late.delete(id)), tr, from, m.o) }); else { growTrees(); scatter(m.l, tr, null, m.o); }
     },
     hit(tr, m, who) { if (!tr || S.felled[m.i] !== undefined || !seen(tr)) return; perform(tr, { kind: 'hit', axe: m.axe, who }); bus.hear(tr.x, tr.z, () => sound.wood(m.g ? 'tak' : 'tok')); const [x, z] = toCam(tr.x, tr.z, 0.45); burst('chip', m.g ? 7 : 4, x, tr.h + 0.85, z, { v: 2.2, up: 3.2 }); burst(LEAF[tr.kind], 4, tr.x, tr.h + tr.s * 0.62, tr.z, { v: 0.6, up: 0.2, g: 1.1, w: tr.s * 0.2, h: tr.s * 0.12, s: 0.2, life: 2.6, drag: 1.4 }); },
     rustle(tr) { if (tr && S.felled[tr.id] === undefined && seen(tr)) perform(tr, { kind: 'sway' }); },
@@ -206,7 +207,7 @@ export function createWood(g) {
       else if (m.a === 'gift') { t.gift = m.gift; if (me?.type && g.hold(me.type)) { sound.chime(false); toast(`🐦 새가 두고 간 선물 — ${g.goods[me.type].name}`, 3200); } }
       else if (m.a === 'who') { for (const id of m.off) { const o = byIdOf(id); if (o) o.who = null; } if (t.who && t.who !== m.who) g.mong()?.settle(t.who, null); t.who = m.who; play.moved(t, !!me); }
     },
-    loot(m) { if (m.by === -2) { let n = 0; for (const id of m.ids) if (owed.has(id)) { g.take(owed.get(id)); owed.delete(id); n += 1; } scatter(m.back || []); if (n) toast('방금 다른 사람이 주웠어요'); return; } for (const id of m.ids) { owed.delete(id); const p = logs.find((q) => q.id === id); if (p) lose(p); else if (!play.lose(id)) { late.add(id); if (late.size > 200) late.clear(); } } layLogs(); },
+    loot(m) { if (m.by === -2) { let n = 0; for (const id of m.ids) if (owed.has(id)) { g.take(owed.get(id)); owed.delete(id); n += 1; } scatter(m.back || []); if (n) toast(m.kept ? '방금 벤 사람의 것이에요. 1분이 지나면 누구나 주울 수 있어요' : '방금 다른 사람이 주웠어요'); return; } for (const id of m.ids) { owed.delete(id); const p = logs.find((q) => q.id === id); if (p) lose(p); else if (!play.lose(id)) { late.add(id); if (late.size > 200) late.clear(); } } layLogs(); },
     leave: (id) => play.rider(id, null), rider: (id, o) => play.rider(id, o),
   }, late = new Set(), seen = (tr) => dist(tr, player) < 95;
   /** 바라보는 자리의 상호작용 대상 */
@@ -216,11 +217,11 @@ export function createWood(g) {
       const d = dist(t, player); if (d > THING[t.k].r + 1.9) continue; const undo = ['🤲', t.k === 'fire' || t.k === 'table' ? '거두기' : '가방에 넣기', () => takeBack(t)], own = mine(t), taken = (t.k === 'bench' || t.k === 'swing') && bus.folk().find((q) => q.low && dist(q, t) < 1), N = `${iconOf(t.k)} ${nameOf(t.k)}`; let q;
       if (t.k === 'fire') q = lit(t) ? { note: t.fuel < 0.2 ? '불이 약해졌어요' : '따뜻해요', opts: [['🍲', '요리하기', () => g.cook()], ['🪵', '나무토막 넣기', () => feed(t)], undo] } : { note: '불이 꺼졌어요', opts: [['🔥', '다시 불 붙이기 (나무토막 1)', () => feed(t)], undo] };
       else if (t.k === 'table') q = { note: '', opts: [['🔨', '만들기', () => g.craft()], ['🏡', '집 도면 보기', () => g.homes()], undo] }; else if (t.k === 'bench') q = { note: '', opts: [['🌿', '앉아서 쉬기', () => g.seat(t)], ['☁️', '앉아서 하늘 보기', () => { g.seat(t); g.gaze(); }], undo] };
-      else if (t.k === 'nest') q = { note: giftReady(t) ? '새가 무언가 두고 갔어요' : (t.bird ?? 0) >= 1 ? '새가 놀러 왔어요' : '아침이면 새가 찾아와요', opts: [...(giftReady(t) ? [['🎁', '선물 받기', () => gift(t)]] : []), undo] }; else if (t.k === 'swing' || t.k === 'chime' || t.k === 'house') { q = play.options(t); q.opts.push(undo); } else q = { note: '', opts: [undo] };
+      else if (t.k === 'nest') q = { note: giftReady(t) ? (gifted(t) ? '새가 무언가 두고 갔어요' : '둥지를 놓은 사람에게 온 선물이 있어요') : (t.bird ?? 0) >= 1 ? '새가 놀러 왔어요' : '아침이면 새가 찾아와요', opts: [...(giftReady(t) && gifted(t) ? [['🎁', '선물 받기', () => gift(t)]] : []), undo] }; else if (t.k === 'swing' || t.k === 'chime' || t.k === 'house') { q = play.options(t); q.opts.push(undo); } else q = { note: '', opts: [undo] };
       if (!own) q.opts = q.opts.filter((o) => o !== undo); if (taken) { q.note = `${taken.name} 님이 앉아 있어요`; q.opts = q.opts.filter((o) => o === undo); } if (!q.opts.length) q.opts.push(['🌿', '그대로 두기', () => {}]);
       out.push({ key: t, name: N, short: nameOf(t.k), label: `E · ${N}${q.note ? `  ·  ${q.note}` : ''}`, menu: () => ({ title: N, note: q.note, opts: q.opts }), at: at(t, 1), ok: ok(t, 4), x: t.x, z: t.z, bias: -0.7 });
     }
-    const tr = nearTree(); if (tr) { const n = TREE[tr.kind], keep = guarded(tr), tooled = g.count('axe') || g.count('stone'), note = keep ? '쉼터 곁을 지켜 주는 나무' : tooled ? '' : '돌멩이가 있으면 벨 수 있어요'; out.push({ key: tr, name: `🌳 ${n}`, short: n, label: `E · 🌳 ${n}${note ? `  ·  ${note}` : ''}`, menu: () => ({ title: `🌳 ${n}`, note, opts: [...(tooled && !keep ? [[g.count('axe') ? '🪓' : '🪨', '나무 베기', () => chop(tr)]] : []), ...play.treeOpts(tr), ...g.selfOpts().filter((o) => o[1] !== '앉아서 쉬기')] }), at: () => [player.x + (tr.x - player.x) * 0.6, player.y + 1.3, player.z + (tr.z - player.z) * 0.6], ok: () => dist(tr, player) < 4, x: tr.x, z: tr.z, bias: 0.5 - tr.r }); }
+    const tr = nearTree(); if (tr) { const n = TREE[tr.kind], yard = bus.yard(tr.x, tr.z), keep = guarded(tr) || !!yard, tooled = g.count('axe') || g.count('stone'), note = yard ? `${yard} 앞마당의 나무` : keep ? '쉼터 곁을 지켜 주는 나무' : tooled ? '' : '돌멩이가 있으면 벨 수 있어요'; out.push({ key: tr, name: `🌳 ${n}`, short: n, label: `E · 🌳 ${n}${note ? `  ·  ${note}` : ''}`, menu: () => ({ title: `🌳 ${n}`, note, opts: [...(tooled && !keep ? [[g.count('axe') ? '🪓' : '🪨', '나무 베기', () => chop(tr)]] : []), ...play.treeOpts(tr), ...g.selfOpts().filter((o) => o[1] !== '앉아서 쉬기')] }), at: () => [player.x + (tr.x - player.x) * 0.6, player.y + 1.3, player.z + (tr.z - player.z) * 0.6], ok: () => dist(tr, player) < 4, x: tr.x, z: tr.z, bias: 0.5 - tr.r }); }
     return out;
   }
   const owned = () => Object.keys(MADE).filter((k) => THING[k] && g.count(k));

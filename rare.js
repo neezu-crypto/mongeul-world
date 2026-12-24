@@ -1,5 +1,5 @@
 // 그곳에만 있는 것: 정해진 구역에서 정해진 때에만 하나씩 나타나는 희귀한 것들. 주우면 그 구역에는 이틀 뒤에 다시 나타난다.
-import { store } from './save.js?v=189';
+import { store } from './save.js?v=190';
 const KEY = 'fow:rare:v1', REST_DAYS = 2, SHOW = 95, NEAR = 17;
 export const RARES = {
   petalglass: { name: '벚꽃 유리구슬', icon: '🔮', size: 0.62, where: '벚꽃 골짜기', hint: '벚꽃 골짜기 어딘가, 해가 떠 있을 때', say: '꽃잎 한 장이 그대로 잠들어 있어요' },

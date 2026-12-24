@@ -1,9 +1,9 @@
 // 오카리나와 피아노 연주. 피아노는 집 안의 스툴에 앉아 친다. 곡은 리듬게임(rhythm.js), '마음 가는 대로 치기'는 숫자 키(Shift 한 옥타브 위).
 // 오카리나: 숫자 키 1~8로 불고, 곡을 고르면 다음 음이 빛난다. 박자를 재촉하지 않고, 들은 몽실이들이 모여든다.
-import { bus } from './bus.js?v=189';
-import { store } from './save.js?v=189';
-import { createRhythm, starsOf } from './rhythm.js?v=189';
-import { SONGS as PIECES, CAROL_IDS } from './charts.js?v=189';
+import { bus } from './bus.js?v=190';
+import { store } from './save.js?v=190';
+import { createRhythm, starsOf } from './rhythm.js?v=190';
+import { SONGS as PIECES, CAROL_IDS } from './charts.js?v=190';
 const KEY = 'fow:song:v1', R = (a, b) => a + Math.random() * (b - a), NAMES = ['도', '레', '미', '파', '솔', '라', '시', '도'];
 const HUE = ['#f19a9a', '#f5b783', '#f3d679', '#a9d38b', '#86c9bd', '#8fb9e8', '#b3a3e6', '#eda3cd'];
 //  [음, 길이(박)] — '작은 별'과 '환희의 노래'는 저작권이 끝난 옛 가락, '몽글 산책'은 이 게임을 위해 지은 가락

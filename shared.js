@@ -1,4 +1,9 @@
 // 게임과 서버가 함께 쓰는 약속: 집·흙길 자료의 모양과 검사. 화면이나 네트워크를 모르는 순수 코드.
+/** 함께하는 월드의 집: 계정마다 한 채. MAX 모두 합쳐, GAP 집 사이 거리, AWAY 자리가 모자랄 때 거둘 수 있는 비운 날수 */
+/** 개인 소유: 꽃밭은 한 사람이 PLOTS칸까지, 다 자라고 STALE가 지나면 누구나. 벤 나무토막과 떨군 열매는 LOOT 동안 그 사람 것 */
+export const MINE = { PLOTS: 2, STALE: 3 * 864e5, LOOT: 60000 };
+/** YARD: 집 둘레의 앞마당. 집주인만 물건을 놓고, 길을 내고, 나무를 벤다 */
+export const HOMES = { MAX: 30, GAP: 14, IN: 7, YARD: 7, AWAY: 30, NEED: ['build', 'wreck', 'furnish', 'estate'] };
 export const DAY = 960, ROOM_ITEMS = 26, ROAD_MAX = 6000, LINE_MAX = 90, EDGE = 420;
 const word = (v) => typeof v === 'string' && /^[a-zA-Z][a-zA-Z0-9]{0,15}$/.test(v), fin = (v, m) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= m, r = (v, n) => +v.toFixed(n);
 /** 흙길 한 줄의 이름표: 내용이 같으면 어디서나 같다 */
@@ -20,7 +25,7 @@ export function cleanHome(d) {
   const p = {}, yard = {}, few = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).slice(0, 8) : []);
   for (const [k, n] of few(d.p)) if (word(k) && Number.isInteger(n) && n > 0 && n < 100) p[k] = n; for (const [k, n] of few(d.yard)) if (word(k) && n) yard[k] = 1;
   if (!Array.isArray(d.items) || d.items.length > ROOM_ITEMS || !d.items.every((o) => o && word(o.k) && fin(o.x, 20) && fin(o.z, 20) && fin(o.r, 100))) return null;
-  return { k: d.k, x: r(d.x, 2), z: r(d.z, 2), dir: r(d.dir, 4), s: d.s, p, items: d.items.map((o) => ({ k: o.k, x: r(o.x, 2), z: r(o.z, 2), r: r(o.r, 4) })), roof: d.roof, door: d.door, yard, lamp: d.lamp !== false };
+  return { k: d.k, x: r(d.x, 2), z: r(d.z, 2), dir: r(d.dir, 4), s: d.s, p, items: d.items.map((o) => ({ k: o.k, x: r(o.x, 2), z: r(o.z, 2), r: r(o.r, 4) })), roof: d.roof, door: d.door, yard, lamp: d.lamp !== false, ...(d.lock ? { lock: 1 } : {}) };
 }
 // ── 역할과 권한. 판정은 서버가 하고, 화면은 이 목록으로 이름만 보여 준다
 /** 계정에 보존하는 개인 기록. 사진(fow:photos)은 크고 사사로워 넣지 않는다 */
@@ -109,6 +114,8 @@ export const COLD = [72, 92];
 export const coldAt = (x, z) => { const d = Math.hypot(x - SNOW.x, z - SNOW.z), t = Math.min(1, Math.max(0, (d - COLD[0]) / (COLD[1] - COLD[0]))); return 1 - t * t * (3 - 2 * t); };
 export const onLake = (x, z, m = 0) => Math.hypot(x - SNOW.lake.x, z - SNOW.lake.z) < SNOW.lake.r + m;
 export const isleAt = (x, z) => ISLES.find((q) => Math.abs(x - q.x) < q.r && Math.abs(z - q.z) < q.r && Math.hypot(x - q.x, z - q.z) < q.r) || null;
+/** 명소와 시설 자리: 함께하는 월드에서는 여기에 집을 지을 수 없다. 서버와 화면이 같이 쓴다 */
+export const taken = (x, z) => Math.hypot(x - MANOR.x, z - MANOR.z) < 19 || (Math.abs(x - MAZE.x) < MAZE.w + 2 && Math.abs(z - MAZE.z) < MAZE.d + 2) || (Math.abs(x - TRAMP.x) < TRAMP.w + 4 && Math.abs(z - TRAMP.z) < TRAMP.d + 4) || Math.hypot(x - AIR.x, z - AIR.z) < 11 || onPad(x, z, 6) || spotted(x, z, 2) || stamped(x, z, 5);
 export const DOCKS = [{ x: -26, z: -10, dx: -1, dz: 0, len: 11, name: '유람선 선착장' }, { x: -209, z: 252, dx: 0.3827, dz: 0.9239, len: 8, name: '대저택 선착장' }, { x: -267, z: -180.2, dx: 0.9394, dz: 0.3429, len: 9, name: '화산섬 선착장' }, { x: 257.5, z: -285.2, dx: 0.42, dz: 0.9075, len: 11, name: '눈섬 선착장' }];
 /** TOP: 유람선이 낼 수 있는 가장 빠른 속도(초당 m). GEARS: 운전하는 사람이 고르는 최대 속도. Shift를 누르는 동안은 1.6배(TOP까지) */
 export const SHIP = { L: 7.5, W: 2.4, TOP: 14, GEARS: [['🐢', '천천히', 3.5], ['🚢', '보통', 5.6], ['💨', '빠르게', 9], ['🚀', '아주 빠르게', 14]] };
@@ -131,9 +138,9 @@ export const ROLES = { admin: ['🛠️', '관리자'], streamer: ['🎙️', '�
 /** 주운 것이 다시 자라는 시간 */
 export const REGROW = 180000;
 export const PERMS = {
-  enter: ['🚪', '승인 없이 입장', '끄면 스트리머나 관리자가 승인해야 들어와요'], wave: ['👋', '손 인사', ''], build: ['🏠', '집 짓기·고치기', '짓기, 옮기기, 색, 앞마당'], wreck: ['🔨', '집 허물기', ''], furnish: ['🛋️', '가구·등불', '집 안 가구를 놓고 치우기'], road: ['🛤️', '흙길', '길 내기와 지우기'],
+  enter: ['🚪', '승인 없이 입장', '끄면 스트리머나 관리자가 승인해야 들어와요'], wave: ['👋', '손 인사', ''], build: ['🏠', '내 집 짓기·고치기', '계정마다 한 채. 로그인한 사람만 지을 수 있어요'], wreck: ['🔨', '내 집 허물기', ''], furnish: ['🛋️', '내 집 가구·등불', '자기 집 안의 가구를 놓고 치우기'], estate: ['🗝️', '남의 집·물건 치우기', '다른 사람의 집을 허물고, 놓은 물건과 꽃밭, 흙길을 치워요. 잠긴 집에도 들어가요. 허문 집의 재료와 가구는 주인에게 돌아가요'], road: ['🛤️', '흙길', '길 내기. 자기가 낸 길만 지울 수 있어요'],
   pick: ['🍓', '줍기', '꽃·열매·돌멩이 줍기'], boat: ['🛶', '탈것', '나무배·자전거·썰매, 옆자리·유람선·열기구에 타기'],
-  cut: ['🌳', '나무 베기·흔들기', '벤 나무는 사흘(48분) 뒤 다시 자라요'], put: ['🪑', '물건 놓기', '벤치, 등불, 캠프파이어. 자기 것만 거둘 수 있어요'], garden: ['🌷', '꽃밭', '심기, 물 주기, 거두기'], play: ['🎶', '놀이', '오카리나, 풍등, 물수제비, 눈사람'],
+  cut: ['🌳', '나무 베기·흔들기', '벤 나무는 사흘(48분) 뒤 다시 자라요'], put: ['🪑', '물건 놓기', '벤치, 등불, 캠프파이어. 자기 것만 거둘 수 있어요'], garden: ['🌷', '꽃밭', '심기, 물 주기. 자기가 심은 것만 거둬요. 한 사람이 두 칸까지'], play: ['🎶', '놀이', '오카리나, 풍등, 물수제비, 눈사람'],
   manor: ['🏰', '대저택 들어가기', '큰 섬의 관리자 대저택. 관리자는 늘 들어갈 수 있어요'],
   ship: ['🚢', '유람선 운전', '운전대를 잡거나 선착장으로 불러요. 타는 것은 나무배 권한이면 돼요'],
   air: ['🎈', '열기구 조종', '열기구를 몰고 섬 위를 날아다녀요. 타는 것은 나무배 권한이면 돼요'],
@@ -148,4 +155,4 @@ export const KINDS = { guest: '로그인 안 함', google: 'Google', kakao: '카
 /** 들어가지 못했거나 나오게 된 까닭 */
 // 개인 서버 신청에서 고르는 것과 답의 상태
 export const APPLY = { SIZE: { ten: '10명까지', more: '10명보다 많이' }, TERM: { day: '하루', month: '한 달', long: '계속' }, STATE: { new: '확인을 기다리고 있어요', look: '살펴보고 있어요', yes: '열어 드릴 수 있어요', no: '이번에는 어려워요' }, MEMO: 200 };
-export const BYE = { desk: '이 계정은 관리자가 아니에요', guest: '지금은 로그인 없이 들어올 수 없어요. 로그인하면 들어올 수 있어요', ban: '이 월드에 들어올 수 없는 계정이에요', name: '다른 이름을 골라 주세요', many: '같은 인터넷에서 들어온 사람이 많아요. 조금 뒤에 다시 해 주세요', idle: '오래 쉬고 있어서 기다리는 사람에게 자리를 넘겼어요', pen: '잠시 쉬었다가 들어와 주세요', other: '같은 계정으로 다른 창이 열려서 이 창은 나왔어요', closed: '지금은 월드가 닫혀 있어요', soon: '조금 뒤에 다시 신청해 주세요', busy: '신청한 사람이 많아요. 조금 뒤에 다시 해 주세요', deny: '이번에는 들어가지 못했어요', kick: '월드에서 나오게 됐어요', login: '로그인을 확인하지 못했어요. 다시 로그인해 주세요', tries: '코드를 너무 많이 틀렸어요', late: '오늘 함께하기 시간이 거의 끝나서 새로 들어올 수 없어요. 혼자 하기는 계속할 수 있어요', rest: '오늘 함께하기는 여기까지예요. 혼자 하기는 계속할 수 있어요', none: '함께하기 서버가 아직 열리지 않았어요' };
+export const BYE = { desk: '이 계정은 관리자가 아니에요', guest: '지금은 로그인 없이 들어올 수 없어요. 로그인하면 들어올 수 있어요', ban: '이 월드에 들어올 수 없는 계정이에요', name: '다른 이름을 골라 주세요', many: '같은 인터넷에서 들어온 사람이 많아요. 조금 뒤에 다시 해 주세요', idle: '오래 쉬고 있어서 기다리는 사람에게 자리를 넘겼어요', pen: '잠시 쉬었다가 들어와 주세요', other: '같은 계정으로 다른 창이 열려서 이 창은 나왔어요', closed: '지금은 월드가 닫혀 있어요', soon: '조금 뒤에 다시 신청해 주세요', busy: '신청한 사람이 많아요. 조금 뒤에 다시 해 주세요', deny: '이번에는 들어가지 못했어요', kick: '월드에서 나오게 됐어요', login: '로그인을 확인하지 못했어요. 다시 로그인해 주세요', tries: '코드를 너무 많이 틀렸어요', late: '오늘 함께하기 시간이 거의 끝나서 새로 들어올 수 없어요. 혼자 하기는 계속할 수 있어요', rest: '오늘 함께하기는 여기까지예요. 혼자 하기는 계속할 수 있어요', none: '함께하기 서버가 아직 열리지 않았어요', over: '대여 기간이 끝났거나 열려 있지 않은 개인 서버예요', soonopen: '개인 서버는 아직 준비하고 있어요' };

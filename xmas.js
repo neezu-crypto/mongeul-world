@@ -1,9 +1,9 @@
 // 크리스마스 철에만 불러오는 것: 모두의 트리, 꼬마전구, 오늘의 선물 상자, 밤하늘 썰매. 늘 읽히는 스위치는 season.js
-import { bus } from './bus.js?v=189';
-import { store } from './save.js?v=189';
-import { XMAS, xmasDay, dayNo } from './shared.js?v=189';
-import { gift } from './furni.js?v=189';
-import { addCarols } from './carols.js?v=189';
+import { bus } from './bus.js?v=190';
+import { store } from './save.js?v=190';
+import { XMAS, xmasDay, dayNo } from './shared.js?v=190';
+import { gift } from './furni.js?v=190';
+import { addCarols } from './carols.js?v=190';
 const KEY = 'fow:gift:v1', TAU = Math.PI * 2, HUE = [[1, 0.52, 0.42], [1, 0.86, 0.46], [0.5, 0.82, 1], [1, 0.62, 0.82], [0.62, 0.95, 0.6]];
 //  잎 네 겹: [반지름, 밑 높이, 키]. 장식은 아래 세 겹의 끝을 따라 여덟 개씩
 const FIR = [[2.25, 0.95, 2.9], [1.82, 2.55, 2.6], [1.38, 4.0, 2.3], [0.88, 5.35, 1.9]], TOP = 7.25;
@@ -57,10 +57,17 @@ export function createXmas(g) {
     drop(balls); balls = null; if (!root) return; if (slots.some(Boolean)) { balls = kit.piece((b) => slots.forEach((k, i) => k && ornament(b, i, k))); root.add(balls); } U.uLit.value = lit(); star.visible = lit() >= 3; label();
   }
   function label() { if (!pole) return; const c = pole.map.image.getContext('2d'), W = 384, H = 200; c.clearRect(0, 0, W, H); c.fillStyle = '#4f8a5e'; c.beginPath(); c.roundRect(6, 6, W - 12, H - 12, 30); c.fill(); c.lineWidth = 8; c.strokeStyle = '#fff6e2'; c.stroke(); c.fillStyle = '#fffdf2'; c.textAlign = 'center'; c.textBaseline = 'middle'; const F = '"Gowun Dodum", "Apple SD Gothic Neo", sans-serif'; c.font = `700 50px ${F}`; c.fillText('모두의 트리', W / 2, 62); c.font = `600 32px ${F}`; c.fillText(`장식 ${slots.filter(Boolean).length} / ${XMAS.N}`, W / 2, 116); c.fillText(full ? `완성 ${full}번` : '하나씩 걸어 주세요', W / 2, 156); pole.map.needsUpdate = true; }
+  /** 잎 한 겹: 본섬 소나무 그림처럼 밑단이 둥글게 늘어진 치마 */
+  function skirt(r, k, n) {
+    const N = n * 8, M = 7, P = [], I = [], bend = (a) => Math.sqrt(Math.abs(Math.cos(a * n / 2))), ring = (f) => { for (let i = 0; i <= N; i += 1) { const a = i / N * TAU, q = Math.max(0, 1 - f * 3.2) ** 2, w = Math.max(0.001, r * (1 - f) + q * r * 0.07 * (bend(a) * 2 - 1)); P.push(Math.cos(a) * w, f * k - q * (0.05 + 0.2 * bend(a)), Math.sin(a) * w); } };
+    for (let j = 0; j <= M; j += 1) ring((j / M) ** 1.6); const quad = (o, q) => { for (let i = 0; i < N; i += 1) I.push(o + i, q + i, o + i + 1, o + i + 1, q + i, q + i + 1); }; for (let j = 0; j < M; j += 1) quad(j * (N + 1), (j + 1) * (N + 1));
+    { const o = P.length / 3; ring(0); const q = P.length / 3; for (let i = 0; i <= N; i += 1) { const a = i / N * TAU; P.push(Math.cos(a) * r * 0.3, 0.3, Math.sin(a) * r * 0.3); } quad(q, o); } // 밑에서 올려다보이는 안쪽
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', f32(P, 3)); G.setAttribute('uv', f32(Array.from({ length: P.length / 3 * 2 }, (_, i) => (i % 2 ? Math.floor(i / 2 / (N + 1)) / M : ((i / 2) % (N + 1)) / N * 3)), 2)); G.setIndex(I); G.computeVertexNormals(); return G;
+  }
   function plant() {
     const [X, Z] = spot(); let y = 99; for (let i = 0; i < 8; i += 1) y = Math.min(y, g.heightAt(X + Math.cos(i / 8 * TAU) * 0.8, Z + Math.sin(i / 8 * TAU) * 0.8)); root = new THREE.Group(); root.position.set(X, y - 0.05, Z); const face = Math.atan2(-X, -Z);
     const body = kit.piece((b) => {
-      b.log(0, [0, -0.6, 0], [0, 1.5, 0], 0.32, { color: 0x9a6a48 }); FIR.forEach(([r, h, k], j) => { b.put(0, 'plain', new THREE.ConeGeometry(r, k, 26), { at: [0, h + k / 2, 0], color: [0x528f60, 0x5a9a67, 0x62a56e, 0x6bb077][j] }); const n = 13 - j * 2; for (let i = 0; i < n; i += 1) { const a = i / n * TAU + j * 0.3; b.put(0, 'plain', new THREE.SphereGeometry(1, 9, 6), { at: [Math.cos(a) * r * 0.9, h + 0.06, Math.sin(a) * r * 0.9], rot: [0, -a, 0], scale: [r * 0.17, 0.13, r * 0.25], color: [0x5a9a67, 0x64a670, 0x6cb078, 0x76ba80][j], line: false }); } });
+      b.log(0, [0, -0.6, 0], [0, 1.5, 0], 0.32, { color: 0x9a6a48 }); FIR.forEach(([r, h, k], j) => { const tint = b.bins.get('0|plain')?.c.length || 0; const [up, lo] = [[0x8fcf9f, 0x57a07a], [0x97d5a6, 0x5fa981], [0xa0dcae, 0x67b289], [0xa9e2b6, 0x70ba92]][j]; b.put(0, 'plain', skirt(r, k, 11 - j), { at: [0, h, 0] }); const q = b.bins.get('0|plain'), A = new THREE.Color(lo), B = new THREE.Color(up); for (let i = tint; i < q.c.length; i += 3) { const u = Math.min(1, Math.max(0, (q.p[i + 1] - h) / k * 1.5)); for (const [e, c] of ['r', 'g', 'b'].entries()) q.c[i + e] = A[c] + (B[c] - A[c]) * u; } });
       for (let i = 0; i < 9; i += 1) { const a = i / 9 * TAU; b.put(0, 'plain', new THREE.IcosahedronGeometry(1, 1), { at: [Math.cos(a) * 0.62, 0.05, Math.sin(a) * 0.62], rot: [0, a * 3, 0], scale: [0.24, 0.2, 0.2], color: [0xcfc6be, 0xdcd4c8, 0xc3bcba][i % 3] }); }
       const c = Math.cos(face), s = Math.sin(face), at = (x, h, z) => [x * c + z * s, h, -x * s + z * c]; b.log(0, at(1.75, -0.7, 2.1), at(1.75, 1.55, 2.1), 0.06, { n: 7, color: 0x8b5b40 }); b.box(0, 'plank', [1.5, 0.82, 0.08], { at: at(1.75, 1.3, 2.17), rot: [0, face, 0], color: 0xd9a876 });
       gift(b, ...at(-1.35, 0, 1.75), 0.55, 0.42, face + 0.2, 0xf08c7c, 0xfff1d8); gift(b, ...at(-0.8, 0, 2.15), 0.38, 0.32, face - 0.4, 0x8fc4b8, 0xf6cf6a);
@@ -68,7 +75,7 @@ export function createXmas(g) {
     star = kit.piece((b) => { const q = new THREE.Shape(); for (let i = 0; i < 10; i += 1) { const r = i % 2 ? 0.19 : 0.42, a = i / 10 * TAU + Math.PI / 2; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); b.put(0, 'pane', new THREE.ExtrudeGeometry(q, { depth: 0.12, bevelEnabled: false }).translate(0, 0, -0.06), { at: [0, TOP + 0.28, 0], rot: [0, face, 0], color: 0xffe39a }); }); root.add(star);
     pole = new THREE.MeshBasicMaterial({ map: g.makeTexture(384, 200, () => {}), transparent: true }); const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.74), pole), c = Math.cos(face), s = Math.sin(face); sign.position.set(1.75 * c + 2.225 * s, 1.3, -1.75 * s + 2.225 * c); sign.rotation.y = face; root.add(sign);
     const R = strands(); for (let j = 0; j < 3; j += 1) { const [r, y0, h] = FIR[j], P = []; for (let i = 0; i <= 18; i += 1) { const a = i / 18 * TAU, d = 0.98 + (j < 2 ? 0.25 : 0.1) * Math.sin(a * 1.0 + j) * 0.4; P.push([Math.cos(a) * (r * (1 - d / h) + 0.06), y0 + d, Math.sin(a) * (r * (1 - d / h) + 0.06)]); } strand(R, P, { gap: 0.42, layer: j + 1 }); } bulbs += hang(R, root);
-    scene.add(root); g.block(X, Z, XMAS.R); g.keep(X, Z, XMAS.HOME, XMAS.PUT); for (const p of g.pickups) if (Math.hypot(p.x - X, p.z - Z) < 2.6) { p.gone = true; p.takenAt = 1e12; g.setVisible(p, false); }
+    scene.add(root); g.clear(X, Z, FIR[0][0] + 0.2); g.block(X, Z, XMAS.R); g.keep(X, Z, XMAS.HOME, XMAS.PUT); for (const p of g.pickups) if (Math.hypot(p.x - X, p.z - Z) < 2.6) { p.gone = true; p.takenAt = 1e12; g.setVisible(p, false); }
     if (Math.hypot(player.x - X, player.z - Z) < XMAS.R + 0.4) { const a = Math.atan2(player.z - Z, player.x - X); player.x = X + Math.cos(a) * (XMAS.R + 0.6); player.z = Z + Math.sin(a) * (XMAS.R + 0.6); }
     dress();
   }

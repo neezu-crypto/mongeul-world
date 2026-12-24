@@ -2,8 +2,8 @@
 //  팬페이지 등 같은 주소의 다른 서비스에서 이미 로그인했으면 저절로 이어진다. 계정 기록을 지운 사람은 다시 로그인을 누를 때까지 잇지 않는다.
 //  로그인하면 가방·도감·일기 등을 계정에도 보관한다: 바뀐 것이 있을 때만, 3분에 한 번까지. 사진은 보내지 않는다.
 //  서로 다른 두 기록이 만나면 저절로 합치거나 지우지 않고 어느 쪽을 쓸지 묻는다. 바뀌기 전 기록은 한 벌 남긴다.
-import { SERVER } from './where.js?v=189';
-import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=189'; import { prepare, session } from './login.js?v=189';
+import { SERVER } from './where.js?v=190';
+import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=190'; import { prepare, session } from './login.js?v=190';
 const LINK = 'fow:cloud:v1', BEFORE = 'fow:before:v1', GUEST = 'fow:guest:v1', SOLO = 'fow:solo:v1', SEEN = 'fow:seen:v1', GAP = 180000, $ = (id) => document.getElementById(id);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
 /** 로그인 없이 함께하기에 들어갈 때의 열쇠. 이 브라우저에만 있고 기록 파일에는 넣지 않는다 */
@@ -67,7 +67,7 @@ export function createAccount({ toast, playing = () => false }) {
   const make = (t, fn, key) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bagBtn'; b.textContent = key && armed === key ? '한 번 더 누르면 지워요' : t; b.addEventListener('click', () => { if (key && armed !== key) { armed = key; draw(); setTimeout(() => { if (armed === key) { armed = ''; draw(); } }, 4000); return; } armed = ''; fn(); }); return b; };
   function draw() {
     const l = link(), when = l?.at ? new Date(l.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) : '';
-    const text = note || { off: '로그인하지 않아도 모두 할 수 있어요. 로그인하면 기록이 계정에도 보관돼서 다른 컴퓨터에서 이어 할 수 있어요.', busy: '확인하고 있어요…', on: `로그인했어요. 기록이 계정에도 보관돼요.${when ? ` (마지막 ${when})` : ''}`, again: '로그인이 끝났어요. 다시 로그인하면 이어서 보관해요.', ask: '계정에 다른 기록이 있어요. 어느 쪽을 쓸지 골라 주세요. 고를 때까지 계정에는 보관하지 않아요.', fail: '지금은 계정에 보관하지 못했어요. 이 브라우저에는 그대로 저장되고, 나중에 다시 해 봐요.', none: '이 주소에서는 계정에 보관할 수 없어요. 함께하기 서버로 연 화면에서 할 수 있어요.', moving: '기록을 바꾸고 있어요…' }[state];
+    const text = note || { off: '로그인하지 않아도 놀 수 있어요. 로그인하면 기록이 계정에도 보관돼서 다른 컴퓨터에서 이어 할 수 있고, 함께하기에서 내 집을 지을 수 있어요.', busy: '확인하고 있어요…', on: `로그인했어요. 기록이 계정에도 보관돼요.${when ? ` (마지막 ${when})` : ''}`, again: '로그인이 끝났어요. 다시 로그인하면 이어서 보관해요.', ask: '계정에 다른 기록이 있어요. 어느 쪽을 쓸지 골라 주세요. 고를 때까지 계정에는 보관하지 않아요.', fail: '지금은 계정에 보관하지 못했어요. 이 브라우저에는 그대로 저장되고, 나중에 다시 해 봐요.', none: '이 주소에서는 계정에 보관할 수 없어요. 함께하기 서버로 연 화면에서 할 수 있어요.', moving: '기록을 바꾸고 있어요…' }[state];
     for (const [root, full] of [[$('acct'), true], [$('joinAcct'), false]]) {
       if (!root) continue; const p = document.createElement('p'), bs = document.createElement('p'); p.textContent = text; p.setAttribute('role', 'status');
       if (state === 'off' || state === 'again') bs.append(make('로그인하고 기록 보존하기', () => signIn())); if (state === 'ask') bs.append(make('기록 고르기', ask)); if (state === 'fail' && l) bs.append(make('지금 다시 해 보기', () => { set('busy'); if (kit || l.test) guard(solo(() => meet(cloudData()))); else { boot = null; start(); } }));

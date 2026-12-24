@@ -1,7 +1,8 @@
 // 흙길(비포장도로): 걸은 자리를 따라 흙길을 내고 지운다.
 //  길은 점을 이은 줄로 저장하고, 땅과 풀이 함께 보는 그림(길 가운데 1 → 가장자리 0)에 찍어서 보여 준다.
-import { store, load } from './save.js?v=189';
-import { LINE_MAX, roadId } from './shared.js?v=189';
+import { store, load } from './save.js?v=190';
+import { LINE_MAX, roadId } from './shared.js?v=190';
+import { bus } from './bus.js?v=190';
 const KEY = 'fow:road:v1', N = 2048, REACH = 2.1, STEP = 1.1, MAX = 6000, RUB = 1.5;
 export const ROAD_EDGE = 0.4; // 이보다 크면 길 위(가운데에서 약 1.25m)
 
@@ -21,6 +22,8 @@ export const ROAD_FRAG = `{ float wide = max(length(fwidth(vAt.xz)) * 2.3, 0.02)
 
 export function createRoad(g) {
   const { player, toast, sound, half } = g, data = new Uint8Array(N * N), tex = g.tex, CELL = half * 2 / N; tex.image = { data, width: N, height: N }; tex.needsUpdate = true;
+  //  줄마다 낸 사람(o)을 붙여 둔다. 없으면 내가 방금 냈거나 주인 없는 길이다. 남의 길은 치우는 권한이 있을 때만 지운다
+  const tag = (l, o) => { if (o) l.o = o; return l; }, theirs = (l) => bus.multi && !!l.o && l.o !== bus.pid && !bus.can('estate');
   let lines = []; const count = () => lines.reduce((n, l) => n + l.length, 0);
   const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, k = L ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / L)) : 0; return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k); };
   const px = (v) => (v + half) / CELL - 0.5, cl = (v) => Math.min(N - 1, Math.max(0, v));
@@ -45,9 +48,9 @@ export function createRoad(g) {
   function sync() { const now = new Map(lines.filter((l) => l.length > 1).map((l) => { const f = flat(l); return [roadId(f), f]; })), del = [...known].filter((k) => !now.has(k)), add = [...now].filter(([k]) => !known.has(k)).map(([, f]) => f); known = new Set(now.keys());
     while (del.length || add.length) { const A = []; let n = 0; while (add.length && A.length < 20 && n + add[0].length < 700) { n += add[0].length; A.push(add.shift()); } send({ t: 'r', del: del.splice(0, 80), add: A }); } }
   /** 서버에서 온 줄. first면 통째로 바꾼다. 내가 길을 내는 중이면 되돌리기용 사본에도 함께 넣는다 */
-  function remote(add = [], del = [], first = false) {
+  function remote(add = [], del = [], first = false, by = []) {
     if (first) { M = null; lines = []; known = new Set(); } const gone = new Set(del), boxes = [], strip = (L) => L.filter((l) => { if (!gone.size || l.length < 2 || !gone.has(idOf(l))) return true; boxes.push(l); return false; }); lines = strip(lines); if (M) { M.was = strip(M.was); if (M.line && !lines.includes(M.line)) M.line = null; } for (const k of del) known.delete(k);
-    for (const f of add) { const k = roadId(f); if (known.has(k)) continue; known.add(k); const l = Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2] / 10, f[i * 2 + 1] / 10]); lines.push(l); M?.was.push(l.slice()); if (!first) for (let i = 1; i < l.length; i += 1) stamp(l[i - 1], l[i]); }
+    for (const [n, f] of add.entries()) { const k = roadId(f); if (known.has(k)) continue; known.add(k); const l = tag(Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2] / 10, f[i * 2 + 1] / 10]), by[n]); lines.push(l); M?.was.push(tag(l.slice(), l.o)); if (!first) for (let i = 1; i < l.length; i += 1) stamp(l[i - 1], l[i]); }
     if (first) redraw(); else for (const l of boxes) { const X = l.map((q) => q[0]), Z = l.map((q) => q[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Z), d = Math.max(...Z); redraw((a + b) / 2, (c + d) / 2, Math.max(b - a, d - c) / 2 + REACH + 1); }
   }
   try { let n = 0; for (const l of JSON.parse(load(KEY) || 'null')?.lines || []) { if (!Array.isArray(l) || l.length < 4 || l.length % 2 || !l.every((v) => Number.isFinite(v) && Math.abs(v) <= half * 10)) continue; n += l.length / 2; if (n > MAX) break; lines.push(Array.from({ length: l.length / 2 }, (_, i) => [l[i * 2] / 10, l[i * 2 + 1] / 10])); } each((a, b) => stamp(a, b)); } catch (_) { lines = []; /* 길 없이 시작 */ }
@@ -56,7 +59,7 @@ export function createRoad(g) {
 
   // ── 길 내기·지우기
   let M = null; // { rub, line, from, was, m, warn }
-  const here = () => [player.x, player.z], copy = () => lines.map((l) => l.slice());
+  const here = () => [player.x, player.z], copy = () => lines.map((l) => tag(l.slice(), l.o));
   function start(rub = false) { if (!g.may('road')) return false; if (rub && !lines.length) { toast('아직 낸 길이 없어요'); return false; } g.busy(); M = { rub, line: null, from: here(), last: here(), was: copy(), m: 0, warn: 0, dirty: false }; toast(rub ? '지울 길 위를 걸어요' : '걸어가는 대로 흙길이 나요', 3200); return true; }
   const covered = (x, z, mine) => { for (const l of g.paths || []) for (let i = 1; i < l.length; i += 1) if (segD(x, z, l[i - 1], l[i]) < 0.6) return true; for (const l of lines) for (let i = 1; i < l.length; i += 1) { if (l === mine && i > l.length - 5) continue; if (segD(x, z, l[i - 1], l[i]) < 0.45) return true; } return false; };
   /** 그려 둔 끝자락까지 길에 담고 줄을 끊는다. 화면에만 있고 저장되지 않는 길이 남지 않게 */
@@ -70,9 +73,9 @@ export function createRoad(g) {
     if (!M.line) { M.line = [M.from]; lines.push(M.line); } M.line.push(p); if (done) stamp(M.from, p); M.m += d; M.from = p; M.tip = null; M.dirty = true; if (done) M.line = null; else if (send && M.line.length >= LINE_MAX) { M.line = [p]; lines.push(M.line); } // 함께하기에서는 긴 줄을 나눠 보낸다
   }
   function rub(p) {
-    let hit = false; const next = []; for (const l of lines) { if (!l.some((q, i) => (i ? segD(p[0], p[1], l[i - 1], q) : 9) < RUB)) { next.push(l); continue; } hit = true; let run = []; l.forEach((q, i) => { if (i && segD(p[0], p[1], l[i - 1], q) < RUB && run.length) { if (run.length > 1) next.push(run); run = []; } if (Math.hypot(q[0] - p[0], q[1] - p[1]) >= RUB) run.push(q); }); if (run.length > 1) next.push(run); }
+    let hit = false, shut = false; const next = []; for (const l of lines) { if (!l.some((q, i) => (i ? segD(p[0], p[1], l[i - 1], q) : 9) < RUB)) { next.push(l); continue; } if (theirs(l)) { shut = true; next.push(l); continue; } hit = true; let run = tag([], l.o); l.forEach((q, i) => { if (i && segD(p[0], p[1], l[i - 1], q) < RUB && run.length) { if (run.length > 1) next.push(run); run = tag([], l.o); } if (Math.hypot(q[0] - p[0], q[1] - p[1]) >= RUB) run.push(q); }); if (run.length > 1) next.push(run); }
     if (hit) { lines = next; M.dirty = true; redraw(p[0], p[1], RUB + STEP * 2 + REACH + 1); }
-    return hit;
+    if (shut && !hit && M.warn <= 0) { M.warn = 5; toast('다른 사람이 낸 길이에요. 낸 사람만 지울 수 있어요', 3200); } return hit;
   }
   const puff = (n) => g.burst('dust', n, player.x, player.y + 0.08, player.z, { v: 0.7, up: 0.6, g: 0.5, w: 0.5, s: 0.42, life: 0.6 });
   function finish(quiet) { if (!M) return; if (!M.rub) cut(); const { m, rub: r, dirty } = M; M = null; if (dirty) { save(); } if (quiet) return; if (!r && m > 3) { sound.road('done'); toast(`🛤️ ${Math.round(m)}m 흙길을 냈어요`, 3200); } else toast(r && dirty ? '길을 지운 자리에 풀이 돌아왔어요' : '길 내기를 마쳤어요'); }

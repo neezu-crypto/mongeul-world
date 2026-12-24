@@ -1,5 +1,5 @@
 // 나무 흔들기·기대어 쉬기, 그네, 솔방울 풍경, 몽실이 집. wood.js의 그림판과 조각 효과를 빌려 쓴다.
-import { bus } from './bus.js?v=189';
+import { bus } from './bus.js?v=190';
 const TREE = ['참나무', '참나무', '벚나무', '소나무', '단풍나무', '은행나무'];
 export function createPlay(k) {
   const { g, S, pool, set, toCam, texOf, burst, setTree, actor, of, dist, R, save, busy } = k, { THREE, player, sound, toast, calm } = g, FROM = 'vec3 p = ipos + right * position.x * sx + vec3(0.0, 1.0, 0.0) * position.y * sy;';
@@ -27,7 +27,7 @@ export function createPlay(k) {
     if (tr.kind === 2) { save(); petals(); return; }
     const type = tr.kind === 3 ? 'cone' : 'acorn', n = 2 + (Math.random() < 0.45 ? 1 : 0); for (let i = 0; i < n && fallen.length < 40; i += 1) { const a = Math.atan2(player.z - tr.z, player.x - tr.x) + R(-1.1, 1.1), d = tr.r + R(0.7, 1.5), x = tr.x + Math.cos(a) * d, z = tr.z + Math.sin(a) * d; if (g.groundAt(x, z) < g.waterY) continue; nut(type, x, z, tr, i); } save();
   }
-  function nut(type, x, z, tr, i, id) { const p = { type, id, once: bus.multi, mesh: nuts[type], index: 0, x, z, y: g.groundAt(x, z), s: 0.36, aspect: 1, takenAt: 0, fall: tr ? tr.s * 0.55 : 0, v: 0, wait: i * 0.16, onTake() { if (bus.multi) { const L = [p, ...fallen.filter((q) => q !== p && q.type === type && !q.fall && dist(q, player) < 3.2)].slice(0, 12), n = k.claim(L.map((q) => [q, type]), 1); for (const q of L.slice(0, n)) lose(q.id); return; } for (const L of [fallen, g.pickups]) { const q = L.indexOf(p); if (q >= 0) L.splice(q, 1); } if (!p.also) for (const o of fallen.filter((q) => q.type === type && !q.fall && dist(q, player) < 3.2)) { if (!g.hold(type)) break; o.also = true; o.onTake(); } lay(); } }; fallen.push(p); if (!p.fall) { g.pickups.push(p); lay(); } }
+  function nut(type, x, z, tr, i, id, till = 0) { const p = { type, id, till, once: bus.multi, mesh: nuts[type], index: 0, x, z, y: g.groundAt(x, z), s: 0.36, aspect: 1, takenAt: 0, fall: tr ? tr.s * 0.55 : 0, v: 0, wait: i * 0.16, onTake() { if (bus.multi) { const L = [p, ...fallen.filter((q) => q !== p && q.type === type && !q.fall && !(q.till > performance.now()) && dist(q, player) < 3.2)].slice(0, 12), n = k.claim(L.map((q) => [q, type]), 1); for (const q of L.slice(0, n)) lose(q.id); return; } for (const L of [fallen, g.pickups]) { const q = L.indexOf(p); if (q >= 0) L.splice(q, 1); } if (!p.also) for (const o of fallen.filter((q) => q.type === type && !q.fall && dist(q, player) < 3.2)) { if (!g.hold(type)) break; o.also = true; o.onTake(); } lay(); } }; fallen.push(p); if (!p.fall) { g.pickups.push(p); lay(); } }
   const lose = (id) => { const p = fallen.find((q) => q.id === id); if (!p) return false; p.takenAt = 1; for (const L of [fallen, g.pickups]) { const i = L.indexOf(p); if (i >= 0) L.splice(i, 1); } lay(); return true; }, clear = () => { for (const p of [...fallen]) lose(p.id); };
   function lay() { const n = { acorn: 0, cone: 0 }; for (const p of fallen) { p.index = n[p.type]++; set(nuts[p.type], p.index, p.x, p.y - 0.04 + Math.max(0, p.fall), p.z, p.s, p.s); } for (const q in nuts) { nuts[q].count = n[q]; nuts[q].instanceMatrix.needsUpdate = true; } }
   function drops(dt) { let any = false; for (const p of fallen) if (p.fall !== 0) { any = true; if ((p.wait -= dt) > 0) continue; p.v += 14 * dt; p.fall -= p.v * dt; if (p.fall <= 0) { if (p.v > 2.4) { p.fall = 0.001; p.v *= -0.32; if (bus.multi) bus.hear(p.x, p.z, () => sound.wood('nut')); else sound.wood('nut'); } else { p.fall = 0; g.pickups.push(p); } } } if (any) lay(); }
@@ -73,7 +73,7 @@ export function createPlay(k) {
   /** 물건마다의 할 일 */
   function options(t) {
     if (t.k === 'swing') return { note: '', opts: [['🎠', '그네 타기', () => mount(t)]] }; if (t.k === 'chime') return { note: '바람이 불면 딸랑딸랑', opts: [['🎐', '톡 건드리기', () => { sound.wood('chime', 1); burst('star', 3, t.x, t.y + 1.3, t.z, { v: 0.6, up: 0.8, g: 0, s: 0.2, life: 0.8 }); }]] };
-    const m = owner(t); return { note: m ? `${g.mong().nameOf(m)}의 집` : '아직 아무도 살지 않아요', opts: bus.multi && t.o !== bus.pid && !bus.can('build') ? [] : [['🏠', m ? '다른 친구에게 내주기' : '누가 살지 정하기', () => choose(t)]] };
+    const m = owner(t); return { note: m ? `${g.mong().nameOf(m)}의 집` : '아직 아무도 살지 않아요', opts: bus.multi && t.o !== bus.pid && !bus.can('estate') ? [] : [['🏠', m ? '다른 친구에게 내주기' : '누가 살지 정하기', () => choose(t)]] };
   }
   const treeOpts = (tr) => [['🍃', rested(tr) ? '살살 흔들기' : '살살 흔들기 (열매는 내일)', () => shake(tr)], ['🌿', '기대어 쉬기', () => lean(tr)]];
   return { nut, lose, clear, quit, shaken, moved, rider, swingOf, update, dress, shake, lean, options, treeOpts, pump, mount, leave, TREE, get shaking() { return W; }, get ride() { return ride; }, get offset() { return ride ? { f: Math.sin(ride.a) * LEN, y: (1 - Math.cos(ride.a)) * LEN } : null; } };
