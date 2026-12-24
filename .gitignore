@@ -1,0 +1,9 @@
+.DS_Store
+._*
+*.log
+.wrangler/
+docs/
+server/
+sfx/
+AGENTS.md
+CLAUDE.md
