@@ -1,7 +1,7 @@
 // 제작대: 만들 것을 고르고, 톱질 → 다듬기 → 뚝딱뚝딱 → 완성을 만화처럼 보여 준다. 1280×800 무대에 그린다.
-import { ART, picture, plank, nail, logShape } from './woodart.js?v=190';
-import { season } from './season.js?v=190';
-import { MATS, MADE, woodPic } from './wood.js?v=190';
+import { ART, picture, plank, nail, logShape } from './woodart.js?v=191';
+import { season } from './season.js?v=191';
+import { MATS, MADE, woodPic } from './wood.js?v=191';
 const W = 1280, H = 800, LINE = '#6b4030', TOP = 520, R = (a = 0, b = 1) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); }, back = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
 const ORDER = ['bench', 'nest', 'lamp', 'swing', 'chime', 'house', 'boat', 'bike', 'sled', 'paper', 'ocarina', 'axe', 'snowlamp', 'xtree', 'gifts'], STEPS = { saw: [3.4, '쓱싹쓱싹 톱질해요'], plane: [3, '결을 따라 매끈하게 다듬어요'], build: [3.6, '뚝딱뚝딱 짜 맞춰요'], done: [0, ''] };
 

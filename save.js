@@ -1,5 +1,5 @@
 // 저장: 위치·시간·시점을 이어 두고, 모든 기록을 파일로 내보내고 불러온다.
-import { CLOUD_KEYS } from './shared.js?v=190';
+import { CLOUD_KEYS } from './shared.js?v=191';
 const SELF = 'fow:self:v1', GAME = 'mongeul-world';
 const KEYS = ['fow:journal:v1', 'fow:bag:v1', 'fow:intro-seen:v1', 'fow:sound:v1', 'fow:fish:v1', 'fow:tent:v1', 'fow:mongsil:v1', 'fow:garden:v1', 'fow:sky:v1', 'fow:cook:v1', 'fow:wood:v1', 'fow:weather:v1', 'fow:diary:v1', 'fow:photos:v1', 'fow:toys:v1', 'fow:seek:v1', 'fow:song:v1', 'fow:home:v1', 'fow:home-stock:v1', 'fow:road:v1', 'fow:rare:v1', 'fow:tower:v1', 'fow:boat:v1', 'fow:bike:v1', 'fow:sled:v1', 'fow:snow:v1', 'fow:gift:v1', 'fow:stamps:v1', 'fow:race:v1', 'fow:ship:v1', 'fow:land:v1', SELF];
 let frozen = false; // 불러오기 직후 새로 고칠 때, 옛 상태가 덮어쓰지 않게 막는다

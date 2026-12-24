@@ -1,15 +1,15 @@
 // 집짓기: 자기 집은 한 번에 한 채만 둔다(새로 지으려면 먼저 허문다). 함께하기에는 다른 사람의 집도 있고, 그 집은 들어가 볼 수만 있다. 도면을 고르고, 자리를 잡고, 재료를 넣어 터 → 뼈대 → 벽 → 지붕 순서로 올린다. 완공하면 들어가 살 수 있다.
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, STEP, createKit } from './housekit.js?v=190';
-import { createRooms } from './housein.js?v=190';
-import './homes.js?v=190'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
-import { FURNI, COLORS, YARD, painter } from './furni.js?v=190';
-import { season } from './season.js?v=190';
+import { PLANS, STEP, createKit } from './housekit.js?v=191';
+import { createRooms } from './housein.js?v=191';
+import './homes.js?v=191'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
+import { FURNI, COLORS, YARD, painter } from './furni.js?v=191';
+import { season } from './season.js?v=191';
 const FURNI_ORDER = Object.keys(FURNI), ROOM_MAX = 26, TABS = ['가구', '바닥·화분', '벽·창문'];
-import { store, load, MULTI } from './save.js?v=190';
-import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=190';
-import { bus } from './bus.js?v=190';
-import { nearby } from './nearby.js?v=190';
+import { store, load, MULTI } from './save.js?v=191';
+import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=191';
+import { bus } from './bus.js?v=191';
+import { nearby } from './nearby.js?v=191';
 const KEY = 'fow:home:v1', MAX = 1, HOLD = MULTI ? HOMES.MAX + 2 : 2, NEAR = 5 /* 풀을 치우는 집 자리는 가까운 다섯 */ /* 짓는 것은 한 채, 선물받은 집까지는 두 채 */, ORDER = Object.keys(PLANS), TURN = Math.PI / 6, PIECE = (n) => ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function createHouse(g) {
@@ -17,7 +17,7 @@ export function createHouse(g) {
   const tx = {}, MINE = 'fow:home-stock:v1'; if (MULTI) { const { take, hold } = g; g = { ...g, take(m) { const r = take(m); if (r !== false) tx[m] = (tx[m] || 0) - 1; return r; }, hold(m, log) { const r = hold(m, log); if (r) tx[m] = (tx[m] || 0) + 1; return r; } }; }
   const { scene, player, shared, toast, sound, calm, solids, heightAt } = g, $ = (id) => document.getElementById(id), kit = createKit(g), R = (a, b) => a + Math.random() * (b - a), ok = (...a) => a.every(Number.isFinite), L = [];
   //  누구의 집인가. 판정은 서버가 하고, 여기서는 할 수 없는 일을 미리 감춘다
-  const mine = (h) => !MULTI || h.o === bus.pid, myHome = () => L.find(mine), whose = (h) => (mine(h) ? '' : h.n ? `${h.n} 님의 ` : '다른 사람의 '), may = (h, k, quiet) => { if (mine(h)) return g.may(k, quiet); if (!quiet) toast(`${whose(h)}집이에요. 집주인만 고칠 수 있어요`); return false; };
+  const mine = (h) => !MULTI || h.o === bus.pid, myHome = () => L.find(mine), whose = (h) => bus.whose(h.o, h.n), may = (h, k, quiet) => { if (mine(h)) return g.may(k, quiet); if (!quiet) toast(`${whose(h)}집이에요. 집주인만 고칠 수 있어요`); return false; };
   const nameOf = (m) => g.goods[m].name, iconOf = (m) => g.goods[m].icon, done = (h) => h.s >= 4, cost = (h) => PLANS[h.k].steps[h.s], stock = {}, given = [], left = (h) => Object.entries(cost(h)).map(([m, n]) => [m, n - (h.p[m] || 0), n]);
   //  집 좌표 → 세계 좌표
   const at = (h, x, z) => { const c = Math.cos(h.dir), s = Math.sin(h.dir); return [h.x + x * c + z * s, h.z - x * s + z * c]; }, local = (h, x, z) => { const c = Math.cos(h.dir), s = Math.sin(h.dir), dx = x - h.x, dz = z - h.z; return [dx * c - dz * s, dx * s + dz * c]; };

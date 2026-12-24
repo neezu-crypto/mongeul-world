@@ -1,9 +1,9 @@
 // 나무 베기, 캠프파이어, 제작대와 만든 물건 놓기. 벤 나무는 그루터기에서 새싹이 나 사흘 뒤 다시 큰 나무가 된다.
-import { ART, picture, pictureURL } from './woodart.js?v=190';
-import { createPlay } from './woodplay.js?v=190';
-import { load, store } from './save.js?v=190';
-import { bus } from './bus.js?v=190';
-import { nearby } from './nearby.js?v=190'; import { MANOR, MINE, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=190';
+import { ART, picture, pictureURL } from './woodart.js?v=191';
+import { createPlay } from './woodplay.js?v=191';
+import { load, store } from './save.js?v=191';
+import { bus } from './bus.js?v=191';
+import { nearby } from './nearby.js?v=191'; import { MANOR, MINE, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=191';
 const KEY = 'fow:wood:v1', TREE = ['참나무', '참나무', '벚나무', '소나무', '단풍나무', '은행나무'], LEAF = ['leaf', 'leaf', 'petal', 'needle', 'red', 'gold'];
 const SPROUT = 0.6, GROWN = 3, BURN = 0.4, FUEL_MAX = 2, SAFE = 19;
 export const MATS = { stone: { name: '돌멩이', icon: '🪨', hint: '땅에 굴러다녀요' }, log: { name: '나무토막', icon: '🪵', hint: '돌멩이로 나무를 베면' }, acorn: { name: '도토리', icon: '🌰', hint: '참나무를 살살 흔들면' }, cone: { name: '솔방울', icon: '🌲', hint: '소나무를 살살 흔들면' }, dew: { name: '이슬 구슬', icon: '💧', hint: '비가 갠 풀밭에' } };
@@ -62,7 +62,7 @@ export function createWood(g) {
   // ── 떨어진 나무토막
   const logTex = texOf('log', [30, 78, 340, 228]), logMesh = pool(logTex, 80), LOG = 0.52, logs = [];
   const layLogs = () => { logs.forEach((p, i) => { p.index = i; const q = p.fly, s = p.s; if (q) { const k = Math.min(1, q.t / q.d); set(logMesh, i, q.x + (p.x - q.x) * k, p.y - 0.05 + Math.sin(k * 3.1416) * 1.5 + (k > 0.8 ? 0 : 0), q.z + (p.z - q.z) * k, s * p.aspect, s); } else set(logMesh, i, p.x, p.y - 0.05, p.z, s * p.aspect, s); }); logMesh.count = logs.length; logMesh.instanceMatrix.needsUpdate = true; };
-  function drop(x, z, from, id, till = 0) { if (logs.length >= 80) return; const p = { type: 'log', id, till, once: true, mesh: logMesh, index: 0, x, z, y: g.groundAt(x, z), s: LOG, aspect: aspect(logTex), takenAt: 0, fly: from && !calm ? { x: from.x, z: from.z, t: 0, d: R(0.45, 0.7) } : null }; logs.push(p); g.pickups.push(p); }
+  function drop(x, z, from, id, till = 0, o = '') { if (logs.length >= 80) return; const p = { type: 'log', id, till, o, once: true, mesh: logMesh, index: 0, x, z, y: g.groundAt(x, z), s: LOG, aspect: aspect(logTex), takenAt: 0, fly: from && !calm ? { x: from.x, z: from.z, t: 0, d: R(0.45, 0.7) } : null }; logs.push(p); g.pickups.push(p); }
   for (const [x, z] of S.drops) drop(x, z); layLogs();
   //  함께하기: 가방에 먼저 담고 서버에 묻는다. 남이 먼저 주웠다면 도로 꺼낸다. held = 이미 담은 개수
   const owed = new Map(), lose = (p) => { p.takenAt = 1; for (const L of [logs, g.pickups]) { const i = L.indexOf(p); if (i >= 0) L.splice(i, 1); } };
@@ -189,7 +189,7 @@ export function createWood(g) {
   const mine = (t) => !bus.multi || t.o === bus.pid || bus.can('estate'), byIdOf = (id) => S.things.find((t) => t.id === id);
   function add(o, pop) { const t = { id: o.id, k: o.k, x: o.x, z: o.z, o: o.o, pop: calm || !pop ? 1 : 0, ob: g.addObstacle(o.x, o.z, THING[o.k].r), ...(o.k === 'fire' ? { till: o.till, fuel: Math.max(0, o.till - S.days) } : {}), ...(o.k === 'nest' ? { gift: o.gift ?? 0 } : {}), ...(o.who ? { who: o.who } : {}) }; S.things.push(t); return t; }
   /** o: 베거나 흔든 사람. 남의 것이면 1분 동안은 줍지 않는다. 늦게 들어온 사람은 줄마다 [주인, 남은 시간]을 받는다 */
-  const scatter = (l, tr, from, o = '') => { for (const [id, k, x, z, by = o, left = MINE.LOOT] of l) { const till = by && by !== bus.pid ? performance.now() + left : 0; if (k === 'log') drop(x, z, from, id, till); else play.nut(k, x, z, tr, 0, id, till); } layLogs(); };
+  const scatter = (l, tr, from, o = '') => { for (const [id, k, x, z, by = o, left = MINE.LOOT] of l) { const till = by && by !== bus.pid ? performance.now() + left : 0; if (k === 'log') drop(x, z, from, id, till, by); else play.nut(k, x, z, tr, 0, id, till, by); } layLogs(); };
   const remote = {
     land(m) { if (C) stopChop(); stopPlace(); for (const o of shows.values()) { o.a.busy = false; o.a.m.visible = o.a.tool.visible = false; } const old = [...shows.keys()]; shows.clear(); S.days = m.days; const F = S.felled; S.felled = {}; for (const tr of [...old, ...Object.keys(F).map((i) => trees[i])]) { tr.k = 1; setTree(tr, 1); } for (const [i, d] of m.felled) if (trees[i]) S.felled[i] = d; S.shaken = {}; for (const t of [...S.things]) { play.leave(t); g.dropObstacle(t.ob); } S.things.length = 0; for (const o of m.things) if (THING[o.k]) add(o); for (const p of [...logs]) lose(p); play.clear(); owed.clear(); scatter(m.loot); growTrees(); dress(); },
     tree(m) {
@@ -214,7 +214,7 @@ export function createWood(g) {
   function list() {
     const out = [], at = (t, h) => () => [t.x, t.y + h, t.z], ok = (t, d) => () => dist(t, player) < d && S.things.includes(t);
     for (const t of S.things) {
-      const d = dist(t, player); if (d > THING[t.k].r + 1.9) continue; const undo = ['🤲', t.k === 'fire' || t.k === 'table' ? '거두기' : '가방에 넣기', () => takeBack(t)], own = mine(t), taken = (t.k === 'bench' || t.k === 'swing') && bus.folk().find((q) => q.low && dist(q, t) < 1), N = `${iconOf(t.k)} ${nameOf(t.k)}`; let q;
+      const d = dist(t, player); if (d > THING[t.k].r + 1.9) continue; const undo = ['🤲', t.k === 'fire' || t.k === 'table' ? '거두기' : '가방에 넣기', () => takeBack(t)], own = mine(t), taken = (t.k === 'bench' || t.k === 'swing') && bus.folk().find((q) => q.low && dist(q, t) < 1), N = `${iconOf(t.k)} ${bus.whose(t.o)}${nameOf(t.k)}`; let q;
       if (t.k === 'fire') q = lit(t) ? { note: t.fuel < 0.2 ? '불이 약해졌어요' : '따뜻해요', opts: [['🍲', '요리하기', () => g.cook()], ['🪵', '나무토막 넣기', () => feed(t)], undo] } : { note: '불이 꺼졌어요', opts: [['🔥', '다시 불 붙이기 (나무토막 1)', () => feed(t)], undo] };
       else if (t.k === 'table') q = { note: '', opts: [['🔨', '만들기', () => g.craft()], ['🏡', '집 도면 보기', () => g.homes()], undo] }; else if (t.k === 'bench') q = { note: '', opts: [['🌿', '앉아서 쉬기', () => g.seat(t)], ['☁️', '앉아서 하늘 보기', () => { g.seat(t); g.gaze(); }], undo] };
       else if (t.k === 'nest') q = { note: giftReady(t) ? (gifted(t) ? '새가 무언가 두고 갔어요' : '둥지를 놓은 사람에게 온 선물이 있어요') : (t.bird ?? 0) >= 1 ? '새가 놀러 왔어요' : '아침이면 새가 찾아와요', opts: [...(giftReady(t) && gifted(t) ? [['🎁', '선물 받기', () => gift(t)]] : []), undo] }; else if (t.k === 'swing' || t.k === 'chime' || t.k === 'house') { q = play.options(t); q.opts.push(undo); } else q = { note: '', opts: [undo] };

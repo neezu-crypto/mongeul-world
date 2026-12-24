@@ -1,8 +1,8 @@
 // 꽃밭: 주워 온 꽃·열매·버섯을 심고, 물을 주고, 거둔다. 시들거나 죽는 일은 없다.
 //  실제 시각으로 자라므로 게임을 꺼 두어도 자란다. 거둔 자리에는 뿌리가 남아 다시 핀다.
-import { bus } from './bus.js?v=190';
-import { load, store } from './save.js?v=190';
-import { MINE } from './shared.js?v=190';
+import { bus } from './bus.js?v=191';
+import { load, store } from './save.js?v=191';
+import { MINE } from './shared.js?v=191';
 import * as THREE from './vendor/three.module.min.js';
 const KEY = 'fow:garden:v1', MIN = 60000, WET = 5 * MIN, BOOST = 3 * MIN;
 export const SPOT = { x: 11.25, z: 3 }, COLS = 4, ROWS = 3, GAP = 1.5;
@@ -189,8 +189,8 @@ export function createGarden(g) {
       return { title: '🌱 빈 땅', note: '', opts: [[goods[type].icon, `${goods[type].name} 심기`, () => plant(p, type)], ...(list.length > 1 ? [['🧺', '다른 것 심기', pick]] : [])] };
     }
     const s = stage(p), left = Math.max(1, Math.ceil((span(p) - (Date.now() - p.at + p.b)) / MIN)), title = `${goods[p.t].icon} ${goods[p.t].name}`, out = ['🧺', '파내서 가방에 넣기', () => dig(p)];
-    const far = theirs(p), may = !far || bus.can('estate'); if (s === 2) return { title, note: far ? '활짝 · 다른 사람이 심었어요' : '활짝', opts: far ? [['🌿', '구경하기', () => {}], ...(may ? [out] : [])] : [['✨', '거두기', () => harvest(p)], out] };
-    const dewy = g.count('dew') > 0 ? [['✨', '이슬 구슬 주기 (쑥쑥)', () => { if (!g.count('dew')) return; if (bus.multi) { if (!bus.may('garden')) return; g.take('dew'); const no = () => g.give('dew', false); if (!bus.ask({ t: 'gd', a: 'dew', i: p.i }, { no })) no(); return; } g.take('dew'); p.b += span(p) * 0.4; checkAt = 0; save(); sound.chime(false); burst('puff', p, 6); toast('이슬을 머금고 쑥 자랐어요'); }]] : []; const note = `${s ? (p.t === 'mushroom' ? '아기 버섯' : '봉오리') : '새싹'} · ${left}분쯤 뒤에 다 자라요${far ? ' · 다른 사람이 심었어요' : ''}`; return { title, note, opts: [wet(p) ? ['🌿', '그대로 두기', () => {}] : ['💧', '물 주기', () => water(p)], ...dewy, ...(may ? [out] : [])] };
+    const far = theirs(p), may = !far || bus.can('estate'), by = !bus.multi || !p.o ? '' : p.o === bus.pid ? ' · 내가 심었어요' : ` · ${bus.nameOf(p.o)}이 심었어요${far ? '' : '. 이제 누구나 거둘 수 있어요'}`; if (s === 2) return { title, note: `활짝${by}`, opts: far ? [['🌿', '구경하기', () => {}], ...(may ? [out] : [])] : [['✨', '거두기', () => harvest(p)], out] };
+    const dewy = g.count('dew') > 0 ? [['✨', '이슬 구슬 주기 (쑥쑥)', () => { if (!g.count('dew')) return; if (bus.multi) { if (!bus.may('garden')) return; g.take('dew'); const no = () => g.give('dew', false); if (!bus.ask({ t: 'gd', a: 'dew', i: p.i }, { no })) no(); return; } g.take('dew'); p.b += span(p) * 0.4; checkAt = 0; save(); sound.chime(false); burst('puff', p, 6); toast('이슬을 머금고 쑥 자랐어요'); }]] : []; const note = `${s ? (p.t === 'mushroom' ? '아기 버섯' : '봉오리') : '새싹'} · ${left}분쯤 뒤에 다 자라요${by}`; return { title, note, opts: [wet(p) ? ['🌿', '그대로 두기', () => {}] : ['💧', '물 주기', () => water(p)], ...dewy, ...(may ? [out] : [])] };
   }
   /** 비가 꽃밭에 물을 준다 */
   function shower() { if (bus.multi) return 0; let n = 0; for (const p of plots) if (p.t && stage(p) !== 2 && !wet(p)) { p.w = Date.now() + WET; p.b += BOOST; n += 1; } if (n) { checkAt = 0; save(); } return n; }

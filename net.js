@@ -1,12 +1,12 @@
 // 함께하기: 주소에 multi=1이 있을 때만 켜진다. 혼자 하기에는 아무 영향이 없다.
 //  내 자리는 남들이 어림하는 자리와 20cm 넘게 벌어질 때만 보낸다(곧게 걸으면 2초에 한 번). 받는 쪽은 속도로 이어 그리고, 어긋난 만큼은 0.12초에 걸쳐 맞춘다.
-import { SOCKET } from './where.js?v=190';
+import { SOCKET } from './where.js?v=191';
 import * as THREE from './vendor/three.module.min.js';
-import { createAngler } from './angler.js?v=190';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=190';
-import { createCompany } from './company.js?v=190';
-import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=190';
-import { settings } from './pause.js?v=190';
+import { createAngler } from './angler.js?v=191';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=191';
+import { createCompany } from './company.js?v=191';
+import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=191';
+import { settings } from './pause.js?v=191';
 export const CAPES = ['#8fc9bd', '#f2a9b4', '#a9bdf0', '#f3c97c', '#c3a9e6', '#9ccf8f', '#f0a583', '#88c8e6', '#d9b08c', '#b9bcc8'];
 const EMO = { wave: '👋', heart: '💗', laugh: '😄', wow: '😮' }, SEND = 100,  CALLS = 55000, SIT = 1, WALK = 2, IN = 4, AFLOAT = 8;
 //  방송 모드에서 남의 이름 대신 쓰는 말. 자리 번호라서 나갈 때까지 바뀌지 않는다
@@ -38,6 +38,7 @@ export function createNet(g) {
   const shown = (id, real, far) => (far ? '다른 사람' : settings.cast ? veil(id) : real), nameTag = (p) => `${p.role && p.role !== 'viewer' ? `${ROLES[p.role]?.[0] || ''} ` : ''}${p.name}`;
   const drop = (s) => { if (!s) return; scene.remove(s); s.material.map.dispose(); s.material.dispose(); };
   const co = createCompany({ ...g, tag, drop, place, shy: () => settings.cast });
+  bus.veiled = () => settings.cast;
   // ── 방송 안전: 이름 가리기, 거리 두기, 신고. 서버에는 누를 때만 보낸다
   const relabel = (q) => { q.name = shown(q.id, q.real, q.far); drop(q.label); q.label = tag(nameTag(q)); co.rename(q); if (q.flag && !q.far) g.marks.got(q.id, q.flag, q.name); };
   let castWas = settings.cast; const mask = () => { if (castWas === settings.cast) return; castWas = settings.cast; for (const q of folk.values()) relabel(q); toast(castWas ? '🎥 방송 모드 · 다른 사람 이름을 가렸어요' : '다른 사람 이름이 다시 보여요', 3600); };
@@ -75,7 +76,7 @@ export function createNet(g) {
       else if (m.t === 'wait') { halt = !!m.halt; if (state !== 'ask') toast('입장 신청을 보냈어요. 승인되면 바로 들어가요', 4200); state = 'ask'; } else if (m.t === 'bye') { why = m.why; until = m.until || 0; } else if (m.t === 'perm') { const first = my.role; my = m; if (state === 'on' && halt !== !!m.halt) toast(m.halt ? '🧊 모두 멈춤 · 지금은 걷기만 할 수 있어요' : '다시 마음껏 놀 수 있어요', 4200); halt = !!m.halt; g.desk.got(m); if (first !== m.role && state === 'on') toast(`${ROLES[m.role][0]} 지금부터 ${ROLES[m.role][1]}예요`, 4200); } else if (m.t === 'desk' || m.t === 'done' || m.t === 'vault') g.desk.got(m);
       else if (m.t === 'idle') { askIdle = true; toast('자리를 기다리는 사람이 있어요. 1분 안에 아무 키나 누르면 계속 있을 수 있어요', 12000); } else if (m.t === 'mute') toast('너무 빠르게 여러 번 했어요. 1분 동안 걷기만 할 수 있어요', 5000); else if (m.t === 'evict') g.house.evict(m.id, m.left, m.lock);
       else if (m.t === 'name') { const q = folk.get(m.id); if (q) { q.real = m.name; relabel(q); } else if (m.id === me) toast(`이제 ‘${m.name}’으로 보여요`, 4200); }
-      else if (m.t === 'land') { g.wood().remote.land(m); g.garden.remote.all(m.plots); g.wx.snow.remote.all(m.men); } else if (m.t === 'tree' || m.t === 'put' || m.t === 'loot') g.wood().remote[m.t](m); else if (m.t === 'gd') g.garden.remote.got(m); else if (m.t === 'gds') g.garden.remote.all(m.l); else if (m.t === 'man') g.wx.snow.remote.man(m.m, true); else if (m.t === 'xm' || m.t === 'xh') g.xmas(m); else if (m.t === 'nah') bus.nah(m); else if (m.t === 'g') g.mong().got(m.l); else if (m.t === 'x') listen(m.id, m.k, m); else if (m.t === 'me') { const q = folk.get(m.id); if (q) q.doll = m.doll ?? -1; if (q) co.got(q, m); }
+      else if (m.t === 'own') { if (m.first) bus.names.clear(); for (const [o, n] of m.l) bus.names.set(o, n); } else if (m.t === 'land') { g.wood().remote.land(m); g.garden.remote.all(m.plots); g.wx.snow.remote.all(m.men); } else if (m.t === 'tree' || m.t === 'put' || m.t === 'loot') g.wood().remote[m.t](m); else if (m.t === 'gd') g.garden.remote.got(m); else if (m.t === 'gds') g.garden.remote.all(m.l); else if (m.t === 'man') g.wx.snow.remote.man(m.m, true); else if (m.t === 'xm' || m.t === 'xh') g.xmas(m); else if (m.t === 'nah') bus.nah(m); else if (m.t === 'g') g.mong().got(m.l); else if (m.t === 'x') listen(m.id, m.k, m); else if (m.t === 'me') { const q = folk.get(m.id); if (q) q.doll = m.doll ?? -1; if (q) co.got(q, m); }
       else if (m.t === 'who') { const q = folk.get(m.id); if (q && q.role !== m.role) { q.role = m.role; drop(q.label); q.label = tag(nameTag(q)); } }
       else if (m.t === 'world') { clockTo(m.w.d); g.wx.follow(m.w); g.house.world(m.homes); if (!m.again) { g.boat().crew.host(); g.bike().crew.host(); g.sled().crew.host(); } } else if (m.t === 'gate') g.gate().load(m); else if (m.t === 'ship') { g.ship().crew.got(m, me); last = null; } else if (m.t === 'air') { g.air().crew.got(m, me); last = null; } else if (m.t === 'lift') { g.lift().crew.got(m, me); last = null; } else if (m.t === 'mark') { if (m.no) toast('조금 천천히 해 주세요'); else { const q = folk.get(m.id); if (q) q.flag = m.m; if (q && !q.far) { g.marks.got(m.id, m.m, q.name); if (m.m) toast(`🚩 ${q.name} 님이 목적지를 표시했어요`, 3200); } } } else if (m.t === 'race') g.race().hear(m, me); else if (m.t === 'group') g.stamps().together(m); else if (m.t === 'far' || m.t === 'rep') shy(m); else if (m.t === 'thrift') { if (m.n > 1 && thrift < 2) toast('오늘 함께하기 시간이 거의 끝나 가요. 곧 문을 닫을 수 있어요', 7000); thrift = m.n; } else if (m.t === 'warp') { last = null; g.warped(m); } else if (m.t === 'boat') { g.boat().crew.got(m, me); if (m.id === me && m.in) last = null; } else if (m.t === 'bike') g.bike().crew.got(m, me); else if (m.t === 'sled') g.sled().crew.got(m, me); else if (m.t === 'p') g.pick.got(m, me); else if (m.t === 'picked') g.pick.all(m.l, m.first); else if (m.t === 'grow') g.pick.grow(m.k); else if (m.t === 'f') { const q = folk.get(m.id); if (q) hook(q, m.f, true); } else if (m.t === 'w') { clockTo(m.d); g.wx.follow(m); } else if (m.t === 'roads') g.road.remote(m.l, [], m.first, m.o); else if (m.t === 'h') g.house.got(m.id, m.v, m.d, m.by === me, m.o, m.n); else if (m.t === 'hn') g.house.named(m.o, m.n); else if (m.t === 'back') g.house.back(m.l); else if (m.t === 'no') g.house.no(m.id, m.why, m.v, m.d, m.o, m.n);
       else if (m.t === 'r') { g.road.remote(m.add, m.del, false, m.o); if (m.why) toast({ own: '다른 사람이 낸 길은 지울 수 없어요. 원래대로 돌려놓았어요', yard: '다른 사람의 집 앞마당에는 길을 낼 수 없어요', full: '길을 더 낼 수 없어요. 안 쓰는 길을 지워 주세요', far: '너무 멀거나 빨라서 이 길은 되돌렸어요' }[m.why] || '길을 고칠 수 있는 사람이 아니에요', 4000); }
