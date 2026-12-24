@@ -1,6 +1,6 @@
 // Esc 메뉴: 게임 설정, 단축키, 기록. 설정은 이 브라우저에만 저장한다.
-import { LOCAL, SERVER } from './where.js?v=188';
-import { MULTI } from './save.js?v=188';
+import { LOCAL, SERVER } from './where.js?v=189';
+import { MULTI } from './save.js?v=189';
 const KEY = 'fow:settings:v1';
 const BASE = { all: 100, music: 100, fx: 100, sens: 100, invert: false, fov: 68, quality: 2, hud: true, cast: false, seat: false };
 const RANGE = { all: [0, 100], music: [0, 100], fx: [0, 100], sens: [30, 250], fov: [50, 90], quality: [0, 2] };
@@ -76,9 +76,9 @@ export function createPause(g) {
   function tab(i, focus) { tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = i !== j; }); $('pauseBody').scrollTop = 0; if (focus) tabs[i].focus(); }
   tabs.forEach((b, i) => { b.addEventListener('click', () => tab(i)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.code]; if (d) { e.preventDefault(); tab((i + d + tabs.length) % tabs.length, true); } }); });
   // 함께하기와 혼자 하기를 오간다. 이 Mac에서 혼자 하기만 여는 서버(8801)에는 함께할 곳이 없으므로 단추를 숨긴다
-  const swap = $('pauseMulti'), go = (multi) => { location.href = new URL(multi ? './?multi=1' : './', location.href).href; };
+  const swap = $('pauseMulti'), go = (multi) => { location.href = new URL(multi ? './?multi=1' : './?solo=1', location.href).href; };
   swap.hidden = !MULTI && (LOCAL || !SERVER); swap.textContent = MULTI ? '혼자 하기' : '함께하기'; swap.addEventListener('click', () => go(!MULTI)); $('netSolo').addEventListener('click', () => go(false));
-  $('pauseGo').addEventListener('click', () => g.resume()); $('pauseAuto').addEventListener('click', () => g.auto.toggle());
+  $('pauseHome').addEventListener('click', () => { location.href = new URL('./', location.href).href; }); $('pauseGo').addEventListener('click', () => g.resume()); $('pauseAuto').addEventListener('click', () => g.auto.toggle());
   el.addEventListener('click', (e) => { if (e.target === el) g.resume(); });
   function refresh() { rows.forEach((f) => f()); people(); $('pauseAuto').textContent = g.auto.on() ? '자동 산책 끄기' : '자동 산책'; }
   let openAt = 0; tab(0);

@@ -1,7 +1,7 @@
 // 눈섬과 얼음 다리의 모형: 380m 안에 들어올 때 처음 읽고, 440m 밖으로 나가면 모두 치운다.
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, BRIDGE, bridgeY, coldAt } from './shared.js?v=188';
-import { season } from './season.js?v=188';
+import { SNOW, BRIDGE, bridgeY, coldAt } from './shared.js?v=189';
+import { season } from './season.js?v=189';
 const PI = Math.PI;
 export async function openSnow(g, spots) {
   const { kit, scene, shared, calm } = g, root = new THREE.Group(), trash = [], keep = (o) => { trash.push(o); return o; }, tinted = [];

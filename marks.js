@@ -1,6 +1,6 @@
 // 목적지 깃발: 한 사람이 하나씩. 지도에서 찍고, 게임 화면에는 방향과 거리로 보인다. 함께하는 사람들에게도 보인다
 //  서버에는 찍거나 지울 때만 한 번 보낸다. 깃발은 나가면 사라진다(내 것은 새로 고쳐도 이 창에서는 남는다)
-import { seaClamp } from './shared.js?v=188';
+import { seaClamp } from './shared.js?v=189';
 import * as THREE from './vendor/three.module.min.js';
 const COLORS = ['#e2685c', '#4f9fc4', '#d9912f', '#a07ac8', '#d9699a', '#3f9f8f', '#8a7a5c', '#6a7fd0', '#b0508a', '#b5613c'], KEY = 'fow-mark', NEAR = 4, NEAR_SHIP = 16;
 

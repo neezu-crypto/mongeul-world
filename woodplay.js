@@ -1,5 +1,5 @@
 // 나무 흔들기·기대어 쉬기, 그네, 솔방울 풍경, 몽실이 집. wood.js의 그림판과 조각 효과를 빌려 쓴다.
-import { bus } from './bus.js?v=188';
+import { bus } from './bus.js?v=189';
 const TREE = ['참나무', '참나무', '벚나무', '소나무', '단풍나무', '은행나무'];
 export function createPlay(k) {
   const { g, S, pool, set, toCam, texOf, burst, setTree, actor, of, dist, R, save, busy } = k, { THREE, player, sound, toast, calm } = g, FROM = 'vec3 p = ipos + right * position.x * sx + vec3(0.0, 1.0, 0.0) * position.y * sy;';

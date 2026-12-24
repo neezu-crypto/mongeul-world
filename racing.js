@@ -1,6 +1,6 @@
 // 자전거 경주의 규칙. 혼자 할 때는 화면이, 함께할 때는 서버가 같은 규칙을 돌린다.
 //  지점을 지났는지는 이미 받은 걷기 소식으로 판정하므로 달리는 동안 따로 보내는 것이 없다
-import { RACE } from './shared.js?v=188';
+import { RACE } from './shared.js?v=189';
 const gap = (p, x, z) => Math.hypot(p[0] - x, p[1] - z);
 /** now 시각(ms), pos(id) → [x, z, 자전거를 탔는가] 또는 null, say(받는 사람들 또는 null(모두), 소식), wait 모이는 시간 */
 export function createRacing({ now, pos, say, wait = 0 }) {

@@ -1,11 +1,11 @@
 // 케이블카: 역 네 곳과 기둥, 두 가닥 줄, 쉬지 않고 도는 곤돌라. 누구나 타고 어느 역에서나 내린다.
-//  곤돌라의 자리는 ropeway.js가 시각만으로 정한다. 함께하기에서도 '누가 몇 번에 탔는가'만 주고받는다
+//  곤돌라의 자리는 ropeway.js가 때만으로 정한다. 함께하기에서는 탄 사람이 있을 때만 돈다. 함께하기에서도 '누가 몇 번에 탔는가'만 주고받는다
 import * as THREE from './vendor/three.module.min.js';
-import { ROPE } from './shared.js?v=188';
-import { LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=188';
-import { createFilm } from './film.js?v=188';
-import { MULTI } from './save.js?v=188';
-import { bus } from './bus.js?v=188';
+import { ROPE } from './shared.js?v=189';
+import { PARK, ropeAt, LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=189';
+import { createFilm } from './film.js?v=189';
+import { MULTI } from './save.js?v=189';
+import { bus } from './bus.js?v=189';
 const PI = Math.PI, { LANE, HANG, TURN, PLAT, HALF, CABS, SEATS, W, L, stops, posts } = ROPE, LAST = stops.length - 1, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r2 = (v) => Math.round(v * 100) / 100;
 const CREAM = 0xfbf1dc, WOOD = 0xc98f5e, DARK = 0x8b5b40, CORAL = 0xe58474, MINT = 0x8ecdb8, PAINT = [0xe8806f, 0xf4c463, 0x86c5b0, 0xf2a3bb, 0x8fb6e0], SPOTS = [[0, -0.55], [0, 0.55], [-0.42, 0], [0.42, 0]], BENCH = 0.44;
 const from = (k) => (k === 0 ? -TURN + 1 : -PLAT), to = (k) => (k === LAST ? TURN - 1 : PLAT), RAMP = 2.4;
@@ -55,7 +55,7 @@ export function createGondola(g) {
         b.box(0, 'plain', [LANE * 2 + 1.2, 0.24, 0.32], { at: [x, y + 0.42, c], rot: [0, o, 0], color: MINT }); for (const v of [-1, 1]) { b.box(0, 'plain', [0.14, 0.14, 1.5], { at: [x + nx * v * (LANE + 0.3), y + 0.16, c + nz * v * (LANE + 0.3)], rot: [0, o, 0], color: 0x7f8f98 }); for (const e of [-0.5, 0.5]) b.put(0, 'plain', new THREE.CylinderGeometry(0.15, 0.15, 0.12, 10), { at: [x + nx * v * (LANE + 0.12) + (q.x - w.x) / l * e, y + 0.02, c + nz * v * (LANE + 0.12) + (q.z - w.z) / l * e], rot: [0, o, PI / 2], color: 0x5f6d76, line: false }); }
         solids.push({ x: p.x, z: p.z, c: 1, s: 0, hx: 0, hz: 0, r: 0.72, top: p.y, low: 1 }); }
     }); m.add(floor); m.position.set(s.x, s.y, s.z); scene.add(m); far.push({ m, x: s.x, z: s.z, r: Math.max(12, ...mine.map((p) => Math.hypot(p.x - s.x, p.z - s.z) + 4)) });
-    for (const [e, u] of [[-1, a - 0.12], [1, z + 0.12]]) { const rx = -s.dz * -e, rz = s.dx * -e; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const c = place(s, u, 0), w = (i - 0.5) * 3; signs.p.push(c[0] - rx * w, s.y + 4.62 + (j - 0.5) * 0.7, c[1] - rz * w); signs.u.push(i, 1 - (k + 1 - j) / 4); } }
+    for (const [e, u] of [[-1, a - 0.12], [1, z + 0.12]]) { const rx = -s.dz * -e, rz = s.dx * -e; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const c = place(s, u, 0), w = (i - 0.5) * 3; signs.p.push(c[0] - rx * w, s.y + 4.62 + (j - 0.5) * 0.7, c[1] - rz * w); signs.u.push(1 - i, 1 - (k + 1 - j) / 4); } }
   });
   const face = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, map: g.makeTexture(512, 480, (c) => { stops.forEach((s, k) => { c.fillStyle = '#e58f86'; c.beginPath(); c.roundRect(4, k * 120 + 4, 504, 112, 34); c.fill(); c.lineWidth = 7; c.strokeStyle = '#fff6e2'; c.stroke(); c.fillStyle = '#fffdf2'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 58px "Gowun Dodum", "Apple SD Gothic Neo", sans-serif'; c.fillText(s.name, 256, k * 120 + 64, 460); }); }) });
   { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(signs.p, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(signs.u, 2)); scene.add(new THREE.Mesh(q, face)); }
@@ -73,7 +73,8 @@ export function createGondola(g) {
   function dress(i) { const c = i % PAINT.length; if (body) ride.remove(body); body = hulls[c] ||= kit.piece((b) => hull(b, PAINT[c])); ride.add(body); ghost = null; fade(false); }
 
   // ───────── 때 ─────────
-  let base = MULTI ? 0 : Date.now() / 1000 % LAP - performance.now() / 1000, seen = -1; const phase = () => (bus.frame || performance.now()) / 1000 + base;
+  //  혼자 하기는 늘 돌고, 함께하기는 서버가 알려 준 움직임(rope)을 따라 돌거나 선다
+  const base = Date.now() / 1000 % LAP - performance.now() / 1000, rope = { s: PARK, r: 0, d: 0, t0: 0 }, tick = () => (bus.frame || performance.now()) / 1000, pace = () => (MULTI ? ropeAt(rope, tick() - rope.t0)[1] : 1); let seen = -1; const phase = () => (MULTI ? ropeAt(rope, tick() - rope.t0)[0] : tick() + base);
   function advance() { const p = phase(); if (p === seen) return; seen = p; for (let i = 0; i < CABS; i += 1) cabAt(i, p, pos[i]); }
   // ───────── 타고 내리기 ─────────
   let on = false, cab = -1, me = -1, asked = 0, crewOf = new Map(), stopNext = false, told = -1, clack = 0, greeted = -99, pd = [0, 0], lv = [0, 0], last = null; const D = { x: 0, z: 0 }, pal = { x: 0, z: 0 };
@@ -102,11 +103,11 @@ export function createGondola(g) {
       //  역에 들어서면 살며시 종이 울리고, 기둥을 지날 때는 덜컹한다
       if (was[i] !== c.st) { if (c.st >= 0 && was[i] === -1 && i !== cab) bus.hear(c.x, c.z, () => sound.lift('ding', 0.5), 22); was[i] = c.st; } }
     for (const m of fleet) m.instanceMatrix.needsUpdate = true;
-    const at = flat(player.x, player.z); if (at && !on && t - greeted > 90) { greeted = t; toast('🚡 곤돌라가 쉬지 않고 와요. 곁에 오면 E로 타요', 3800); }
-    haze += ((on ? 0.45 : 0) - haze) * (1 - Math.exp(-dt * 0.8)); if (!on) { const k = nearStop(player.x, player.z), s = stops[k]; if (Math.hypot(s.x - player.x, s.z - player.z) < 22) { if (!g.inside?.()) sound.cable(0.6 * (1 - Math.hypot(s.x - player.x, s.z - player.z) / 22)); g.shared.uCab.value.set(s.x, s.y, s.z, Math.atan2(s.dx, s.dz)); g.shared.uCabB.value.set(4, 5.7, 4.6); } else g.shared.uCab.value.set(9999, 0, 9999, 0); return; }
+    const at = flat(player.x, player.z); if (at && !on && t - greeted > 90) { greeted = t; toast(pace() ? '🚡 곤돌라가 쉬지 않고 와요. 곁에 오면 E로 타요' : '🚡 곤돌라가 기다리고 있어요. 곁에서 E로 타면 움직여요', 3800); }
+    haze += ((on ? 0.45 : 0) - haze) * (1 - Math.exp(-dt * 0.8)); if (!on) { const k = nearStop(player.x, player.z), s = stops[k]; if (Math.hypot(s.x - player.x, s.z - player.z) < 22) { if (!g.inside?.()) sound.cable(0.6 * pace() * (1 - Math.hypot(s.x - player.x, s.z - player.z) / 22)); g.shared.uCab.value.set(s.x, s.y, s.z, Math.atan2(s.dx, s.dz)); g.shared.uCabB.value.set(4, 5.7, 4.6); } else g.shared.uCab.value.set(9999, 0, 9999, 0); return; }
     const c = pos[cab], third = g.camDist() > 1.4; ride.visible = true; ride.position.set(c.x, c.y, c.z); ride.rotation.y = c.d; fade(third); g.shared.uCab.value.set(c.x, c.y, c.z, c.d); g.shared.uCabB.value.set(1.1, 1.36, 2.5); ride.updateMatrixWorld(); { const u = film.uniforms; ride.worldToLocal(u.uEye.value.copy(g.camera.position)); u.uSky.value.copy(tint); u.uDay.value = 1 - n; u.uLamp.value = n; u.uCap.value = 0.3; }
     if (c.st >= 0) { if (told !== c.st) { told = c.st; sound.lift('ding'); if (!stopNext) toast(`🚡 ${stops[c.st].name}이에요. E로 내릴 수 있어요`, 3600); } if (stopNext && Math.abs(local(stops[c.st], c.x, c.z)[0]) < 3.6) { stopNext = false; leave(); } } else { told = -1; const k = posts.findIndex((p) => Math.hypot(p.x - c.x, p.z - c.z) < LANE + 0.5); if (k >= 0 && clack !== k + 1) sound.lift('clack'); clack = k + 1; }
-    sound.cable(c.st >= 0 ? 0.35 : 0.75);
+    sound.cable((c.st >= 0 ? 0.35 : 0.75) * pace());
   }
   // ───────── 발밑과 부딪힘 ─────────
   function ground(x, z) { for (let k = 0; k <= LAST; k += 1) { const s = stops[k]; if (Math.abs(x - s.x) + Math.abs(z - s.z) > 18) continue; const [u, v] = local(s, x, z); if (Math.abs(v) < HALF && u > from(k) && u < to(k)) return s.y; if (Math.abs(v) < 1.15) for (const f of foot[k]) if (f) { const q = (u - f.u) * f.e / RAMP; if (q >= 0 && q <= 1) return s.y + (f.y - s.y) * q; } return -99; } return -99; }
@@ -117,10 +118,10 @@ export function createGondola(g) {
   let again = null; // 끊기거나 새로 고친 사이에 타고 있던 곤돌라 [번호, x, z]
   const mark = () => (MULTI && on ? [cab, r2(D.x), r2(D.z)] : undefined);
   const crew = {
-    /** 서버 소식: s 서버의 시각(초), on [[사람, 곤돌라], ...] */
+    /** 서버 소식: q 줄의 움직임 [자리, 빠르기, 더 갈 거리, 그 뒤 지난 초], on [[사람, 곤돌라], ...] */
     got(m, id) {
       me = id; if (m.no) { asked = 0; if (again || m.no === 'gone') { again = null; return; } toast({ role: '지금은 그렇게 할 권한이 없어요. 관리자에게 부탁해 보세요', full: '이 곤돌라는 꽉 찼어요. 바로 뒤에 또 와요', far: '곤돌라가 지나갔어요. 다음 것을 기다려 주세요', slow: '조금 천천히 해 주세요' }[m.no] || '지금은 할 수 없어요', 3400); return; }
-      const now = m.s - performance.now() / 1000; let d = (now - base) % LAP; if (d > LAP / 2) d -= LAP; if (d < -LAP / 2) d += LAP; if (Math.abs(d) > 0.35) { base = now; seen = -1; advance(); }
+      const [s, r, d, e] = m.q || [m.s, 1, null, 0], t0 = performance.now() / 1000 - e; if (rope.s !== s || rope.r !== r || rope.d !== d || Math.abs(t0 - rope.t0) > 0.35) { Object.assign(rope, { s, r, d, t0 }); seen = -1; advance(); } // 같은 움직임이면 조금 늦게 온 소식에 흔들리지 않는다
       crewOf = new Map(m.on); const c = crewOf.get(me); if (c !== undefined) { if (!on) { if (!asked || g.busy()) post({ a: 'off' }); else { const q = again; again = null; aboard(c, q); } } } else if (again && !asked) { asked = performance.now(); post({ a: 'back' }); } else if (on) { drop(); toast('케이블카에서 내렸어요', 2600); }
     },
     lost() { if (on) { again = mark(); drop(-1); toast('연결이 끊겨서 가까운 역에 내렸어요'); } crewOf = new Map(); asked = 0; last = null; },

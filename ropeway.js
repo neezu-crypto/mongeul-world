@@ -1,5 +1,5 @@
 // 케이블카: 줄의 모양과 곤돌라의 때. 모두 같은 시계로 돌아서, '시작한 뒤 지난 시간'만 알면 누구나 같은 자리를 계산한다. 화면과 서버가 같이 쓴다.
-import { ROPE } from './shared.js?v=188';
+import { ROPE } from './shared.js?v=189';
 const { LANE, HANG, ZONE, stops, posts } = ROPE, FAST = 5.5, SLOW = 0.85, PULL = 0.7, STEP = 0.5;
 /** 줄이 지나는 점 [x, z, 높이, 처짐 없음]. 역 안은 반듯하고, 기둥 사이는 살짝 처진다 */
 function lane(side) {
@@ -24,6 +24,16 @@ export function cabAt(i, phase, o = {}) {
   let t = (phase + i * LAP / CABS) % LAP; if (t < 0) t += LAP; let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (TT[m] <= t) a = m; else b = m; }
   const k = (t - TT[a]) / (TT[a + 1] - TT[a]), f = (P) => P[a] + (P[a + 1] - P[a]) * k; o.x = f(PX); o.z = f(PZ); o.y = f(PY) - HANG; o.d = f(YAW); o.st = AT[a]; o.v = Math.hypot(PX[a + 1] - PX[a], PZ[a + 1] - PZ[a], PY[a + 1] - PY[a]) / (TT[a + 1] - TT[a]); o.s = a + k; return o;
 }
+//  함께하기: 탄 사람이 있을 때만 돈다. 네 역 모두에 곤돌라가 서 있는 때(PARK, 곤돌라 간격마다 되풀이)에만 멈춰서, 어느 역에서나 바로 탈 수 있다
+const GAP = LAP / CABS, EASE = 2.5;
+export const PARK = (() => { let best = 0, low = Infinity; for (let t = 0; t < GAP; t += 0.05) { const d = stops.map(() => Infinity); for (let i = 0; i < CABS; i += 1) { const c = cabAt(i, t); if (c.st >= 0) d[c.st] = Math.min(d[c.st], Math.hypot(c.x - stops[c.st].x, c.z - stops[c.st].z)); } const w = Math.max(...d); if (w < low) { low = w; best = t; } } return best; })();
+/** 줄의 움직임 q = { s 시작한 때의 자리(초), r 그때의 빠르기(0~1), d 더 갈 거리(초, null이면 계속) }에서 t초 뒤 → [자리, 빠르기]. 출발과 멈춤은 서서히 */
+export function ropeAt(q, t) {
+  t = Math.max(0, t); if (q.d === 0) return [q.s, 0]; const t1 = (1 - q.r) * EASE, up = (1 - q.r * q.r) * EASE / 2; if (t < t1) return [q.s + q.r * t + t * t / (2 * EASE), q.r + t / EASE]; if (q.d === null) return [q.s + up + t - t1, 1];
+  const t2 = t1 + q.d - up - EASE / 2, k = t - t2; if (k <= 0) return [q.s + up + t - t1, 1]; return k >= EASE ? [q.s + q.d, 0] : [q.s + q.d - (EASE - k) ** 2 / (2 * EASE), 1 - k / EASE];
+}
+/** 지금 자리 s, 빠르기 r에서 멈추기로 하면 더 갈 거리: 부드럽게 설 수 있는 가장 가까운 PARK까지 */
+export function toPark(s, r) { const need = (2 - r * r) * EASE / 2; let d = ((PARK - s) % GAP + GAP) % GAP; while (d < need) d += GAP; return d; }
 /** 다음에 설 역과 남은 초. 지금 역 안이면 그다음 역 */
 export function nextStop(i, phase) { const o = {}, was = cabAt(i, phase, o).st; let left = was >= 0; for (let t = 0; t < LAP; t += 1) { const s = cabAt(i, phase + t, o).st; if (left && s === was) continue; left = false; if (s >= 0) return [s, t]; } return [0, 0]; }
 /** 곤돌라 안의 자리 (a: 왼쪽, b: 앞쪽) → 월드 */

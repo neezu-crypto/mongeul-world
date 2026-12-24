@@ -1,19 +1,19 @@
 // 자연·걸음 소리(녹음). 파일과 출처는 sfx 폴더. 아직 못 읽었거나 읽지 못한 소리는 sound.js의 합성음이 대신 난다.
 //  예전 합성음으로 되돌리고 싶은 소리는 이름을 OFF에 적는다. 예: ['cloth', 'film', 'glass']
-import { SOUNDS } from './where.js?v=188';
+import { SOUNDS } from './where.js?v=189';
 const OFF = [];
 //  이어지는 소리: [파일, 크기, 빠르기, 밝기(dB)]. 모두 -24 LUFS로 맞춰 두었다
 const LOOP = {
-  sea: ['sea', 0.62], lake: ['lake', 0.5], birds: ['birds', 0.26], crickets: ['crickets', 0.7], wind: ['wind', 0.5], fire: ['fire', 0.8],
+  sea: ['sea', 0.62], lake: ['lake', 0.5], birds: ['birds', 0.26], crickets: ['crickets', 0.48], wind: ['wind', 0.5], fire: ['fire', 0.8],
   rain: ['rain', 1.5], leaf: ['leaf', 0.85], drops: ['drops', 0.55], cloth: ['cloth', 1.25], film: ['cloth', 1.1, 1.16, 5], glass: ['glass', 1.25],
-  frogs: ['frogs', 0.3], gale: ['gale', 0.75], wake: ['wake', 0.5], clock: ['clock', 0.2],
+  frogs: ['frogs', 0.3], gale: ['gale', 0.75], wake: ['wake', 0.36], clock: ['clock', 0.2],
   lava: ['lava', 0.48], chill: ['chill', 0.55], cable: ['cable', 0.34],
 };
 //  한 번 나는 소리: [파일, 크기, 조각 수, 조각 길이(초), 가끔 나는 소리]. 조각이 있으면 이어 둔 파일에서 하나를 고른다. 가끔 나는 소리는 처음 필요할 때 읽는다
 const SHOT = { grass: ['grass', 0.3, 9], snow: ['snow', 0.36, 8], door: ['door', 0.42], splash: ['splash', 0.6], burner: ['burner', 0.55],
   dirt: ['dirt', 0.42, 9], stone: ['stone', 0.34, 9], sand: ['sand', 0.3, 9], puddle: ['puddle', 0.4, 4], row: ['row', 0.2, 3, 1.35], axe: ['axe', 0.45], crack: ['crack', 0.3], saw: ['saw', 0.24, 2, 0.36], strike: ['strike', 0.4], board: ['board', 0.16], cast: ['cast', 0.2], drop: ['drop', 0.28], sprinkle: ['sprinkle', 0.36, 3, 1.35], tea: ['tea', 0.28], shutter: ['shutter', 0.3],
   thunder: ['thunder', 0.36, 3, 7.5, true], owl: ['owl', 0.24, 4, 3.7, true], gull: ['gull', 0.2, 4, 1.5, true],
-  zip: ['zip', 0.13], horn: ['horn', 0.62, 0, 0, true], toot: ['toot', 0.85, 0, 0, true], fall: ['fall', 0.8, 0, 0, true], bell: ['bell', 0.35, 0, 0, true], erupt: ['erupt', 0.5, 0, 0, true], creak: ['creak', 0.16, 0, 0, true], piano: ['piano', 0.6, 5, 5, true] };
+  zip: ['zip', 0.13], horn: ['horn', 0.62, 0, 0, true], toot: ['toot', 0.6, 0, 0, true], fall: ['fall', 0.8, 0, 0, true], bell: ['bell', 0.35, 0, 0, true], erupt: ['erupt', 0.5, 0, 0, true], creak: ['creak', 0.16, 0, 0, true], piano: ['piano', 0.6, 5, 5, true] };
 const X = 1.2, buf = {}, state = {}, live = {}, last = {}; let ctx = null, out = null;
 
 export function init(c, dest) { ctx = c; out = dest; for (const id in SHOT) if (!SHOT[id][4]) load(SHOT[id][0], true); }

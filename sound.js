@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=188'; import * as nat from './natsound.js?v=188'; import { createRoofRain } from './roofrain.js?v=188';
+import * as rec from './cooksound.js?v=189'; import * as nat from './natsound.js?v=189'; import { createRoofRain } from './roofrain.js?v=189';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -222,8 +222,8 @@ export function gate(kind) {
 /** 유람선: 뱃고동·엔진 통통·물가에 살짝 닿기 */
 export function ship(kind) {
   if (!ctx || mode === 2) return; const at = ctx.currentTime;
-  if (kind === 'horn' || kind === 'toot') { const long = kind === 'horn'; if (at < honkEnd) return; if (nat.shot(kind, nature, 1, { rate: 1, wet })) honkEnd = at + (long ? 5.6 : 1.4); else honk(at, long ? 4.2 : 1.5, long ? 1 : 0.75); }
-  else if (kind === 'chug') { tone(R(66, 72), at, 0.13, 0.085, { type: 'triangle', to: 50, attack: 0.008 }); puff(at, 0.2, 0.05, 420); }
+  if (kind === 'horn' || kind === 'toot') { const long = kind === 'horn'; if (at < honkEnd) return; if (nat.shot(kind, nature, 1, { rate: 1, wet })) honkEnd = at + (long ? 5.6 : 1.4); else honk(at, long ? 4.2 : 1.5, long ? 1 : 0.53); }
+  else if (kind === 'chug') { tone(R(66, 72), at, 0.13, 0.06, { type: 'triangle', to: 50, attack: 0.008 }); puff(at, 0.2, 0.036, 420); }
   else { tone(96, at, 0.3, 0.2, { type: 'triangle', to: 58, attack: 0.004 }); puff(at, 0.5, 0.2, 800); }
 }
 /** 낚시 소리: 던지기·퐁당·입질·물 튀김·잡음 */
