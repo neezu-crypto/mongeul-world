@@ -52,6 +52,6 @@ export function createCinema(g) {
   }
   window.addEventListener('keydown', (e) => { e.stopImmediatePropagation(); g.start(); if (e.repeat) return; if (e.code === 'Escape') location.href = './'; else if (e.code === 'Space') { e.preventDefault(); stop = !stop; } else if (e.code === 'KeyH') words = !words; else if (/^Digit[1-9]$/.test(e.code)) { let k = +e.code.slice(5) - 1; if (SHOTS[k]) { while (SHOTS[k].keep) k -= 1; stop = false; load(k); } } }, true);
   for (const t of ['keyup', 'click', 'mousedown', 'contextmenu', 'wheel']) window.addEventListener(t, (e) => { if (t === 'click') g.start(); if (e.isTrusted) e.stopImmediatePropagation(); }, true);
-  { const s = page.get('sound'); if (s === 'nature') g.volume({ all: 100, music: 0, fx: 100 }); if (s === 'music') g.volume({ all: 100, music: 100, fx: 0 }); } g.start();
-  return { on: true, before, shoot, load, get far() { return now().far || 0; }, get hide() { return hide; }, get face() { return face; }, get still() { return stop; }, get yaw() { return camera.rotation.y; }, get at() { return [now().id, +u.toFixed(2), on]; }, SHOTS };
+  g.vol = { nature: { all: 100, music: 0, fx: 100 }, music: { all: 100, music: 100, fx: 0 } }[page.get('sound')]; if (g.vol) g.volume(g.vol); g.start();
+  return { on: true, vol: g.vol, before, shoot, load, get far() { return now().far || 0; }, get hide() { return hide; }, get face() { return face; }, get still() { return stop; }, get yaw() { return camera.rotation.y; }, get at() { return [now().id, +u.toFixed(2), on]; }, SHOTS };
 }

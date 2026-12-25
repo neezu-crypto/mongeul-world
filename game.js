@@ -948,7 +948,7 @@ function easeStep(now, busy) {
 function sharpen() { const r = Math.max(Math.min(0.7, dprTop), (house?.rooms.home?.fixed ? Math.min(1.5, dprTop) : dprTop) * ease.k); if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); }
 let askWas = settings.cast || settings.seat;
 function applySettings(s) {
-  sound.setVolume(s); if (camera.fov !== s.fov) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
+  sound.setVolume(cinema?.vol || s); if (camera.fov !== s.fov) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
   const top = Math.min(window.devicePixelRatio || 1, 2), r = [Math.max(0.7, top * 0.5), Math.max(0.85, top * 0.75), top][s.quality]; if (dprTop !== r) Object.assign(ease, { k: 1, off: false, was: 0, wait: 20, calm: 0, n: 0, sum: 0 }); dprTop = r; sharpen();
   document.body.classList.toggle('nohud', !s.hud); const a = s.cast || s.seat; if (askWas !== a) { askWas = a; boat?.crew.rule(a); }
 }
