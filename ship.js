@@ -1,10 +1,11 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=205';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=205';
-import { createFilm } from './film.js?v=205';
-import { moor } from './glider.js?v=205'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=205';
+import { LINER, depth, hull } from './hull.js?v=206';
+import { MULTI, store } from './save.js?v=206';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=206';
+import { createFilm } from './film.js?v=206';
+import { moor } from './glider.js?v=206'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=206';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
@@ -29,7 +30,9 @@ export function createShip(g) {
   //  선착장과 매어 둔 구조 보트의 테두리. 뱃전의 점 사이로 모서리가 파고드는 것까지 잡는다. PAD는 눌렸을 때도 겹쳐 보이지 않게 두는 틈
   const PAD = 0.3, EDGE = DOCKS.map((d, k) => { const p = [], put = (u, s) => p.push([d.x + d.dx * u - d.dz * s, d.z + d.dz * u + d.dx * s]), w = 1.35 + PAD, e = d.len + PAD, m = moor(k), c = Math.cos(m.d), s = Math.sin(m.d); for (let i = -4; i <= 4; i += 1) put(e, w * i / 4); for (let u = e - 0.45; u > 0; u -= 0.45) { put(u, -w); put(u, w); } for (let i = 0; i < 14; i += 1) { const a = Math.sin(i * TAU / 14) * 1.6, b = Math.cos(i * TAU / 14) * 2.55; p.push([m.x + a * c + b * s, m.z - a * s + b * c]); } return { x: d.x + d.dx * d.len / 2, z: d.z + d.dz * d.len / 2, r: d.len / 2 + L + 6, p }; });
   const bites = (x, z, dir) => { for (const q of EDGE) { if (Math.hypot(q.x - x, q.z - z) > q.r) continue; const c = Math.cos(dir), s = Math.sin(dir); for (const [px, pz] of q.p) { const a = px - x, b = pz - z, lz = a * s + b * c; if (Math.abs(lz) < L && Math.abs(a * c - b * s) < Math.min(W, wide(lz))) return true; } } return false; };
-  const wet = (x, z, all) => seaEdge(x, z) > 4 && g.heightAt(x, z) < waterY - DRAFT && !onDock(x, z, PAD) && !g.onPier(x, z, all), fits = (x, z, dir) => !bites(x, z, dir) && RIM.every(([a, b]) => wet(...at(a, b, { x, z, dir })));
+  //  해상전투의 대포배도 막는 것으로 본다. 이미 겹쳤을 때는 더 파고드는 쪽만 막아서 빠져나올 수 있다
+  const foe = { at: -1, k: 0 }, bars = (x, z, d) => { const F = g.foes(); if (!F.length) return false; const at = bus.frame; if (foe.at !== at) { foe.at = at; foe.k = depth(hull(S.x, S.z, S.dir, LINER), F, 0.1); } return depth(hull(x, z, d, LINER), F, 0.1) > foe.k + 0.004; };
+  const wet = (x, z, all) => seaEdge(x, z) > 4 && g.heightAt(x, z) < waterY - DRAFT && !onDock(x, z, PAD) && !g.onPier(x, z, all), fits = (x, z, dir) => !bites(x, z, dir) && !bars(x, z, dir) && RIM.every(([a, b]) => wet(...at(a, b, { x, z, dir })));
   //  바다의 끝(부표 줄): 배가 줄을 넘지 않게 안쪽으로 민다
   const LIM = HALF - 4.02; function inside(x, z, dir) { let ox = 0, oz = 0; for (const [a, b] of RIM) { const [p, q] = at(a, b, { x: x - MID, z: z - MID, dir }); if (p > LIM) ox = Math.min(ox, LIM - p); else if (p < -LIM) ox = Math.max(ox, -LIM - p); if (q > LIM) oz = Math.min(oz, LIM - q); else if (q < -LIM) oz = Math.max(oz, -LIM - q); } return [x + ox, z + oz]; }
   /** 줄을 향해 갈 때 낼 수 있는 빠르기. 가까울수록 느려지고, 비스듬하면 줄을 따라 미끄러진다 */

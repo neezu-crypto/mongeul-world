@@ -1,4 +1,4 @@
-import { seaClamp } from './shared.js?v=205';
+import { seaClamp } from './shared.js?v=206';
 // 고스트모드: 운영자가 모습을 숨기고 벽과 바다를 지나 날아다니며 둘러본다. 누가 켤 수 있는지는 서버가 정한다.
 //  서버는 고스트에게 자리도 번호도 주지 않으므로 다른 사람 화면에는 아무것도 가지 않는다. 여기서는 내 카메라만 움직인다.
 const SLOW = 11, FAST = 38, TOP = 170;

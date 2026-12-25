@@ -1,5 +1,5 @@
 // 산책 일기와 사진기. 오늘 한 일을 모아 일기가 저절로 쓰이고, 찍은 사진은 그날 쪽에 붙는다. 모두 이 브라우저에만 둔다.
-import { store } from './save.js?v=205';
+import { store } from './save.js?v=206';
 const KEY = 'fow:diary:v1', PICS = 'fow:photos:v1', MAX_DAYS = 90, MAX_PICS = 24, PW = 560, PH = 350;
 const pad = (n) => String(n).padStart(2, '0'), stamp = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const batchim = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, obj = (w) => `${w}${batchim(w) ? '을' : '를'}`;

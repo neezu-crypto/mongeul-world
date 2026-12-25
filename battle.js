@@ -1,12 +1,14 @@
 // 해상전투의 화면: 게임장, 대포배 두 척, 물대포 조준과 물줄기, 물 높이와 결과. 규칙과 판정은 seafight.js와 서버
 //  배의 자리는 서버가 정한다. 여기서는 같은 움직임(move)을 이어 돌리고, 소식이 올 때마다 어긋난 만큼 천천히 맞춘다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=205';
-import { AHEAD, bus } from './bus.js?v=205';
-import { SHIP, bridgeY, onDock, seaEdge } from './shared.js?v=205';
-import { skin } from './ship.js?v=205';
-import { SEA, aimed, arcY, circles, deckOf, flight, move, onBoard, shoreOf, wideAt } from './seafight.js?v=205';
+import { MULTI } from './save.js?v=206';
+import { AHEAD, bus } from './bus.js?v=206';
+import { LINER, ROWER, hull } from './hull.js?v=206';
+import { bridgeY, onDock, seaEdge } from './shared.js?v=206';
+import { skin } from './ship.js?v=206';
+import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=206';
 const PI = Math.PI, TAU = PI * 2, DECK = 0.95, KEEL = 0.8, HZ = SEA.POSTS[0][1] - 0.55, { L, W, POSTS, TEAMS } = SEA, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r2 = (v) => +v.toFixed(2), COLOR = [0xef8f7d, 0x6fb3d9], CSS = ['#e07a68', '#4f9ac4'], NAMES = ['☸️ 운전대', '💦 왼쪽 물대포', '💦 오른쪽 물대포', '🪣 물 퍼내기', '🪣 물 퍼내기'], DROPS = 420, RN = 60;
+const NONE = [];
 export function createBattle(g) {
   const { scene, player, camera, kit, sound, toast, calm, waterY, dummy } = g; let card = { st: 'free', l: [] }, me = -1, stamp = 0, on = false, post = -1, team = 0, water = 0, boats = [], gone = 0, loadAt = [0, 0, 0], scoopAt = 0, held = false, inp = '', count = 9, keep = new Map(), asked = 0, bumpAt = 0;
   const D = { x: 0, z: 0 }, clock = () => performance.now(), send = (a, o = {}) => g.post({ t: 'sea', a, ...o }), mineOf = () => card.l.find((q) => q[0] === me), playing = () => ['sail', 'ready', 'fight'].includes(card.st);
@@ -141,9 +143,11 @@ export function createBattle(g) {
   const HELP = [[['WASD', '갑판 걷기'], ['E', '자리 맡기 · 그만두기']], [['W', '앞으로'], ['S', '멈춤 · 뒤로'], ['A D', '방향'], ['X', '운전대 놓기']], [['마우스', '방향 · 거리'], ['클릭', '물대포 쏘기'], ['X', '자리 놓기']], [['클릭', '물 퍼내기 (누르고 있기)'], ['X', '자리 놓기']]];
 
   // ───────── 움직임 ─────────
-  let last = null, px = 0, pz = 0, lvx = 0, lvz = 0; const walkTo = (x, z) => { [x, z] = onBoard(x, z); const ox = 0.31 + 0.24 - Math.abs(x), oz = 0.14 + 0.24 - Math.abs(z - HZ); if (ox > 0 && oz > 0) { if (ox < oz) x += Math.sign(x || 1) * ox; else z += Math.sign(z - HZ || 1) * oz; } return [x, z]; };
+  //  갑판에서 비켜 가는 것 [x, z, 반지름]: 물대포 받침, 물통, 깃대
+  const THINGS = [[-2, POSTS[1][1] - 0.35, 0.36], [2, POSTS[1][1] - 0.35, 0.36], ...POSTS.slice(3).map(([x, z]) => [x * 1.4, z + 0.5, 0.27]), [1.5, L - 0.5, 0.07]];
+  let last = null, px = 0, pz = 0, lvx = 0, lvz = 0; const walkTo = (x, z) => { [x, z] = onBoard(x, z); for (const [a, c, r] of THINGS) { const u = x - a, w = z - c, d = Math.hypot(u, w) || 0.01, m = r + 0.24; if (d < m) { x = a + u / d * m; z = c + w / d * m; } } [x, z] = onBoard(x, z); const ox = 0.31 + 0.24 - Math.abs(x), oz = 0.14 + 0.24 - Math.abs(z - HZ); if (ox > 0 && oz > 0) { if (ox < oz) x += Math.sign(x || 1) * ox; else z += Math.sign(z - HZ || 1) * oz; } return [x, z]; };
   function flow(dt) {
-    if (!boats.length) return; const s = g.ship(), far = circles(s.x, s.z, s.dir, SHIP.L, SHIP.W); boats.forEach((b, i) => { const o = boats[1 - i]; if (b.stun && b.stun < clock()) b.stun = 0; if (playing()) move(b, dt, sea, o ? [...far, ...circles(o.x, o.z, o.d, L, W)] : far); const k = Math.exp(-dt / 0.28); b.ex *= k; b.ez *= k; b.ed *= k; });
+    if (!boats.length) return; const s = g.ship(), far = [hull(s.x, s.z, s.dir, LINER), ...g.parked().map((q) => hull(q.x, q.z, q.dir, ROWER))]; boats.forEach((b, i) => { const o = boats[1 - i]; if (b.stun && b.stun < clock()) b.stun = 0; if (playing()) move(b, dt, sea, o ? [...far, hullOf(o)] : far); const k = Math.exp(-dt / 0.28); b.ex *= k; b.ez *= k; b.ed *= k; });
   }
   let flowed = 0; const flowOnce = () => { const n = bus.frame || clock(); if (flowed === n) return; const dt = flowed ? Math.min(2, (n - flowed) / 1000) : 0; flowed = n; flow(dt); };
   /** 배에 타고 있을 때의 한 걸음. ahead·side: 누른 방향, wx·wz: 걷는 빠르기 */
@@ -176,6 +180,7 @@ export function createBattle(g) {
     lost() { const w = on; ashore(w ? '연결이 끊겨서 게임장으로 왔어요. 1분 안에 이어지면 다시 타요' : ''); card = { st: 'free', l: [] }; boats = []; keep = new Map(); shots.length = 0; if (hulls) for (const h of hulls) h.root.visible = false; },
   };
   return {
+    get hulls() { return boats.length ? boats.map((b) => hullOf(show(b))) : NONE; },
     crew, hear, close, menu, target, step, update, take, act, HELP, at: { x: SEA.x, z: SEA.z }, D, get on() { return on; }, get post() { return post; }, get deck() { return deckY(team); }, get st() { return card.st; }, get card() { return card; }, get water() { return water; }, get boats() { return boats.map(show); }, get team() { return team; }, get dry() { const [x, z] = shoreOf(me < 0 ? 0 : me); return { x, z }; },
     help: () => (!on ? null : HELP[post < 0 ? 0 : post === 0 ? 1 : post < 3 ? 2 : 3]), press(v) { held = v && on; if (held) act(); }, get facing() { return post === 0 ? show(S(team)).d + PI : null; },
     /** 배 위에서만 쓰는 키. 다룬 키면 참 */
