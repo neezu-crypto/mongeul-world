@@ -1,6 +1,6 @@
 // Esc 메뉴: 게임 설정, 단축키, 기록. 설정은 이 브라우저에만 저장한다.
-import { LOCAL, SERVER } from './where.js?v=207';
-import { MULTI } from './save.js?v=207';
+import { LOCAL, SERVER } from './where.js?v=208';
+import { MULTI } from './save.js?v=208';
 const KEY = 'fow:settings:v1';
 const BASE = { all: 100, music: 100, fx: 100, sens: 100, invert: false, fov: 68, quality: 2, hud: true, cast: false, seat: false };
 const RANGE = { all: [0, 100], music: [0, 100], fx: [0, 100], sens: [30, 250], fov: [50, 90], quality: [0, 2] };

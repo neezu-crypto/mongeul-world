@@ -1,12 +1,12 @@
 // 해상전투의 화면: 게임장, 대포배 두 척, 물대포 조준과 물줄기, 물 높이와 결과. 규칙과 판정은 seafight.js와 서버
 //  배의 자리는 서버가 정한다. 여기서는 같은 움직임(move)을 이어 돌리고, 소식이 올 때마다 어긋난 만큼 천천히 맞춘다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=207';
-import { AHEAD, bus } from './bus.js?v=207';
-import { LINER, ROWER, hull } from './hull.js?v=207';
-import { bridgeY, onDock, seaEdge } from './shared.js?v=207';
-import { skin } from './ship.js?v=207';
-import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=207';
+import { MULTI } from './save.js?v=208';
+import { AHEAD, bus } from './bus.js?v=208';
+import { LINER, ROWER, bump, hull } from './hull.js?v=208';
+import { bridgeY, onDock, seaEdge } from './shared.js?v=208';
+import { skin } from './ship.js?v=208';
+import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=208';
 const PI = Math.PI, TAU = PI * 2, DECK = 0.95, KEEL = 0.8, HZ = SEA.POSTS[0][1] - 0.55, { L, W, POSTS, TEAMS } = SEA, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r2 = (v) => +v.toFixed(2), COLOR = [0xef8f7d, 0x6fb3d9], CSS = ['#e07a68', '#4f9ac4'], NAMES = ['☸️ 운전대', '💦 왼쪽 물대포', '💦 오른쪽 물대포', '🪣 물 퍼내기', '🪣 물 퍼내기'], DROPS = 420, RN = 60;
 const NONE = [];
 export function createBattle(g) {
@@ -67,6 +67,16 @@ export function createBattle(g) {
   const zone = new THREE.Mesh(new THREE.RingGeometry(SEA.ZR - 0.6, SEA.ZR, 64).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false })); zone.visible = false; zone.renderOrder = 3; scene.add(zone);
   const shots = [], bits = [], waves = []; let n = 0;
   const bead = (x, y, z, s, c) => { if (n >= DROPS) return; const e = camera.position, near = Math.hypot(x - e.x, y - e.y, z - e.z); if (near < 1) return; s *= Math.min(1, near / 7); dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(s); dummy.updateMatrix(); drops.setMatrixAt(n, dummy.matrix); drops.setColorAt(n, tone.copy(c).multiply(g.tint())); n += 1; };
+  //  화면 진동: 쏘면 뒤로 살짝 밀렸다 돌아오고, 맞으면 짧게 출렁인다. 지난 시간으로만 정해져 주사율과 상관없이 같고, 조준값(player)은 건드리지 않는다
+  const jolts = [], KICK = 0.4, QUAKE = 0.6, sway = { x: 0, y: 0, z: 0, pitch: 0, roll: 0 };
+  const jolt = (kind, k, x = 0, z = 0) => { if (g.calm || !on) return; jolts.push({ kind, k, x, z, at: performance.now(), s: Math.random() < 0.5 ? -1 : 1 }); if (jolts.length > 4) jolts.shift(); };
+  function swing() {
+    if (!jolts.length) return null; const n = performance.now(); sway.x = sway.y = sway.z = sway.pitch = sway.roll = 0;
+    for (let i = jolts.length - 1; i >= 0; i -= 1) { const j = jolts[i], t = (n - j.at) / 1000; if (t >= (j.kind ? QUAKE : KICK)) { jolts.splice(i, 1); continue; }
+      if (!j.kind) { const e = Math.min(1, t / 0.035) * (1 - t / KICK) ** 3 * j.k; sway.x += j.x * 0.11 * e; sway.z += j.z * 0.11 * e; sway.pitch += 0.011 * e; }
+      else { const e = (1 - t / QUAKE) ** 2 * j.k, w = Math.sin(t * 52); sway.y += w * 0.05 * e; sway.pitch += w * 0.006 * e; sway.roll += j.s * Math.sin(t * 38) * 0.012 * e; } }
+    const c = (v, m) => Math.max(-m, Math.min(m, v)); sway.x = c(sway.x, 0.14); sway.z = c(sway.z, 0.14); sway.y = c(sway.y, 0.08); sway.pitch = c(sway.pitch, 0.016); sway.roll = c(sway.roll, 0.018); return sway;
+  }
   function splash(x, y, z, k) { for (let i = 0; i < (k ? 24 : 14) && bits.length < 160; i += 1) { const a = Math.random() * TAU, u = 0.7 + Math.random() * (k ? 2.6 : 1.7); bits.push({ x, y, z, vx: Math.cos(a) * u, vy: 2.4 + Math.random() * (k ? 3.6 : 2.4), vz: Math.sin(a) * u, t: 0, s: 0.07 + Math.random() * 0.11 }); } wave(x, z, k ? 3.4 : 2.6); bus.hear(x, z, () => sound.sea('splash', k), 90); }
   const wave = (x, z, s) => { if (waves.length < RN) waves.push({ x, z, s, t: 0 }); };
   function water3(dt) {
@@ -100,16 +110,16 @@ export function createBattle(g) {
   function hear(m, id) {
     me = id; if (m.no) { asked = 0; toast({ busy: '지금 전투가 한창이에요. 끝나면 할 수 있어요', far: '게임장 깃발 안에서 할 수 있어요', full: '자리가 가득 찼어요', few: '두 팀에 한 명씩은 있어야 시작할 수 있어요', role: m.role || '지금은 할 수 없는 일이에요', taken: '다른 사람이 맡고 있어요', stun: '흠뻑 젖어서 잠시 쉬어요', slow: '조금 천천히 해 주세요' }[m.no] || '지금은 할 수 없어요', 3200); return; }
     if (m.st === 'b') { put(m.b); return; } if (m.st === 'w') { water = m.w; return; }
-    if (m.st === 'fire') { const o = S(m.team); if (!o) return; const [x, z] = muzzle(m.team, m.k), ux = -Math.sin(m.y), uz = -Math.cos(m.y); shots.push({ x, z, y: SEA.MUZZLE, r: m.r, u: Math.max(0.02, m.u), lx: m.x + ux * m.r * m.u, lz: m.z + uz * m.r * m.u, t: 0 }); if (hulls) { hulls[m.team].aim[m.k] = [m.y - show(o).d, m.r]; hulls[m.team].kick[m.k] = 1; } bus.hear(x, z, () => sound.sea('fire'), 90); return; }
-    if (m.st === 'hit') { if (m.n) hits = m.n; const mine = on && m.team === team; splash(m.x, waterY + 0.9, m.z, 1); if (m.soak) { bus.hear(m.x, m.z, () => sound.sea('soak'), 140); if (on) toast(mine ? '💦 우리 배가 흠뻑 젖었어요! 잠시 쉬어요' : '💦 상대 배를 흠뻑 적셨어요!', 3200); } else if (mine) { if (m.h === 2) g.shake(0.16); } else if (on && m.id === me) { sound.sea('good'); toast(m.h === 2 ? `명중! ${SEA.WIN}발 중 ${m.n[team]}발` : '스쳤어요. 배에 바로 맞혀야 한 발이에요', 1400); } return; }
+    if (m.st === 'fire') { const o = S(m.team); if (!o) return; const [x, z] = muzzle(m.team, m.k), ux = -Math.sin(m.y), uz = -Math.cos(m.y); shots.push({ x, z, y: SEA.MUZZLE, r: m.r, u: Math.max(0.02, m.u), lx: m.x + ux * m.r * m.u, lz: m.z + uz * m.r * m.u, t: 0 }); if (hulls) { hulls[m.team].aim[m.k] = [m.y - show(o).d, m.r]; hulls[m.team].kick[m.k] = 1; } if (m.team === team) jolt(0, m.k === post ? 1 : 0.35, -ux, -uz); bus.hear(x, z, () => sound.sea('fire'), 90); return; }
+    if (m.st === 'hit') { if (m.n) hits = m.n; const mine = on && m.team === team; splash(m.x, waterY + 0.9, m.z, 1); if (mine) jolt(1, m.soak ? 1.4 : m.h === 2 ? 1 : 0.4); if (m.soak) { bus.hear(m.x, m.z, () => sound.sea('soak'), 140); if (on) toast(mine ? '💦 우리 배가 흠뻑 젖었어요! 잠시 쉬어요' : '💦 상대 배를 흠뻑 적셨어요!', 3200); } else if (!mine && on && m.id === me) { sound.sea('good'); toast(m.h === 2 ? `명중! ${SEA.WIN}발 중 ${m.n[team]}발` : '스쳤어요. 배에 바로 맞혀야 한 발이에요', 1400); } return; }
     if (m.st === 'scoop') { if (m.id !== me) { const q = card.l.find((l) => l[0] === m.id); if (q && q[2] >= 3 && S(q[1])) scoopFx(q[1], q[2]); } return; }
     if (m.st === 'slow') { toast('너무 멀어져서 배가 느려졌어요. 상대 쪽으로 돌아가요', 3600); return; } if (m.st === 'out') { toast('게임장에서 멀어져서 빠졌어요', 3000); return; } if (m.st === 'late') { toast('시작하지 않아서 모임을 마쳤어요', 3000); return; }
     if (m.st === 'end') { const was = team, f = on; if (f) { ashore(); result(m, was); } return; }
-    const was = card.st, before = card; card = m.l ? m : { ...m, l: [] }; hits = m.n || [0, 0]; stamp = clock(); if (m.b) { if (!hulls) hulls = [build(0), build(1)]; if (was === 'free' || was === 'join' || !boats.length) boats = []; put(m.b); gone = 0; } const mine = mineOf();
+    const was = card.st, before = card; card = m.l ? m : { ...m, l: [] }; if (on && m.in?.[team] && before.st === 'sail' && !before.in?.[team]) sound.sea('good'); hits = m.n || [0, 0]; stamp = clock(); if (m.b) { if (!hulls) hulls = [build(0), build(1)]; if (was === 'free' || was === 'join' || !boats.length) boats = []; put(m.b); gone = 0; } const mine = mineOf();
     if (playing()) { keep = new Map(m.l.map((q) => [q[0], q[1]])); if (mine) { team = mine[1]; if (!on) aboard(); if (post !== mine[2]) { const had = post; post = mine[2]; asked = 0; last = null; inp = ''; held = false; if (post >= 0) { [D.x, D.z] = POSTS[post]; sound.wood('place'); if (post === 1 || post === 2) { g.face(show(S(team)).d + (post === 1 ? PI / 2 : -PI / 2)); g.zoom(0); } else g.zoom(post === 0 ? 15 : 9); } else if (had >= 0) { sound.wood('nut'); g.zoom(11); } } } else if (on) ashore('해상전투를 그만두었어요'); }
     else { if (on) ashore('해상전투가 끝났어요'); if (boats.length) gone = clock() + 1200; }
-    if (m.st === 'join' && was === 'free') { if (me !== m.host) toast('💦 쉼터 남쪽 바닷가에서 해상전투가 열렸어요', 4800); } if (m.st === 'join' && mine && !before.l.some((q) => q[0] === me)) { sound.race('join'); toast(m.host === me ? '💦 해상전투를 열었어요. 사람이 모이면 E를 눌러 시작해요' : `💦 ${TEAMS[mine[1]]}이에요. 깃발 안에서 기다려 주세요`, 4800); } else if (m.st === 'join' && mine && before.l.find((q) => q[0] === me)?.[1] !== mine[1]) toast(`이제 ${TEAMS[mine[1]]}이에요`, 2600);
-    if (m.st === 'ready' && was !== 'ready') count = 9; if (m.st === 'fight' && was !== 'fight' && on) { sound.race('go'); toast(`💦 전투 시작! ${SEA.WIN}발을 먼저 맞히면 이겨요`, 3000); }
+    if (m.st === 'join' && was === 'free') { if (me !== m.host) toast('💦 쉼터 남쪽 바닷가에서 해상전투가 열렸어요', 4800); } if (m.st === 'join' && mine && !before.l.some((q) => q[0] === me)) { sound.sea('good'); toast(m.host === me ? '💦 해상전투를 열었어요. 사람이 모이면 E를 눌러 시작해요' : `💦 ${TEAMS[mine[1]]}이에요. 깃발 안에서 기다려 주세요`, 4800); } else if (m.st === 'join' && mine && before.l.find((q) => q[0] === me)?.[1] !== mine[1]) toast(`이제 ${TEAMS[mine[1]]}이에요`, 2600);
+    if (m.st === 'ready' && was !== 'ready') count = 9; if (m.st === 'fight' && was !== 'fight' && on) { sound.sea('go'); toast(`💦 전투 시작! ${SEA.WIN}발을 먼저 맞히면 이겨요`, 3000); }
   }
 
   // ───────── 결과 ─────────
@@ -117,12 +127,12 @@ export function createBattle(g) {
   function result(m, mine) {
     for (const q of timers) clearTimeout(q); timers = []; const el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; }, h = el('b', '결과를 세는 중…'), ol = document.createElement('ol'), p = el('p', ''), [a, b] = m.b, row = (name, x, y, c = '') => { const li = document.createElement('li'); if (c) li.className = c; li.append(el('em', x), el('span', name), el('em', y)); return li; };
     const rows = [row('', TEAMS[0], TEAMS[1], 'team'), row('스친 물', `${a[1]}번`, `${b[1]}번`), row('상대를 흠뻑', `${a[2]}번`, `${b[2]}번`), row('명중', `${a[0]}발`, `${b[0]}발`, 'me')]; ol.append(rows[0]); pop.replaceChildren(h, ol, p); pop.classList.add('on');
-    rows.slice(1).forEach((q, i) => timers.push(setTimeout(() => { ol.append(q); sound.race('pass', i + 1); }, 700 * (i + 1)))); timers.push(setTimeout(() => { h.textContent = m.win < 0 ? '무승부예요!' : `${TEAMS[m.win]} 승리!${m.gone ? ' (상대가 떠났어요)' : ''}`; const top = Math.max(a[0], b[0]), l = m.gone ? [] : [top >= SEA.WIN ? `${Math.floor(m.took / 60) ? `${Math.floor(m.took / 60)}분 ` : ''}${m.took % 60}초 만에 ${SEA.WIN}발을 먼저 맞혔어요` : m.win < 0 ? '3분 동안 똑같이 맞혔어요' : '3분 동안 더 많이 맞혔어요']; if (m.ace >= 0) l.push(`💦 가장 많이 맞힌 사람: ${nameOf(m.ace)} (${m.an[0]}발)`); if (m.pail >= 0) l.push(`🪣 물을 가장 많이 퍼낸 사람: ${nameOf(m.pail)} (${m.pn}번)`); p.textContent = l.join('\n'); sound.race(m.win === mine || m.win < 0 ? 'done' : 'best'); g.party(); }, 700 * rows.length + 300), setTimeout(() => pop.classList.remove('on'), 18000));
+    rows.slice(1).forEach((q, i) => timers.push(setTimeout(() => { ol.append(q); sound.sea('row', i + 1); }, 700 * (i + 1)))); timers.push(setTimeout(() => { h.textContent = m.win < 0 ? '무승부예요!' : `${TEAMS[m.win]} 승리!${m.gone ? ' (상대가 떠났어요)' : ''}`; const top = Math.max(a[0], b[0]), l = m.gone ? [] : [top >= SEA.WIN ? `${Math.floor(m.took / 60) ? `${Math.floor(m.took / 60)}분 ` : ''}${m.took % 60}초 만에 ${SEA.WIN}발을 먼저 맞혔어요` : m.win < 0 ? '3분 동안 똑같이 맞혔어요' : '3분 동안 더 많이 맞혔어요']; if (m.ace >= 0) l.push(`💦 가장 많이 맞힌 사람: ${nameOf(m.ace)} (${m.an[0]}발)`); if (m.pail >= 0) l.push(`🪣 물을 가장 많이 퍼낸 사람: ${nameOf(m.pail)} (${m.pn}번)`); p.textContent = l.join('\n'); sound.sea(m.win === mine || m.win < 0 ? 'win' : 'lose'); g.party(); }, 700 * rows.length + 300), setTimeout(() => pop.classList.remove('on'), 18000));
   }
   const say = (a, b, w = -1, c = false) => { const k = `${a}|${b}|${w}|${c}`; if (hud.hidden) hud.hidden = false; if (k === told) return; told = k; big.textContent = a; small.textContent = b; hud.classList.toggle('count', c); bar.hidden = w < 0; fill.style.width = `${cl(w, 0, 100)}%`; bar.classList.toggle('full', w >= 70); };
   function board() {
     const s = Math.ceil(left()), n = [0, 1].map((t) => card.l.filter((q) => q[1] === t).length); if (card.st === 'join' && mineOf()) say('해상전투 모집', `${TEAMS[0]} ${n[0]}명 · ${TEAMS[1]} ${n[1]}명`); else if (!on) { if (!hud.hidden) { hud.hidden = true; told = ''; } }
-    else if (card.st === 'sail') say(card.in?.[team] ? '도착했어요' : `${s}초`, card.in?.[team] ? '상대 배를 기다려요' : '우리 팀 색 고리까지 배를 몰아요'); else if (card.st === 'ready') { const k = Math.max(1, Math.min(5, s)); say(`${k}`, '곧 시작해요', -1, true); if (k < count) { count = k; sound.race('count'); } }
+    else if (card.st === 'sail') say(card.in?.[team] ? '도착했어요' : `${s}초`, card.in?.[team] ? '상대 배를 기다려요' : '우리 팀 색 고리까지 배를 몰아요'); else if (card.st === 'ready') { const k = Math.max(1, Math.min(5, s)); say(`${k}`, '곧 시작해요', -1, true); if (k < count) { count = k; sound.sea('count'); } }
     else say(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, dazed(team) ? `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 흠뻑 젖어서 쉬어요` : `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 찬 물 ${Math.round(water)}%`, water);
   }
 
@@ -146,8 +156,14 @@ export function createBattle(g) {
   //  갑판에서 비켜 가는 것 [x, z, 반지름]: 물대포 받침, 물통, 깃대
   const THINGS = [[-2, POSTS[1][1] - 0.35, 0.36], [2, POSTS[1][1] - 0.35, 0.36], ...POSTS.slice(3).map(([x, z]) => [x * 1.4, z + 0.5, 0.27]), [1.5, L - 0.5, 0.07]];
   let last = null, px = 0, pz = 0, lvx = 0, lvz = 0; const walkTo = (x, z) => { [x, z] = onBoard(x, z); for (const [a, c, r] of THINGS) { const u = x - a, w = z - c, d = Math.hypot(u, w) || 0.01, m = r + 0.24; if (d < m) { x = a + u / d * m; z = c + w / d * m; } } [x, z] = onBoard(x, z); const ox = 0.31 + 0.24 - Math.abs(x), oz = 0.14 + 0.24 - Math.abs(z - HZ); if (ox > 0 && oz > 0) { if (ox < oz) x += Math.sign(x || 1) * ox; else z += Math.sign(z - HZ || 1) * oz; } return [x, z]; };
+  //  배끼리, 또는 유람선과 맞닿는 순간 한 번 쿵. 닿아 있는 동안에는 되풀이하지 않는다
+  const hitAt = [0, 0, 0]; function knock(liner) {
+    if (!playing() || boats.length < 2) return; const [A, B] = boats, h = [hullOf(A), hullOf(B)], n = clock(), v = (b) => [-Math.sin(b.d) * b.v, -Math.cos(b.d) * b.v];
+    [[h[0], h[1], v(A), v(B)], [h[0], liner, v(A), [0, 0]], [h[1], liner, v(B), [0, 0]]].forEach(([p, q, a, b], i) => { if (!bump(p, q, 0.3)) return; const fresh = n - hitAt[i] > 1500; hitAt[i] = n; if (!fresh) return; const k = cl(Math.hypot(a[0] - b[0], a[1] - b[1]) / 9), x = (p.x + q.x) / 2, z = (p.z + q.z) / 2; bus.hear(x, z, () => sound.sea('bump', k), 60); if (on && (i === 0 || i - 1 === team)) g.shake(0.06 + k * 0.1); });
+  }
+  let armed = false;
   function flow(dt) {
-    if (!boats.length) return; const s = g.ship(), far = [hull(s.x, s.z, s.dir, LINER), ...g.parked().map((q) => hull(q.x, q.z, q.dir, ROWER))]; boats.forEach((b, i) => { const o = boats[1 - i]; if (b.stun && b.stun < clock()) b.stun = 0; if (playing()) move(b, dt, sea, o ? [...far, hullOf(o)] : far); const k = Math.exp(-dt / 0.28); b.ex *= k; b.ez *= k; b.ed *= k; });
+    if (!boats.length) return; const s = g.ship(), far = [hull(s.x, s.z, s.dir, LINER), ...g.parked().map((q) => hull(q.x, q.z, q.dir, ROWER))]; boats.forEach((b, i) => { const o = boats[1 - i]; if (b.stun && b.stun < clock()) b.stun = 0; if (playing()) move(b, dt, sea, o ? [...far, hullOf(o)] : far); const k = Math.exp(-dt / 0.28); b.ex *= k; b.ez *= k; b.ed *= k; }); knock(far[0]);
   }
   let flowed = 0; const flowOnce = () => { const n = bus.frame || clock(); if (flowed === n) return; const dt = flowed ? Math.min(2, (n - flowed) / 1000) : 0; flowed = n; flow(dt); };
   /** 배에 타고 있을 때의 한 걸음. ahead·side: 누른 방향, wx·wz: 걷는 빠르기 */
@@ -158,7 +174,7 @@ export function createBattle(g) {
     if (dt > 0) { const k = 1 - Math.exp(-dt / 0.05); lvx += ((D.x - px) / dt - lvx) * k; lvz += ((D.z - pz) / dt - lvz) * k; px = D.x; pz = D.z; } seat(); if (held || g.space()) act();
   }
   function update(dt, t) {
-    now = t; flowOnce(); const c = camera.position; yard.visible = Math.hypot(SEA.x - c.x, SEA.z - c.z) < g.far() + 14; sign.color.copy(g.tint()); if (gone && clock() > gone && !playing()) { gone = 0; boats = []; shots.length = 0; if (hulls) for (const h of hulls) h.root.visible = false; }
+    now = t; flowOnce(); const c = camera.position; if (!armed && MULTI && sound.readyBattle && (on || boats.length || Math.hypot(SEA.x - c.x, SEA.z - c.z) < 40)) armed = sound.readyBattle(); if (on) sound.deck?.(); yard.visible = Math.hypot(SEA.x - c.x, SEA.z - c.z) < g.far() + 14; sign.color.copy(g.tint()); if (gone && clock() > gone && !playing()) { gone = 0; boats = []; shots.length = 0; if (hulls) for (const h of hulls) h.root.visible = false; }
     water3(dt); sight(); if (hulls && boats.length) for (const h of hulls) {
       const b = S(h.t), q = show(b), v = Math.abs(b.v), far = Math.hypot(q.x - c.x, q.z - c.z); h.root.visible = far < g.far() + 8; h.root.position.set(q.x, waterY + bob(t, h.t), q.z); h.root.rotation.y = q.d; const wet = on && h.t === team ? water : 0, k = calm ? 0.25 : 1; h.tilt.rotation.set((Math.sin(t * 1.1 + h.t) * 0.012 + v * 0.004) * k, 0, (Math.sin(t * 0.9 + h.t * 2) * 0.018 - b.w * v * 0.012) * k); h.wheel.rotation.z += (b.w * 3 - h.wheel.rotation.z) * (1 - Math.exp(-dt * 6)); h.flag.rotation.y = calm ? 0 : Math.sin(t * 2.3 + h.t) * 0.25; h.pool.visible = wet > 0.5; h.pool.material.opacity = 0.25 + wet * 0.004; h.pool.position.y = DECK + 0.02 + wet / 100 * 0.24;
       h.guns.forEach((m, i) => { const a = h.aim[i + 1], ty = a ? a[0] : i ? -PI / 2 : PI / 2, tx = a ? 0.18 + 0.5 * (a[1] / SEA.REACH) : 0.4; h.kick[i + 1] *= Math.exp(-dt * 6); m.rotation.y += wrap(ty - m.rotation.y) * (1 - Math.exp(-dt * 12)); m.rotation.x += (tx - m.rotation.x) * (1 - Math.exp(-dt * 10)); m.scale.set(1.35, 1.35, 1.35 - h.kick[i + 1] * 0.3); }); for (const m of [h.pool]) m.material.color.set(0x8fd0ea).multiply(g.tint());
@@ -181,7 +197,7 @@ export function createBattle(g) {
   };
   return {
     get hulls() { return boats.length ? boats.map((b) => hullOf(show(b))) : NONE; },
-    crew, hear, close, menu, target, step, update, take, act, HELP, at: { x: SEA.x, z: SEA.z }, D, get on() { return on; }, get post() { return post; }, get deck() { return deckY(team); }, get st() { return card.st; }, get card() { return card; }, get water() { return water; }, get boats() { return boats.map(show); }, get team() { return team; }, get dry() { const [x, z] = shoreOf(me < 0 ? 0 : me); return { x, z }; },
+    crew, hear, close, get sway() { return swing(); }, menu, target, step, update, take, act, HELP, at: { x: SEA.x, z: SEA.z }, D, get on() { return on; }, get post() { return post; }, get deck() { return deckY(team); }, get st() { return card.st; }, get card() { return card; }, get water() { return water; }, get boats() { return boats.map(show); }, get team() { return team; }, get dry() { const [x, z] = shoreOf(me < 0 ? 0 : me); return { x, z }; },
     help: () => (!on ? null : HELP[post < 0 ? 0 : post === 0 ? 1 : post < 3 ? 2 : 3]), press(v) { held = v && on; if (held) act(); }, get facing() { return post === 0 ? show(S(team)).d + PI : null; },
     /** 배 위에서만 쓰는 키. 다룬 키면 참 */
     key(code) { if (code === 'KeyX' || (code === 'KeyE' && post >= 0)) { let_(); return true; } if (code === 'Space') return true; return ['KeyT', 'KeyC', 'KeyK', 'KeyR', 'KeyN', 'KeyL'].includes(code); },

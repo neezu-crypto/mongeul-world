@@ -1,6 +1,6 @@
 // 배와 선착장의 부딪침. 화면을 모르는 순수 코드로, 서버와 화면이 같은 셈을 쓴다. 볼록한 테두리끼리 얼마나 겹쳤는지 재고 밀어낼 쪽을 찾는다
-import { DOCKS, SHIP } from './shared.js?v=207';
-import { moor } from './glider.js?v=207';
+import { DOCKS, SHIP } from './shared.js?v=208';
+import { moor } from './glider.js?v=208';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** 대포배의 반 너비. 배 앞은 -z, 뱃머리로 갈수록 좁아진다 */
 export const wideAt = (z) => SHIP.W * (z < -1.8 ? Math.sqrt(Math.max(0, 1 - ((-1.8 - z) / (SHIP.L - 1.8)) ** 2)) : 1 - 0.1 * cl((z - 2) / 5.5));

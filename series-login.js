@@ -71,7 +71,7 @@ function el(html) { const t = document.createElement('template'); t.innerHTML = 
 
 export function createSeriesLogin({
   auth, functions, source, kakaoAppKey = 'ed4f01d6903ca41d5dc0ab32b6ae143c',
-  verifySearchFunction = 'streamerFanPageVerifySearch', soopSearchScript = './soop-verify-search.js?v=20761118-svs1',
+  verifySearchFunction = 'streamerFanPageVerifySearch', soopSearchScript = './soop-verify-search.js?v=20861118-svs1',
   title = '계정 로그인', intro = 'Google·카카오 계정이나 스트리머 인증으로 로그인해요. 시리즈 전체에서 같은 계정을 써요.',
   onChange = () => {},
   beforeSwitch = null, // 다른 계정으로 전환하기 직전에 할 일(예: 지금 계정의 접속 표시 정리)

@@ -1,6 +1,6 @@
 // 관리 화면만 여는 쪽. 월드의 자리를 차지하지 않는다. 서버가 관리자라고 확인하기 전에는 로그인 안내만 보인다.
-import { LOCAL, ROOM, SOCKET } from './where.js?v=207';
-import { settings } from './pause.js?v=207'; import { createDesk } from './desk.js?v=207'; import { prepare, testServer } from './login.js?v=207'; import { BYE } from './shared.js?v=207';
+import { LOCAL, ROOM, SOCKET } from './where.js?v=208';
+import { settings } from './pause.js?v=208'; import { createDesk } from './desk.js?v=208'; import { prepare, testServer } from './login.js?v=208'; import { BYE } from './shared.js?v=208';
 const $ = (id) => document.getElementById(id), state = (t) => { $('state').textContent = $('live').textContent = t; }; let ws = null, hi = null, again = 0, wait = 1500, desk = null;
 if (ROOM) { for (const h of document.querySelectorAll('h1')) h.textContent = h.closest('#gate') ? '개인 서버 관리' : `개인 서버 관리 · ${ROOM}`; document.title = '몽글월드 개인 서버 관리'; }
 const DENY = ROOM ? '이 서버의 주인인 스트리머 계정만 열 수 있어요' : BYE.desk;

@@ -1,8 +1,8 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=207'; import * as nat from './natsound.js?v=207'; import { createRoofRain } from './roofrain.js?v=207';
+import * as rec from './cooksound.js?v=208'; import * as nat from './natsound.js?v=208'; import { createRoofRain } from './roofrain.js?v=208';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
-let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
+let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, deckAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
 let mode = 0, indoors = false;
 const vol = { all: 1, music: 1, fx: 1 };
 try { mode = Math.max(0, Math.min(2, Number(localStorage.getItem(KEY)) || 0)); } catch (_) { mode = 0; }
@@ -104,9 +104,13 @@ export function race(kind, n = 0) {
   else if (kind === 'pass') { const f = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319][Math.min(9, Math.max(0, n - 1))]; bell(f, 0, 0.05, 0.6); bell(f * 1.5, 0.08, 0.035, 0.7); }
   else if (kind === 'done') { [659, 784, 1047, 1319, 1568].forEach((f, i) => { bell(f, i * 0.11, 0.055, 1.2); tone(f / 2, at + i * 0.11, 0.4, 0.05, { type: 'triangle', attack: 0.01, send: 0.4 }); }); puff(at + 0.5, 0.9, 0.09, 1500, 'bandpass'); } else [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.09, 0.04, 1));
 }
-/** 해상전투: fire 물대포 · splash 물보라 · soak 흠뻑 · scoop 퍼내기 · load 다시 채움 · good 맞힘 */
+/** 해상전투: fire 물대포 · splash 물보라(k=1 배에 맞음) · soak 흠뻑 · scoop 퍼내기 · load 다시 채움 · good 맞힘 · bump 배끼리 쿵 · count 셋 둘 하나 · go 시작 · row 결과 한 줄 · win·lose 끝. 녹음을 못 읽으면 예전 합성음이 난다 */
 export function sea(kind, k = 0) {
-  if (!ctx || mode === 2) return; const at = ctx.currentTime;
+  if (!ctx || mode === 2) return; const at = ctx.currentTime, rec = (id, v = 1, o) => nat.shot(id, nature, v, o);
+  if (kind === 'bump') { rec('axe', 0.5 + k * 0.7, { rate: R(0.42, 0.5) }); rec('board', 0.5 + k, { rate: R(0.6, 0.75), delay: 0.12 }); rec('plash', 0.4 + k * 0.4, { delay: 0.08 }); return; }
+  if (kind === 'count') { if (!rec('ding', 1, { rate: 0.84 })) race('count'); return; } if (kind === 'row') { if (!rec('ding', 0.8, { rate: 0.94 + k * 0.08 })) race('pass', k); return; }
+  if (kind === 'go') { if (!rec('toot', 0.8, { rate: 1.06 })) race('go'); return; } if (kind === 'win') { if (rec('cheer', 1, { rate: 1 })) rec('good', 0.9, { rate: 1.12 }); else race('done'); return; } if (kind === 'lose') { if (!rec('good', 0.9, { rate: 0.8 })) race('best'); return; }
+  if (rec({ fire: 'jet', splash: k ? 'douse' : 'plash', soak: 'soak', scoop: 'scoop', load: 'latch', good: 'good' }[kind])) return;
   if (kind === 'fire') { tone(210, at, 0.2, 0.2, { type: 'triangle', to: 78, attack: 0.003 }); puff(at, 0.16, 0.24, 900); puff(at + 0.05, 0.75, 0.13, 2300, 'bandpass'); }
   else if (kind === 'splash') { puff(at, k ? 0.6 : 0.45, k ? 0.32 : 0.2, 1100); puff(at + 0.04, 0.7, 0.12, 2600, 'bandpass'); if (k) tone(140, at, 0.22, 0.15, { to: 64, attack: 0.004 }); for (let i = 0; i < 4; i += 1) tone(R(560, 940), at + 0.28 + i * 0.1, 0.07, 0.022, { to: R(940, 1350), attack: 0.005 }); }
   else if (kind === 'soak') { puff(at, 1.5, 0.4, 700); puff(at + 0.2, 1.6, 0.2, 2000, 'bandpass'); tone(120, at, 0.5, 0.2, { to: 48, attack: 0.006 }); for (let i = 0; i < 10; i += 1) tone(R(380, 900), at + 0.5 + i * 0.13, 0.09, 0.03, { to: R(800, 1300), attack: 0.005 }); }
@@ -147,7 +151,7 @@ export function update({ night, shore, trees, fire, t, lake = 0, low = 1, cold =
   water.gain.setTargetAtTime(shore * (tide && lap ? 0 : 1) * (0.10 + 0.07 * Math.sin(t * 0.8)), now, 0.4);
   //  가끔 들리는 것: 낮 바닷가의 바닷새, 밤 숲의 부엉이. 호숫가 개구리는 밤과 비 갠 뒤 2분. 구름 가까이 오르면 높은 바람, 유람선 뱃머리의 물살
   if (wetK > 0.3) wetAt = now; const fresh = wetK < 0.12 && now - wetAt < 120 ? 1 : 0;
-  nat.level('frogs', shore * low * lake * Math.max(dark, fresh * 0.7) * (1 - hush), 2); nat.level('gale', (1 - low) * (0.65 + 0.35 * gust), 1); nat.level('wake', now - wakeAt < 0.4 ? wakeV : 0, 0.5); nat.level('clock', now - tickAt < 0.4 ? tickV : 0, 0.2);
+  nat.level('frogs', shore * low * lake * Math.max(dark, fresh * 0.7) * (1 - hush), 2); nat.level('gale', (1 - low) * (0.65 + 0.35 * gust), 1); nat.level('wake', now - wakeAt < 0.4 ? wakeV : 0, 0.5); nat.level('deck', now - deckAt < 0.4 ? 1 : 0, 0.8); nat.level('clock', now - tickAt < 0.4 ? tickV : 0, 0.2);
   nat.level('cable', now - cableAt < 0.4 ? cableV : 0, 0.6); nat.level('chill', cold * low * (0.45 + 0.55 * gust), 1.2); // 케이블카 줄, 눈섬의 찬바람
   //  꽃밭의 벌, 낮 숲의 딱따구리, 비 오는 날의 등대
   if (bloom > 0.15 && day > 0.4 && wetK < 0.15 && now > nextBee) { const f = R(185, 225), w = R(-0.7, 0.7), n = R(0.8, 1.8); nextBee = now + n + R(1.5, 7); for (const k of [1, 2.01, 3.02]) tone(f * k, now + 0.05, n, 0.012 * bloom / k, { type: 'triangle', to: f * k * R(0.88, 1.12), attack: n * 0.45, pan: w }); }
@@ -324,6 +328,9 @@ export function key(m, k = 1, len = 1, delay = 0) {
 }
 export function piano(n, len = 1, bass = false) { const m = 60 + [0, 2, 4, 5, 7, 9, 11, 12][(n - 1) % 8] + (n > 8 ? 12 : 0); key(m, 1, len + 1); if (bass) key(m - 12, 0.4, len + 1.7); }
 /** 유람선 뱃머리의 물살. v 0~1, 달리는 동안 매 프레임 */
+/** 해상전투 배의 갑판: 뱃전에 부딪는 물과 나무 삐걱임 */
+export function deck() { if (ctx) deckAt = ctx.currentTime; }
+export const readyBattle = () => { nat.ready(...nat.BATTLE); return !!ctx; }; // 소리가 아직 안 켜졌으면 false: 다음에 다시
 export function wake(v) { if (ctx) { wakeV = v; wakeAt = ctx.currentTime; } }
 export function indoor(on) { indoors = on; apply(); }
 /** 텐트 소리: 지퍼·천·차 따르기·등불·자장가 */
