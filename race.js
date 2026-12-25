@@ -1,8 +1,8 @@
 // 자전거 경주의 화면: 출발문과 도착문, 지나갈 깃발, 시간과 순위. 규칙은 racing.js
 import * as THREE from './vendor/three.module.min.js';
-import { RACE } from './shared.js?v=203';
-import { MULTI, store } from './save.js?v=203';
-import { createRacing } from './racing.js?v=203';
+import { RACE } from './shared.js?v=204';
+import { MULTI, store } from './save.js?v=204';
+import { createRacing } from './racing.js?v=204';
 const KEY = 'fow:race:v1', PI = Math.PI, CP = RACE.cps, LAST = CP.length;
 export const lap = (ms) => { const s = Math.floor(ms / 100) / 10, m = Math.floor(s / 60); return m ? `${m}분 ${(s - m * 60).toFixed(1)}초` : `${s.toFixed(1)}초`; };
 export function createRace(g) {

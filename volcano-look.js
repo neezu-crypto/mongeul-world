@@ -1,7 +1,7 @@
 // 화산섬의 모형: 380m 안에 들어올 때 처음 읽고, 440m 밖으로 나가면 모두 치운다. 불꽃과 연기는 월드 시각으로 움직여 함께하는 사람에게도 같다.
 import * as THREE from './vendor/three.module.min.js';
-import { VOLC } from './shared.js?v=203';
-import { trailAt } from './isles.js?v=203';
+import { VOLC } from './shared.js?v=204';
+import { trailAt } from './isles.js?v=204';
 const PI = Math.PI;
 export async function openVolcano(g, spots) {
   const { kit, scene, shared, calm, V } = g, root = new THREE.Group(), trash = [], keep = (o) => { trash.push(o); return o; }, base = { uTime: shared.uTime, uTint: shared.uTint, uFogColor: shared.uFogColor, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar, ...V };

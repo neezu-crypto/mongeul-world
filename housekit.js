@@ -1,7 +1,7 @@
 // 집의 겉모습: 입체 조각을 쌓아 만든 도면. 붓으로 칠한 듯한 표면과 갈색 테두리로 풍경의 그림체에 맞춘다.
 //  좌표: 문이 +z, 바닥이 y=0. 단계 0 터 · 1 뼈대 · 2 벽 · 3 지붕
 import * as THREE from './vendor/three.module.min.js';
-import { COLD_GLSL } from './isles.js?v=203';
+import { COLD_GLSL } from './isles.js?v=204';
 const V = THREE.Vector3, PI = Math.PI, ALL = [0, 1, 2, 3];
 const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 

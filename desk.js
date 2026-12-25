@@ -1,7 +1,7 @@
 // 관리 화면: 입장 신청, 지금 있는 사람, 유형별·사람별 권한. 게임 안(Y)과 admin.html이 함께 쓴다.
 //  보이는 단추는 안내일 뿐이고, 할 수 있는지는 서버가 다시 판정한다. 이름은 모두 textContent로만 넣는다.
-import { LOCAL, ROOM, SERVER } from './where.js?v=203';
-import { COST, costOf, APPLY, KINDS, PACKS, PERMS, REPORT, ROLES, TRUST, TYPES, loose, typeOf } from './shared.js?v=203';
+import { LOCAL, ROOM, SERVER } from './where.js?v=204';
+import { COST, costOf, APPLY, KINDS, PACKS, PERMS, REPORT, ROLES, TRUST, TYPES, loose, typeOf } from './shared.js?v=204';
 const CSS = `.desk{display:grid;gap:18px;text-align:left;font-size:15px;color:#5b4038}.desk h3{margin:0 0 8px;font-size:17px;font-weight:400;color:#5d3f31}.desk section{background:#fffdf8;border:1px solid #ecdcc4;border-radius:18px;padding:14px 16px;min-width:0}
 .desk .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f3e8d6}.desk .row:first-of-type{border-top:0}.desk .who{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.desk small{color:#8d7263}.desk .who small{display:block}
 .desk button,.desk select{font:inherit;font-size:14px;min-height:38px;padding:4px 16px;border:0;border-radius:999px;background:#f6d9bd;color:#6b4a3a;cursor:pointer}.desk select{background:#fff;box-shadow:inset 0 0 0 1px #dcc3a1}.desk a.btn{display:inline-flex;align-items:center;font-size:14px;min-height:38px;box-sizing:border-box;padding:4px 16px;border-radius:999px;background:#f6d9bd;color:#6b4a3a;text-decoration:none}.desk a.btn.go{background:#c2583f;color:#fff}.desk a.btn:focus-visible{outline:3px solid #e9826f;outline-offset:1px}.desk button.go{background:#c2583f;color:#fff}.desk button.no{background:#f3dcd3;color:#8f3b28}.desk .say:empty{display:none}.desk button:disabled{opacity:.45;cursor:default}.desk button.one:disabled{background:#7a4a3a;color:#fff;opacity:1}.desk button:focus-visible,.desk select:focus-visible{outline:3px solid #e9826f;outline-offset:1px}

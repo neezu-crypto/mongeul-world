@@ -1,6 +1,6 @@
 // 첫 화면: 혼자 할지 함께 할지 고르고, 함께면 서버를 고른다. 3D와 게임 파일은 아직 받지 않는다.
 //  개인 서버는 통합 상점에서 캐시로 빌린다. 여기서는 열린 서버를 보여 주고 들어가게만 한다.
-import { LOCAL, SERVER, SHOP } from './where.js?v=203'; import { menuSound } from './menusound.js?v=203';
+import { LOCAL, SERVER, SHOP } from './where.js?v=204'; import { menuSound } from './menusound.js?v=204';
 const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(o)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e) e[k] = v; else e.setAttribute(k, v); e.append(...kids.filter((x) => x !== null && x !== undefined && x !== false)); return e; };
 const q = new URL(location.href).searchParams, keep = (o) => { const u = new URL('./index.html', location.href); if (!LOCAL) u.pathname = u.pathname.replace(/index\.html$/, ''); for (const k of LOCAL ? ['port', 'as'] : []) if (q.get(k)) u.searchParams.set(k, q.get(k)); for (const [k, v] of Object.entries(o)) u.searchParams.set(k, v); return u.href; };
 const btn = (text, cls, onclick) => el('button', { type: 'button', className: `bagBtn ${cls}`, textContent: text, onclick }), P = (text, className = '') => el('p', { textContent: text, className });
