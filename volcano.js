@@ -1,6 +1,6 @@
 // 화산섬. 앞부분(자리·땅 색)은 늘 읽고 가볍다. 모형은 volcano-look.js가 가까이 갈 때 만든다.
-import { GLIDE, VOLC } from './shared.js?v=200';
-import { trailAt, trailGap } from './isles.js?v=200';
+import { GLIDE, VOLC } from './shared.js?v=201';
+import { trailAt, trailGap } from './isles.js?v=201';
 const cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const VOLC_ITEMS = {
   obsidian: { name: '흑요석', icon: '🖤', isle: true, hint: '화산섬 산비탈에서', say: '용암이 식어 유리가 됐어요', size: 0.62, w: 1.15 },

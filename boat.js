@@ -1,11 +1,11 @@
 // 나무배: 제작대에서 만들어 물가에 띄우고, 함께 걷는 몽실이와 둘이 타고 노를 젓는다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0
-import { seaEdge } from './shared.js?v=200';
+import { seaEdge } from './shared.js?v=201';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=200';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=200';
-import { season } from './season.js?v=200';
-import { PAINTS, SLOTS, createDress, lookOf } from './boatdeco.js?v=200';
+import { MULTI, store } from './save.js?v=201';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=201';
+import { season } from './season.js?v=201';
+import { PAINTS, SLOTS, createDress, lookOf } from './boatdeco.js?v=201';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:boat:v1', L = 1.95, W = 0.88, SEAT = 0.36, ME = [-0.26, 0.42], PAL = [0.3, -0.8], BOW = [0, -1.34], ROW = 4.2, FAST = 6.8, DRAFT = 0.32, REACH = 3.7;
 const and = (n) => { const k = n.charCodeAt(n.length - 1) - 0xac00; return k >= 0 && k < 11172 && k % 28 ? '과' : '와'; };
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
