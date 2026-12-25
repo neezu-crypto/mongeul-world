@@ -1,7 +1,7 @@
 // 화산섬의 모형: 380m 안에 들어올 때 처음 읽고, 440m 밖으로 나가면 모두 치운다. 불꽃과 연기는 월드 시각으로 움직여 함께하는 사람에게도 같다.
 import * as THREE from './vendor/three.module.min.js';
-import { VOLC } from './shared.js?v=197';
-import { trailAt } from './isles.js?v=197';
+import { VOLC } from './shared.js?v=198';
+import { trailAt } from './isles.js?v=198';
 const PI = Math.PI;
 export async function openVolcano(g, spots) {
   const { kit, scene, shared, calm, V } = g, root = new THREE.Group(), trash = [], keep = (o) => { trash.push(o); return o; }, base = { uTime: shared.uTime, uTint: shared.uTint, uFogColor: shared.uFogColor, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar, ...V };
@@ -28,7 +28,7 @@ export async function openVolcano(g, spots) {
   // 팻말 셋: 산길 들머리 · 온천 · 분화구
   const board = (text, x, z, yaw) => { const y = g.heightAt(x, z), m = put((b) => { b.log(0, [0, -0.4, 0], [0, 1.65, 0], 0.075, { n: 7, color: 0x8b5b40 }); b.box(0, 'plank', [1.86, 0.66, 0.09], { at: [0, 1.35, 0.08], color: 0xd9a876 }); }, x, y, z); m.rotation.y = yaw; const t = keep(g.makeTexture(384, 128, (c) => { c.fillStyle = '#6b4a4a'; c.beginPath(); c.roundRect(6, 6, 372, 116, 26); c.fill(); c.lineWidth = 7; c.strokeStyle = '#ffe6c4'; c.stroke(); c.fillStyle = '#fffaf0'; c.font = '700 44px "Gowun Dodum", "Apple SD Gothic Neo", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 192, 66); })), f = new THREE.Mesh(keep(new THREE.PlaneGeometry(1.74, 0.58)), keep(new THREE.MeshBasicMaterial({ map: t, transparent: true }))); f.position.set(0, 1.35, 0.135); m.add(f); signs.push(f.material); }, signs = [];
   const trail = (t, off) => { const [a, r] = trailAt(t); return [VOLC.x + Math.cos(a) * (r + off), VOLC.z + Math.sin(a) * (r + off), a]; };
-  { const [x, z, a] = trail(0.012, 3.4); board('↑ 분화구 가는 길', x, z, PI / 2 - a); } { const [x, z, a] = trail(0.985, 2.7); board('분화구 전망대', x, z, PI / 2 - a + PI); } board('♨ 온천', S.x + 1.2, S.z + S.r + 2.2, 0.3);
+  { const [x, z, a] = trail(0.012, 3.4); board('↑ 분화구 가는 길', x, z, PI / 2 - a); } { const [x, z, a] = trail(0.955, 2.7); board('분화구 전망대', x, z, PI / 2 - a + PI); } board('♨ 온천', S.x + 1.2, S.z + S.r + 2.2, 0.3);
   await g.breath();
   // ── 연기와 김: 카메라를 보는 둥근 그림. 자리는 셰이더가 시각으로 계산한다
   const puffTex = keep(g.makeTexture(128, 128, (c) => { const q = c.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(255,255,255,.85)'); q.addColorStop(0.5, 'rgba(255,255,255,.4)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); })), N = 34, puffG = keep(new THREE.InstancedBufferGeometry()); { const q = new THREE.PlaneGeometry(1, 1); puffG.index = q.index; puffG.setAttribute('position', q.attributes.position); puffG.setAttribute('uv', q.attributes.uv); puffG.setAttribute('aI', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: N }, (_, i) => i)), 1)); puffG.instanceCount = N; }

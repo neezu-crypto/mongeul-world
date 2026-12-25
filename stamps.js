@@ -1,7 +1,7 @@
 // 산책 도장: 명소마다 선 도장대, 찍은 기록, 도감의 도장첩, 인형 선물
 import * as THREE from './vendor/three.module.min.js';
-import { GROUP, STAMPS } from './shared.js?v=197';
-import { DOLLS, drawCharm } from './dolls.js?v=197';
+import { GROUP, STAMPS } from './shared.js?v=198';
+import { DOLLS, drawCharm } from './dolls.js?v=198';
 const KEY = 'fow:stamps:v1', PI = Math.PI, INK = ['#cf5a4c', '#3f86a8', '#5a9160', '#8d6bb5'], WOOD = 0xc98f5e, DARK = 0x8b5b40, RED = 0xe0796b;
 //  100×100 칸에 그린 도장 그림
 const ART = {

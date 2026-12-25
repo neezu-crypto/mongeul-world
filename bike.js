@@ -1,8 +1,8 @@
 // 자전거: 제작대에서 만들어 땅 위를 달린다. 몽실이는 앞 바구니에 탄다. 앞이 -z, 바퀴가 닿는 땅이 y=0
-import { seaEdge } from './shared.js?v=197';
+import { seaEdge } from './shared.js?v=198';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=197';
-import { bus } from './bus.js?v=197';
+import { MULTI, store } from './save.js?v=198';
+import { bus } from './bus.js?v=198';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:bike:v1', RIM = 0.36, AXLE = 0.58, V = 7.8, FAST = 11.4, REACH = 2.6, LIFT = 0.24;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 

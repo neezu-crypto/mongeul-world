@@ -29,7 +29,7 @@ export function cleanHome(d) {
 }
 // ── 역할과 권한. 판정은 서버가 하고, 화면은 이 목록으로 이름만 보여 준다
 /** 계정에 보존하는 개인 기록. 사진(fow:photos)은 크고 사사로워 넣지 않는다 */
-export const CLOUD_KEYS = ['journal', 'bag', 'intro-seen', 'fish', 'tent', 'mongsil', 'garden', 'sky', 'cook', 'wood', 'weather', 'diary', 'toys', 'seek', 'song', 'home', 'home-stock', 'road', 'rare', 'tower', 'boat', 'bike', 'sled', 'snow', 'gift', 'stamps', 'race', 'land', 'self'].map((k) => `fow:${k}:v1`);
+export const CLOUD_KEYS = ['journal', 'bag', 'intro-seen', 'fish', 'tent', 'mongsil', 'garden', 'sky', 'cook', 'wood', 'weather', 'diary', 'toys', 'seek', 'song', 'home', 'home-stock', 'road', 'rare', 'tower', 'boat', 'bike', 'sled', 'snow', 'gift', 'stamps', 'race', 'glide', 'land', 'self'].map((k) => `fow:${k}:v1`);
 /** 나무배 꾸밈새: 칸마다 고를 수 있는 수(0 포함). boatdeco.js와 같아야 한다 */
 export const BOAT_LOOK = [8, 5, 3, 3, 4], cleanLook = (v) => (Array.isArray(v) && v.length === BOAT_LOOK.length && v.every((n, i) => Number.isInteger(n) && n >= 0 && n < BOAT_LOOK[i]) ? [...v] : null);
 /** 권한을 나누는 유형. 로그인하지 않은 사람은 역할은 시청자이지만 권한은 따로 정한다 */
@@ -62,6 +62,8 @@ export const seaEdge = (x, z) => HALF - Math.max(Math.abs(x - MID), Math.abs(z -
 export const ISLES = [{ k: 'volcano', x: -335, z: -205, r: 100, name: '화산섬' }, { k: 'snow', x: 225, z: -342, r: 86, name: '눈섬' }];
 /** 화산섬: 산길이 시작하는 각도, 용암 못의 반지름·높이, 평평한 터(착륙장·온천·선착장 앞), 온천 */
 export const VOLC = { x: -335, z: -205, a0: 0.35, lava: 9, lavaY: 23.2, flats: [{ x: -298.9, z: -154.6, y: 1.5, a: 5.6, b: 12 }, { x: -288.6, z: -238.1, y: 2.4, a: 7, b: 14 }, { x: -270.5, z: -181.5, y: 0.15, a: 3, b: 8 }], spa: { x: -288.6, z: -238.1, r: 3.5, y: 2.12 } };
+/** 패러글라이딩: 활공장(x·z·y, dir 뛰어내리는 쪽)과 착지 풀밭(land), 고리 코스(hoops), 빠르기와 도는 빠르기, 구조 보트를 매어 둔 쪽(SIDE, 선착장마다) */
+export const GLIDE = { x: -310.1, z: -195.9, y: 28.5, a: 3.6, b: 8.5, dir: -1.921, land: { x: -281, z: -168, y: 2.2, a: 8, b: 13 }, hoops: [[-262, 27, -184], [-231, 23, -164], [-231, 18.6, -131], [-262, 14, -112], [-296, 9.6, -125]], V: 8, FAST: 11.6, SLOW: 5.8, TURN: 0.95, TOP: 12.6, MAX: 95, SIDE: [1, 1, 1, 1] };
 /** 눈섬: 언제나 눈이 쌓여 있다. hill: 썰매 언덕 꼭대기와 남쪽으로 내려오는 길이, lake: 늘 언 호수, holes: 얼음낚시 구멍(가운데서 잰 자리), igloos: 문이 보는 쪽(dir) */
 export const SNOW = { x: 225, z: -342, hill: { x: 232, z: -372, h: 15.4, len: 80 }, lake: { x: 200, z: -318, r: 12, y: 1.15 }, holes: [[-5.5, -3], [3.5, -6.5], [6.2, 2.5], [-2.5, 6.2]], igloos: [{ x: 264, z: -321, dir: 4.9 }, { x: 251.5, z: -306.5, dir: 2.6 }], R: 2.5, fire: { x: 255.2, z: -316 }, yard: { x: 212, z: -297, r: 6 }, bunnies: 5, MEN: 8,
   flats: [{ x: 200, z: -318, y: 1.15, a: 12.8, b: 18 }, { x: 257, z: -314.5, y: 1.7, a: 11.5, b: 19 }, { x: 212, z: -297, y: 1.35, a: 6, b: 12 }, { x: 199, z: -281.5, y: 0.55, a: 3.6, b: 11 }, { x: 178, z: -346, y: 1.6, a: 5.6, b: 12 }, { x: 256.5, z: -287.5, y: 0.3, a: 3, b: 9 }] };

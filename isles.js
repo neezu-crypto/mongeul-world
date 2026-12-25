@@ -1,5 +1,5 @@
 // 나중에 더한 섬들의 땅 모양. 높이는 언제나 이 공식으로 계산하므로, 그림이 아직 없어도 땅에서 걸을 수 있다.
-import { COLD, SNOW, VOLC } from './shared.js?v=197';
+import { COLD, GLIDE, SNOW, VOLC } from './shared.js?v=198';
 const cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, PI2 = Math.PI * 2;
 /** 셰이더용: 언제나 눈이 쌓인 곳(shared.js의 coldAt과 같다) */
 export const COLD_GLSL = `float coldK(vec2 p) { return 1.0 - smoothstep(${COLD[0].toFixed(1)}, ${COLD[1].toFixed(1)}, distance(p, vec2(${SNOW.x.toFixed(1)}, ${SNOW.z.toFixed(1)}))); }`;
@@ -17,7 +17,7 @@ export function createIsles(fbm) {
     else if (r < 20) h = 30 - 7 * (1 - ss(VOLC.lava, 20, r)); else { const u = Math.min(1, (r - 20) / 55); h = 31.2 * (1 - u) ** 1.35 - 1.2 - Math.max(0, r - 75) * 0.55; }
     if (r0 > 20 && r0 < 80) h += (fbm(dx * 0.11 + 31, dz * 0.11 + 7, 2) - 0.37) * 1.7 * ss(22, 32, r0) * (1 - ss(62, 74, r0)); // 울퉁불퉁한 용암 바위결
     if (r0 > 16 && r0 < 70) { const [g, t] = trailGap(dx, dz); if (g < 4.5) { const k = 1 - ss(1.8, 4.5, g); h += (1.2 + 28 * t - h) * k; } }
-    for (const q of VOLC.flats) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.b) h += (q.y - h) * (1 - ss(q.a, q.b, d)); }
+    for (const q of [GLIDE, GLIDE.land, ...VOLC.flats]) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.b) h += (q.y - h) * (1 - ss(q.a, q.b, d)); }
     { const q = VOLC.spa, d = Math.hypot(x - q.x, z - q.z); if (d < q.r + 0.7) h -= 0.95 * (1 - ss(q.r - 1.1, q.r + 0.5, d)); }
     return h;
   }

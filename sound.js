@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=197'; import * as nat from './natsound.js?v=197'; import { createRoofRain } from './roofrain.js?v=197';
+import * as rec from './cooksound.js?v=198'; import * as nat from './natsound.js?v=198'; import { createRoofRain } from './roofrain.js?v=198';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -248,6 +248,31 @@ export function sled(kind) {
   if (!ctx || mode === 2) return; const at = ctx.currentTime;
   if (kind === 'bell') for (let i = 0; i < 6; i += 1) { const u = at + i * 0.13; tone(2480 + (i % 3) * 180, u, 0.32, 0.05, { attack: 0.002, send: 0.35 }); tone(3700 + (i % 2) * 210, u + 0.02, 0.2, 0.024, { attack: 0.002, send: 0.35 }); }
   else { tone(170, at, 0.12, 0.12, { type: 'triangle', to: 100, attack: 0.003 }); puff(at + 0.05, 0.28, 0.12, 1700, 'bandpass'); }
+}
+let gliS = null, gliF, gliG, stepD = 0, resS = null, resG, resF;
+/** 날 때 귀를 스치는 바람. v: 빠르기(0이면 그침) */
+export function glideRoll(v) {
+  if (!ctx || (!gliS && v < 0.3)) return; const at = ctx.currentTime, u = Math.min(1, v / 12);
+  if (!gliS) { gliS = ctx.createBufferSource(); gliS.buffer = noiseBuf; gliS.loop = true; gliF = ctx.createBiquadFilter(); gliF.type = 'bandpass'; gliF.Q.value = 0.55; gliG = ctx.createGain(); gliG.gain.value = 0; gliS.connect(gliF); gliF.connect(gliG); gliG.connect(nature); gliS.start(); }
+  gliF.frequency.setTargetAtTime(320 + u * u * 620 + 60 * Math.sin(at * 0.9), at, 0.25); gliG.gain.setTargetAtTime(v < 0.3 || mode === 2 ? 0 : 0.03 + u * u * 0.13, at, v < 0.3 ? 0.12 : 0.3);
+}
+/** 활공장을 달리는 발소리. d: 이번에 달린 거리 */
+export function glideStep(d) { stepD += d; if (stepD < 0.95 || !ctx || mode === 2) return; stepD = 0; const at = ctx.currentTime; tone(R(128, 150), at, 0.08, 0.09, { type: 'triangle', to: 88, attack: 0.003 }); puff(at, 0.05, 0.05, 1300, 'bandpass'); }
+/** 구조 보트의 엔진. 보트가 있는 동안 매 장면 부르고, 부르지 않으면 저절로 그친다 */
+export function rescueRoll(v, k = 1) {
+  if (!ctx) return; const at = ctx.currentTime; 
+  if (!resS) { resS = ctx.createOscillator(); resS.type = 'sawtooth'; resF = ctx.createBiquadFilter(); resF.type = 'lowpass'; resF.frequency.value = 240; resG = ctx.createGain(); resG.gain.value = 0; resS.connect(resF); resF.connect(resG); resG.connect(nature); resS.start(); }
+  const u = Math.min(1, v / 20); resS.frequency.setTargetAtTime(44 + u * 34, at, 0.2); resF.frequency.setTargetAtTime(180 + u * 240, at, 0.2); resG.gain.cancelScheduledValues(at); resG.gain.setTargetAtTime(mode === 2 ? 0 : (0.022 + u * 0.05) * k, at, 0.15); resG.gain.setTargetAtTime(0, at + 0.35, 0.25);
+}
+/** 패러글라이딩: open 날개 펴기 · flap 펄럭 · ring 고리 · warm 따뜻한 바람 · splash 풍덩 · horn 구조대 */
+export function glide(kind, n = 1) {
+  if (!ctx || mode === 2) return; const at = ctx.currentTime;
+  if (kind === 'open') { puff(at, 0.7, 0.13, 700, 'bandpass'); for (let i = 0; i < 4; i += 1) puff(at + 0.25 + i * 0.13, 0.12, 0.1, R(420, 620), 'bandpass'); }
+  else if (kind === 'flap') for (let i = 0; i < 3; i += 1) puff(at + i * 0.11, 0.11, 0.12 - i * 0.03, R(460, 700), 'bandpass');
+  else if (kind === 'ring') { const f = [784, 880, 988, 1175, 1319][Math.min(4, n - 1)]; tone(f, at, 0.9, 0.06, { attack: 0.004, send: 0.5 }); tone(f * 1.5, at + 0.08, 0.9, 0.04, { attack: 0.004, send: 0.5 }); }
+  else if (kind === 'warm') { tone(392, at, 1.1, 0.03, { to: 587, attack: 0.3, send: 0.5 }); puff(at, 1.2, 0.07, 520, 'bandpass'); }
+  else if (kind === 'splash') { puff(at, 0.55, 0.26, 900); puff(at + 0.05, 0.8, 0.12, 2400, 'bandpass'); tone(150, at, 0.25, 0.14, { to: 62, attack: 0.005 }); for (let i = 0; i < 5; i += 1) tone(R(520, 900), at + 0.35 + i * 0.12, 0.07, 0.025, { to: R(900, 1300), attack: 0.005 }); }
+  else for (const [d, f] of [[0, 523], [0.32, 659], [0.64, 523], [0.96, 659]]) tone(f, at + d, 0.26, 0.045, { type: 'triangle', attack: 0.02, send: 0.35 });
 }
 /** 자전거: brake 끼익 · rattle 나무 바닥 덜컹 · bell 따르릉 · mount 올라타기 · stand 세우기 · pedal 밟기 · tick 구르는 바퀴 */
 export function bike(kind) {

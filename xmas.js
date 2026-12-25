@@ -1,9 +1,9 @@
 // 크리스마스 철에만 불러오는 것: 모두의 트리, 꼬마전구, 오늘의 선물 상자, 밤하늘 썰매. 늘 읽히는 스위치는 season.js
-import { bus } from './bus.js?v=197';
-import { store } from './save.js?v=197';
-import { XMAS, xmasDay, dayNo } from './shared.js?v=197';
-import { gift } from './furni.js?v=197';
-import { addCarols } from './carols.js?v=197';
+import { bus } from './bus.js?v=198';
+import { store } from './save.js?v=198';
+import { XMAS, xmasDay, dayNo } from './shared.js?v=198';
+import { gift } from './furni.js?v=198';
+import { addCarols } from './carols.js?v=198';
 const KEY = 'fow:gift:v1', TAU = Math.PI * 2, HUE = [[1, 0.52, 0.42], [1, 0.86, 0.46], [0.5, 0.82, 1], [1, 0.62, 0.82], [0.62, 0.95, 0.6]];
 //  잎 네 겹: [반지름, 밑 높이, 키]. 장식은 아래 세 겹의 끝을 따라 여덟 개씩
 const FIR = [[2.25, 0.95, 2.9], [1.82, 2.55, 2.6], [1.38, 4.0, 2.3], [0.88, 5.35, 1.9]], TOP = 7.25;
