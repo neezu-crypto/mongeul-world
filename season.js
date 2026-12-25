@@ -1,7 +1,7 @@
 // 철마다 달라지는 것의 스위치. 늘 읽히는 파일이라 작게 두고, 모양과 놀거리(xmas.js)는 철일 때만 불러온다.
 //  혼자 하기는 컴퓨터 날짜로 들어올 때 한 번, 함께하기는 서버가 알려 준 대로. 켜진 것은 다음에 들어올 때까지 그대로 둔다
-import { MULTI } from './save.js?v=201';
-import { xmasDay } from './shared.js?v=201';
+import { MULTI } from './save.js?v=202';
+import { xmasDay } from './shared.js?v=202';
 const film = new URL(location.href).searchParams.get('film') === '1', q = film ? new URL(location.href).searchParams.get('xmas') || 'off' : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URL(location.href).searchParams.get('xmas') : null, waits = []; // 이 Mac에서만: ?xmas=on, ?xmas=off로 시험한다. 시네마틱 모드는 철을 타지 않게 꺼 두고 &xmas=on일 때만 켠다
 export const season = {
   xmas: !MULTI && (q ? q === 'on' : xmasDay(Date.now()) > 0),

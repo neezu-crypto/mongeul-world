@@ -1,6 +1,6 @@
 // 낚시: 낚시터(나무 데크), 물고기·유리병 편지, 기다리고 들어 올리는 흐름
 //  서두르게 하지 않는다. 놓쳐도 잃는 것이 없고, 같은 자리에서 다시 기다리면 된다.
-import { SNOW, onLake } from './shared.js?v=201';
+import { SNOW, onLake } from './shared.js?v=202';
 import * as THREE from './vendor/three.module.min.js';
 
 // when: 나오는 때(dawn·day·dusk·night), w: 나올 비중, cm: 크기 범위, hint: 도감에서 아직 못 만났을 때 보이는 말

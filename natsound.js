@@ -1,6 +1,6 @@
 // 자연·걸음 소리(녹음). 파일과 출처는 sfx 폴더. 아직 못 읽었거나 읽지 못한 소리는 sound.js의 합성음이 대신 난다.
 //  예전 합성음으로 되돌리고 싶은 소리는 이름을 OFF에 적는다. 예: ['cloth', 'film', 'glass']
-import { SOUNDS } from './where.js?v=201';
+import { SOUNDS } from './where.js?v=202';
 const OFF = [];
 //  이어지는 소리: [파일, 크기, 빠르기, 밝기(dB)]. 모두 -24 LUFS로 맞춰 두었다
 const LOOP = {
@@ -42,6 +42,6 @@ export const ready = (...ids) => { if (ctx) for (const id of ids) if (!OFF.inclu
 export function shot(id, dest, k = 1, { pan = 0, pick = -1, rate = 0, hold = 0, wet = null, delay = 0 } = {}) {
   if (!ctx || OFF.includes(id)) return false; const [f, vol, n, cut = 0.45, rare] = SHOT[id]; if (rare) load(f, true, true); if (state[f] !== 'ok') return false;
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate || 0.94 + Math.random() * 0.12; g.gain.value = vol * k * (n && !rate ? 0.8 + Math.random() * 0.4 : 1); if (hold) g.gain.setTargetAtTime(0, ctx.currentTime + delay + hold, 0.3); if (wet) g.connect(wet); s.connect(g); if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(dest); } else g.connect(dest); s.onended = () => g.disconnect();
-  if (n) { let i = Math.floor(Math.random() * (n - 1)); if (i >= last[id]) i += 1; if (pick >= 0) i = pick; last[id] = i; s.start(delay ? ctx.currentTime + delay : 0, i * cut, cut - 0.01); } else s.start(); return true;
+  if (n) { let i = Math.floor(Math.random() * (n - 1)); if (i >= last[id]) i += 1; if (pick >= 0) i = pick; last[id] = i; s.start(delay ? ctx.currentTime + delay : 0, i * cut, cut - 0.01); } else s.start(delay ? ctx.currentTime + delay : 0); return true;
 }
 export const debug = { buf, state, live, LOOP, SHOT, OFF };

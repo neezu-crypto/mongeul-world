@@ -8,7 +8,7 @@ function tell(lines, buttons) {
 }
 const again = ['새로 고침', () => location.reload()], copy = ['주소 복사하기', async (b) => { const at = location.href.split('#')[0]; try { await navigator.clipboard.writeText(at); b.textContent = '복사했어요'; } catch (_) { b.textContent = at; b.style.userSelect = 'text'; } }];
 let going = false;
-function go() { if (going) return; going = true; import('./game.js?v=201').catch((e) => { console.error(e); tell(['게임을 불러오지 못했어요.', '인터넷 연결을 확인하고 새로 고쳐 주세요.'], [again]); }); }
+function go() { if (going) return; going = true; import('./game.js?v=202').catch((e) => { console.error(e); tell(['게임을 불러오지 못했어요.', '인터넷 연결을 확인하고 새로 고쳐 주세요.'], [again]); }); }
 //  휴대폰과 태블릿은 지원하지 않는다. 어느 주소로 들어와도 안내만 보이고 게임도 첫 화면도 받지 않는다
 if (phone()) tell(['PC에서 플레이해 주세요', '몽글월드는 키보드와 마우스로 걷는 게임이라 휴대폰과 태블릿에서는 할 수 없어요. 주소를 복사해 두었다가 컴퓨터에서 열어 주세요.'], [copy]);
 else if (!draws()) tell(['이 브라우저에서는 3D 화면을 그릴 수 없어요.', '브라우저 설정에서 하드웨어(그래픽) 가속을 켜거나, 최신 크롬·웨일·엣지로 열어 주세요.'], [again, copy]);
@@ -18,4 +18,4 @@ else if (new URL(location.href).searchParams.get('film') === '1') {
   const has = Storage.prototype, real = { get: has.getItem, set: has.setItem, del: has.removeItem }, mine = (k) => String(k).startsWith('fow'), tray = new Map(Object.entries({ 'fow:land:v1': { me: 3, all: 3 }, 'fow:weather:v1': { left: 900, rains: 1, bows: 1, snows: 1 }, 'fow:mongsil:v1': { pal: 'c1', list: { c1: { p: 10, name: '' } } }, 'fow:bag:v1': [{ type: 'bike', n: 1 }, { type: 'sled', n: 1 }], 'fow:intro-seen:v1': 1 }).map(([k, v]) => [k, JSON.stringify(v)]));
   has.getItem = function getItem(k) { return mine(k) ? tray.get(String(k)) ?? null : real.get.call(this, k); }; has.setItem = function setItem(k, v) { if (mine(k)) tray.set(String(k), String(v)); else real.set.call(this, k, v); }; has.removeItem = function removeItem(k) { if (mine(k)) tray.delete(String(k)); else real.del.call(this, k); }; go();
 } else if (['solo', 'multi', 'gift'].some((k) => new URL(location.href).searchParams.has(k))) go();
-else import('./menu.js?v=201').then((m) => { m.openMenu(document.getElementById('front')); box.hidden = true; }).catch((e) => { console.error(e); tell(['화면을 불러오지 못했어요.', '인터넷 연결을 확인하고 새로 고쳐 주세요.'], [again]); });
+else import('./menu.js?v=202').then((m) => { m.openMenu(document.getElementById('front')); box.hidden = true; }).catch((e) => { console.error(e); tell(['화면을 불러오지 못했어요.', '인터넷 연결을 확인하고 새로 고쳐 주세요.'], [again]); });

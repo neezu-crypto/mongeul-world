@@ -1,9 +1,9 @@
 // 관리자 대저택: 남서쪽 큰 섬 언덕 위의 2층 저택. 온 세상에 하나뿐이고 고치거나 허물 수 없다. 실내는 manorin.js
 //  좌표는 저택 가운데가 (0, 0), 현관이 +z(남쪽), 1층 바닥이 y=0
 import * as THREE from './vendor/three.module.min.js';
-import { arch, slab, flowers, lantern } from './housekit.js?v=201';
-import { openManor, ITEMS, PANES, HALF } from './manorin.js?v=201';
-import { load, MULTI } from './save.js?v=201';
+import { arch, slab, flowers, lantern } from './housekit.js?v=202';
+import { openManor, ITEMS, PANES, HALF } from './manorin.js?v=202';
+import { load, MULTI } from './save.js?v=202';
 const PI = Math.PI, [HX, HZ] = [HALF[0] + 0.35, HALF[1] + 0.35], TOP = 7.3, PZ = 11.4 /* 현관 마루 끝 */, TX = 12.2, TZ = 8.1, TR = 1.95;
 const SITES = [[-233, 230], [-206, 122]]; // 둘째 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 /** 저택 자리. 나무를 심기 전에 알아야 해서 저장된 집·텐트·물건을 먼저 훑어본다 */

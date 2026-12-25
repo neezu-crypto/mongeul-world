@@ -125,6 +125,14 @@ export const SHIP = { L: 7.5, W: 2.4, TOP: 14, GEARS: [['🐢', '천천히', 3.5
 /** 유람선이 처음 떠 있는 선착장: 대저택 섬 */
 export const HOME_DOCK = 1;
 export const berth = (k) => { const d = DOCKS[k], u = d.len + 3; return { x: d.x + d.dx * u, z: d.z + d.dz * u, d: Math.atan2(d.dz, -d.dx) }; };
+/** 부른 유람선이 오는 뱃길: 130m 밖에서 나타나 초당 9m로 오다가 천천히 멈춘다. 화면과 서버가 같은 셈을 쓴다.
+ *  WAY: 선착장마다 [뱃머리를 뒤집는가, 굽는 각(라디안), 굽는 반지름]. 섬·다리에 닿지 않는지 ship.fits로 재서 골랐다. 지형이나 선착장을 바꾸면 다시 잴 것 */
+export const COME = { LEN: 130, V: 9, A: 0.9, BEND: 24, WAY: [[0, 0, 1], [0, 0.25, 100], [0, 0, 1], [1, -1.57, 35]] }; COME.RUN = (COME.LEN - COME.V ** 2 / COME.A / 2) / COME.V; COME.T = COME.RUN + COME.V / COME.A;
+/** 부른 지 s초 뒤의 [x, z, 방향, 빠르기, 도는 빠르기] */
+export function comeAt(k, s) {
+  const { LEN, V, A, BEND, RUN, T } = COME, b = berth(k), [flip, a, R] = COME.WAY[k], t = Math.max(0, Math.min(T, s)), u = t < RUN ? LEN - V * t : A / 2 * (T - t) ** 2, v = t < RUN ? V : A * (T - t), e = Math.sign(a), arc = Math.abs(a) * R, d0 = b.d + flip * Math.PI, p = Math.min(u, BEND), q = Math.max(0, Math.min(arc, u - BEND)), r = Math.max(0, u - BEND - arc), d1 = d0 - e * q / R;
+  let x = b.x + Math.sin(d0) * p, z = b.z + Math.cos(d0) * p; if (q) { x += (Math.cos(d1) - Math.cos(d0)) * R * e; z -= (Math.sin(d1) - Math.sin(d0)) * R * e; } return [x + Math.sin(d1) * r, z + Math.cos(d1) * r, d1, v, u > BEND && u < BEND + arc ? e * v / R : 0];
+}
 export const onDock = (x, z, m = 0) => DOCKS.some((d) => { const u = (x - d.x) * d.dx + (z - d.z) * d.dz, s = -(x - d.x) * d.dz + (z - d.z) * d.dx; return u > -2 - m && u < d.len + m && Math.abs(s) < 1.35 + m; });
 // ── 크리스마스 철: 한국 시간 12월 1일 ~ 1월 6일
 const kst = (t) => new Date(t + 324e5);

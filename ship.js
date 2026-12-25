@@ -1,10 +1,10 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=201';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=201';
-import { createFilm } from './film.js?v=201';
-import { DOCKS, HOME_DOCK, SHIP, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=201';
+import { MULTI, store } from './save.js?v=202';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=202';
+import { createFilm } from './film.js?v=202';
+import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=202';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
@@ -124,7 +124,7 @@ export function createShip(g) {
   /** 순간이동: 배에서 조용히 떠난다 / 달리는 배에 바로 탄다 */
   let hopping = false; const quitDeck = () => { if (!on) return; halt(); on = helm = false; rud = 0; last = null; ride = null; g.boarded(); }, hop = () => { if (on) return; hopping = true; asked = performance.now(); wantHelm = false; const [x, z] = at(0, 2.6); player.x = x; player.z = z; player.y = deckY(); player.vy = 0; post({ a: 'on', l: [0, 2.6] }); };
   function board(drive) {
-    if (on || !close() || !g.may('boat') || (drive && !g.may('ship'))) return false; if (Math.abs(S.v) > 3) { toast('배가 멈추면 탈 수 있어요'); return false; } wantHelm = !!drive; const [lx, lz] = walk(...inv(player.x, player.z)); if (!MULTI) { aboard(lx, lz); return true; }
+    if (on || !close() || !g.may('boat') || (drive && !g.may('ship'))) return false; if (come || Math.abs(S.v) > 3) { toast('배가 멈추면 탈 수 있어요'); return false; } wantHelm = !!drive; const [lx, lz] = walk(...inv(player.x, player.z)); if (!MULTI) { aboard(lx, lz); return true; }
     if (performance.now() - asked < 700) return false; asked = performance.now(); return post({ a: 'on', l: [r2(lx), r2(lz)] });
   }
   function grab() { helm = true; halt(); [D.x, D.z] = HELM; seat(); g.turnTo(S.dir); g.boarded(); sound.ship('toot'); toast('☸️ W 앞으로 · S 멈춤과 뒤로 · A·D 방향 · Shift 빠르게 · 1~4 최대 속도', 6000); }
@@ -135,7 +135,19 @@ export function createShip(g) {
   function leave() { if (!on) return false; if (Math.abs(S.v) > 2.2) { toast('배가 멈추면 내릴 수 있어요'); return false; } const q = landing(); if (!q) { toast('물가나 선착장에 배를 대면 내릴 수 있어요'); return false; } off(q); return true; }
   /** 바다 한가운데에 남겨져도 언제든 돌아갈 수 있다 */
   function home() { if (!on) return false; const k = nearest(); off(dockSpot(k), k); toast(`⚓ ${DOCKS[k].name}으로 돌아왔어요`); return true; }
-  function call(k = dockNear()) { if (k < 0 || on || !g.may('ship')) return false; if (MULTI) return post({ a: 'call', k }); const b = berth(k); Object.assign(S, { x: b.x, z: b.z, dir: b.d, v: 0, w: 0 }); save(); sound.ship('horn'); toast('🚢 유람선이 선착장으로 왔어요'); return true; }
+  const SAY = '🚢 멀리서 뱃고동이 들려요. 유람선이 오고 있어요';
+  function call(k = dockNear()) { if (k < 0 || on || come || !g.may('ship')) return false; if (MULTI) return post({ a: 'call', k }); const b = berth(k); Object.assign(S, { x: b.x, z: b.z, dir: b.d + COME.WAY[k][0] * PI, v: 0, w: 0 }); save(); /* 오는 도중에 새로 고치면 도착해 있다 */ begin(k); coming(0); sound.ship('horn'); toast(SAY, 4600); return true; }
+  /** 부른 배가 오는 길. t: 나타난 뒤 지난 초. 함께하기에서는 자리를 서버가 정하고, 여기서는 안개와 안내만 맡는다 */
+  let come = null, mist = null; const MIST = 0.9;
+  function begin(k, t = 0) { come = { k, t }; if (t < 4 && !mist) { const map = g.makeTexture(128, 128, (c) => { const q = c.createRadialGradient(64, 64, 0, 64, 64, 62); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.45, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }); mist = [[0, 2.4, -4.5, 15], [0.6, 3.2, 0, 17], [-0.5, 2.4, 4.5, 15], [0, 1, 8, 12], [0, 1, -8, 12]].map(([x, y, z, s]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 })); m.scale.set(s, s * 0.62, 1); m.renderOrder = 4; scene.add(m); return { m, x, y, z, s }; }); } }
+  function arrive() { const k = come?.k; come = null; for (const q of mist || []) { scene.remove(q.m); q.m.material.map.dispose(); q.m.material.dispose(); } mist = null; return k; }
+  const nearDock = (k) => Math.hypot(player.x - DOCKS[k].x, player.z - DOCKS[k].z) < 40;
+  function coming(dt) {
+    if (!come) return; come.t += dt; if (!MULTI) { const [x, z, d, v, w] = comeAt(come.k, come.t); Object.assign(S, { x, z, dir: d, v, w }); }
+    if (mist) { const t = come.t, a = t < MIST ? t / MIST : Math.max(0, 1 - (t - MIST) / 4.5); for (const q of mist) { const [x, z] = at(q.x, q.z), s = q.s * (1 + t * 0.05); q.m.position.set(x, waterY + q.y, z); q.m.scale.set(s, s * 0.62, 1); q.m.material.opacity = a * a * (3 - 2 * a); q.m.material.color.copy(scene.fog.color).lerp(WHITE, 0.35 * (1 - g.night())); } }
+    if (!MULTI && come.t >= COME.T) { S.v = S.w = 0; landed(arrive()); }
+  }
+  const WHITE = new THREE.Color(0xffffff), landed = (k) => { bus.hear(S.x, S.z, () => sound.ship('toot'), 160); if (nearDock(k) && !on) toast(`⚓ 유람선이 ${DOCKS[k].name}에 닿았어요`, 3600); };
   const horn = () => { if (!helm) return; sound.ship('horn'); post({ a: 'horn' }); };
 
   // ───────── 움직임 ─────────
@@ -223,8 +235,8 @@ export function createShip(g) {
     { let dx = D.x - pal.x, dz = D.z - pal.z; const d = Math.hypot(dx, dz); if (d > 0.95) { const q = (d - 0.95) / d * (1 - Math.exp(-dt * 6)); [pal.x, pal.z] = walk(pal.x + dx * q, pal.z + dz * q); } } seat();
   }
   function update(t, dt) {
-    if (!on) { if (MULTI) glide(); else if (S.v) drive(dt, t, 0, 0, false); }
-    const k = calm ? 0.25 : 1, far = Math.hypot(S.x - g.camera.position.x, S.z - g.camera.position.z), sp = Math.abs(S.v); root.visible = far < g.far() + 12; root.position.set(S.x, waterY + (Math.sin(t * 0.9) * 0.035 + Math.sin(t * 0.55 + 1) * 0.02) * k, S.z); root.rotation.y = S.dir; tilt.rotation.set((Math.sin(t * 0.7) * 0.006 + cl(S.v / TOP) * 0.012) * k, 0, (Math.sin(t * 0.8 + 2) * 0.009 - S.w * sp * 0.006) * k); wheel.rotation.z += (S.w * 4.4 - wheel.rotation.z) * (1 - Math.exp(-dt * 5)); flag.rotation.y = calm ? 0 : Math.sin(t * 2.1) * 0.22 + S.w;
+    if (!on) { if (MULTI) glide(); else if (S.v && !come) drive(dt, t, 0, 0, false); } coming(dt);
+    const k = calm ? 0.25 : 1, far = Math.hypot(S.x - g.camera.position.x, S.z - g.camera.position.z), sp = Math.abs(S.v); root.visible = far < g.far() + 12 && !(mist && come.t < MIST); root.position.set(S.x, waterY + (Math.sin(t * 0.9) * 0.035 + Math.sin(t * 0.55 + 1) * 0.02) * k, S.z); root.rotation.y = S.dir; tilt.rotation.set((Math.sin(t * 0.7) * 0.006 + cl(S.v / TOP) * 0.012) * k, 0, (Math.sin(t * 0.8 + 2) * 0.009 - S.w * sp * 0.006) * k); wheel.rotation.z += (S.w * 4.4 - wheel.rotation.z) * (1 - Math.exp(-dt * 5)); flag.rotation.y = calm ? 0 : Math.sin(t * 2.1) * 0.22 + S.w;
     for (const m of signs) m.color.copy(g.tint());
     const third = g.camDist() > 1.4; { const u = glass.uniforms, n = g.night(); root.updateMatrixWorld(); tilt.worldToLocal(u.uEye.value.copy(g.camera.position)); u.uSky.value.copy(g.tint()); u.uDay.value = 1 - n; u.uLamp.value = n; const cap = on && third && u.uEye.value.y > RY ? 0.32 : 1; u.uCap.value += (cap - u.uCap.value) * (1 - Math.exp(-dt * 5)); g.shared.uShed.value.set(S.x, S.z, Math.sin(S.dir), Math.cos(S.dir)); } // 뒤에서 내려다볼 때는 눈이 쌓여도 갑판이 비쳐 보인다 { const [, cz] = inv(g.camera.position.x, g.camera.position.z); fade(cabin, on && third && D.z < 4.2 && cz > 3.6); }
     if (far < 200 && !primed) { primed = true; sound.ready?.('horn', 'toot'); }
@@ -237,14 +249,15 @@ export function createShip(g) {
   const crew = {
     /** 서버가 알려 준 유람선 소식: 자리, 운전하는 사람, 탄 사람들 */
     got(m, id) {
-      me = id; if (m.no) { asked = 0; wantHelm = false; if (hopping) { hopping = false; land(shore()); } if (ride || m.no === 'gone') { ride = null; return; } toast({ role: '지금은 유람선을 쓸 권한이 없어요. 관리자에게 부탁해 보세요', far: '배에 조금 더 가까이 가 주세요', busy: '다른 사람이 운전하고 있어요', full: '사람이 타고 있어서 부를 수 없어요', slow: '조금 천천히 해 주세요' }[m.no] || '지금은 할 수 없어요', 3800); return; }
+      me = id; if (m.no) { asked = 0; wantHelm = false; if (hopping) { hopping = false; land(shore()); } if (ride || m.no === 'gone') { ride = null; return; } toast({ role: '지금은 유람선을 쓸 권한이 없어요. 관리자에게 부탁해 보세요', far: '배에 조금 더 가까이 가 주세요', busy: '다른 사람이 운전하고 있어요', full: '사람이 타고 있어서 부를 수 없어요', come: '유람선이 오고 있어요. 선착장에 닿으면 탈 수 있어요', slow: '조금 천천히 해 주세요' }[m.no] || '지금은 할 수 없어요', 3800); return; }
       if (m.horn) { if (m.id !== me) { if (on) sound.ship('horn'); else bus.hear(S.x, S.z, () => sound.ship('horn'), 260); } return; }
       const was = S.by, mine = m.by === me; S.by = m.by; if (!(helm && mine)) put(m.x, m.z, m.d, m.v, m.w); else if (m.fix) { halt(); rud = 0; Object.assign(S, { x: m.x, z: m.z, dir: m.d, v: 0, w: 0 }); last = null; toast('연결이 흔들려서 배의 자리를 다시 맞췄어요'); }
+      { const k = Number.isInteger(m.go) && DOCKS[m.go] ? m.go : -1, was = come?.k ?? -1; if (k !== was) { if (come) { const q = arrive(); if (k < 0) landed(q); } if (k >= 0) { begin(k, (+m.e || 0) / 1000); if (nearDock(k) && come.t < 3) toast(SAY, 4600); } } }
       if (m.on.includes(me)) { if (!on) { if (!asked || g.busy()) { post({ a: 'off' }); return; } asked = 0; glide(); if (ride) { const q = ride; ride = null; wantHelm = !!q[2] && m.by < 0; aboard(q[0], q[1], true); } else aboard(...inv(player.x, player.z)); } } else if (on) { land(shore()); toast('유람선에서 내렸어요'); return; } else if (ride && !asked) { asked = performance.now(); post({ a: 'back', l: [ride[0], ride[1]] }); }
       if (mine && on && !helm) grab(); else if (!mine && helm) { halt(); helm = false; rud = 0; g.boarded(); toast('운전대를 놓았어요'); } else if (on && m.by >= 0 && was !== m.by && !mine) toast(`☸️ ${g.nameOf(m.by)} 님이 유람선을 몰아요`, 3600);
     },
     moved([x, z, d, v, w]) { if (!helm) put(x, z, d, v, w); },
-    lost() { halt(); const w = on; if (w) ride = mark(); on = helm = false; asked = 0; last = null; S.by = -1; base = null; S.v = S.w = 0; if (w) { land(shore()); toast('연결이 끊겨서 가까운 땅으로 왔어요'); } },
+    lost() { arrive(); halt(); const w = on; if (w) ride = mark(); on = helm = false; asked = 0; last = null; S.by = -1; base = null; S.v = S.w = 0; if (w) { land(shore()); toast('연결이 끊겨서 가까운 땅으로 왔어요'); } },
     /** 보낼 것이 있으면 돌려준다: 갑판에서의 내 자리, 운전 중이면 배의 자리도 */
     report(now, f, h, quiet) {
       const still = Math.hypot(lvx, lvz) < 0.12, lh = turnTo(S.dir, h), a = last, s = a ? (now - a.at) / 1000 : 0; let go = !a || f !== a.f || a.helm !== helm;
@@ -266,5 +279,5 @@ export function createShip(g) {
   const menu = () => ({ title: '🚢 유람선', note: S.by >= 0 ? `${g.nameOf(S.by)} 님이 운전하는 중` : '', opts: [...(S.by < 0 && g.can() ? [['☸️', '타서 운전하기', () => board(true)]] : []), ['🚢', '유람선에 타기', () => board()]] });
   update(0, 0);
   const rails = [-1, 1].map((s) => ZS.filter((_, i) => i % 2 === 0).map((z) => [s * (wide(z) - 0.02), sheer(z) + RAIL + 0.02, z]));
-  return { film() { if (MULTI) return; wantHelm = true; aboard(...HELM, true); }, waits, rails, setGear, get gear() { return gear; }, sail, get auto() { return auto; }, get route() { return auto ? auto.pts.slice(auto.i) : null; }, S, D, crew, quitDeck, hop, root, ground, fits, glass, roofed, landing, close, board, take, free, leave, home, call, horn, step, update, menu, deckOpts, exits, dockNear, dockSpot, save, inv, at, get on() { return on; }, get helm() { return helm; }, get deck() { return deckY(); }, get dry() { return shore(); }, mark, resume, get speed() { return S.v; }, get away() { const k = dockNear(); return k >= 0 && gap() > 12 ? k : -1; }, palSeat() { const [x, z] = at(pal.x, pal.z); return { x, z, y: deckY() - 0.02 }; } };
+  return { film() { if (MULTI) return; wantHelm = true; aboard(...HELM, true); }, waits, rails, setGear, get gear() { return gear; }, sail, get auto() { return auto; }, get route() { return auto ? auto.pts.slice(auto.i) : null; }, S, D, crew, quitDeck, hop, root, ground, fits, glass, roofed, landing, close, board, take, free, leave, home, call, horn, step, update, menu, deckOpts, exits, dockNear, dockSpot, save, inv, at, get on() { return on; }, get helm() { return helm; }, get deck() { return deckY(); }, get dry() { return shore(); }, mark, resume, get speed() { return S.v; }, get coming() { return come; }, get away() { const k = dockNear(); return k >= 0 && !come && gap() > 12 ? k : -1; }, palSeat() { const [x, z] = at(pal.x, pal.z); return { x, z, y: deckY() - 0.02 }; } };
 }

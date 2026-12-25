@@ -1,8 +1,8 @@
 // 텐트: 마음에 드는 곳에 옮겨 치고, 안에 들어가 자고, 차를 마시고, 모은 것을 장식한다.
 //  실내는 따로 된 작은 장면이다. 창밖은 텐트를 친 자리에서 실제 세계를 내다본 그림이라 하늘·물·반딧불이 그대로 움직인다.
-import { seaEdge } from './shared.js?v=201';
+import { seaEdge } from './shared.js?v=202';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=201';
+import { MULTI } from './save.js?v=202';
 const KEY = 'fow:tent:v1';
 export const SHELF = 6;
 const WAKE = { Digit1: ['새벽', 5.6], Digit2: ['한낮', 12], Digit3: ['노을', 17.6], Digit4: ['밤', 21.5] };

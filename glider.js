@@ -1,5 +1,5 @@
 // 패러글라이딩의 규칙: 날기·따뜻한 바람·물에 빠졌을 때 오는 구조대. 그림도 네트워크도 모르는 순수 계산이라 화면과 서버가 함께 쓴다
-import { DOCKS, GLIDE, VOLC } from './shared.js?v=201';
+import { DOCKS, GLIDE, VOLC } from './shared.js?v=202';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, turnTo = (a, b) => ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 /** 따뜻한 바람: 분화구와 온천 위. r 반지름, up 가운데가 밀어 올리는 빠르기, top 이 높이에서 힘이 다한다 */
 export const WARM = [{ x: VOLC.x, z: VOLC.z, r: 42, up: 5, top: 92, y: VOLC.lavaY }, { x: VOLC.spa.x, z: VOLC.spa.z, r: 16, up: 4, top: 62, y: VOLC.spa.y }];

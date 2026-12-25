@@ -1,13 +1,13 @@
 // 함께하기: 주소에 multi=1이 있을 때만 켜진다. 혼자 하기에는 아무 영향이 없다.
 //  내 자리는 남들이 어림하는 자리와 20cm 넘게 벌어질 때만 보낸다(곧게 걸으면 2초에 한 번). 받는 쪽은 속도로 이어 그리고, 어긋난 만큼은 0.12초에 걸쳐 맞춘다.
-import { SOCKET } from './where.js?v=201';
+import { SOCKET } from './where.js?v=202';
 import * as THREE from './vendor/three.module.min.js';
-import { createAngler } from './angler.js?v=201';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=201';
-import { createCompany } from './company.js?v=201';
-import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=201';
-import { drift } from './glider.js?v=201';
-import { settings } from './pause.js?v=201';
+import { createAngler } from './angler.js?v=202';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=202';
+import { createCompany } from './company.js?v=202';
+import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=202';
+import { drift } from './glider.js?v=202';
+import { settings } from './pause.js?v=202';
 export const CAPES = ['#8fc9bd', '#f2a9b4', '#a9bdf0', '#f3c97c', '#c3a9e6', '#9ccf8f', '#f0a583', '#88c8e6', '#d9b08c', '#b9bcc8'];
 const EMO = { wave: '👋', heart: '💗', laugh: '😄', wow: '😮' }, SEND = 100,  CALLS = 55000, SIT = 1, WALK = 2, IN = 4, AFLOAT = 8;
 //  방송 모드에서 남의 이름 대신 쓰는 말. 자리 번호라서 나갈 때까지 바뀌지 않는다
@@ -50,7 +50,7 @@ export function createNet(g) {
     if (m.t === 'far') { if (q) { setFar(q, m.on); toast(m.on ? '이 사람을 내 화면에서 숨겼어요. 상대는 알 수 없어요' : `${q.name} 님이 다시 보여요`, 4200); } } else toast('신고를 보냈어요. 관리자가 살펴볼 거예요', 4200); g.changed?.();
   }
   function listen(id, k, o) { // 남의 놀이와 소리
-    const q = folk.get(id), far = !q || q.x === undefined; if (q?.far) return; if (k === 'hit') g.wood().remote.hit(g.wood().trees[o.i], o, q); else if (k === 'rustle') g.wood().remote.rustle(g.wood().trees[o.i]); else if (k === 'swing') g.wood().remote.rider(id, o); else if (k === 'ball') g.wx.snow.remote.ball(id, o); else if (k === 'snow' || k === 'puff') g.snowplay().remote[k](k === 'snow' ? id : o, o); else if (k === 'skip' || k === 'lamp') g.toys().remote[k](o);
+    const q = folk.get(id), far = !q || q.x === undefined; if (q?.far) return; if (k === 'hit') g.wood().remote.hit(g.wood().trees[o.i], o, q); else if (k === 'rustle') g.wood().remote.rustle(g.wood().trees[o.i]); else if (k === 'swing') g.wood().remote.rider(id, o); else if (k === 'ball') g.wx.snow.remote.ball(id, o); else if (k === 'snow' || k === 'puff') g.snowplay().remote[k](k === 'snow' ? id : o, o); else if (k === 'skip' || k === 'lamp') g.toys().remote[k](o); else if (k === 'stoke') g.house.rooms.stoked(o, q);
     else if (k === 'note' && !far) for (const [n, at, len] of o.l) setTimeout(() => { if (folk.get(id) !== q || q.far) return; if (o.i) { g.pianoFrom(q, n, len, o.i === 2); return; } if (q.hid) return; bus.hear(q.x, q.z, () => g.sound.ocarina(n, len), 40); if (Math.hypot(q.x - player.x, q.z - player.z) < 40) g.mong().emote('note', q.x, q.y + 1.75, q.z); }, at);
   }
   function add(p) {

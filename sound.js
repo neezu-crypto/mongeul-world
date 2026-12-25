@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=201'; import * as nat from './natsound.js?v=201'; import { createRoofRain } from './roofrain.js?v=201';
+import * as rec from './cooksound.js?v=202'; import * as nat from './natsound.js?v=202'; import { createRoofRain } from './roofrain.js?v=202';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -377,6 +377,7 @@ export function wood(kind, k = 1) {
   else if (kind === 'crash') { tone(96, at, 0.5, 0.42, { to: 40, attack: 0.004 }); if (nat.shot('fall', nature)) return; puff(at, 0.9, 0.75, 700); puff(at + 0.05, 1.5, 0.3, 2600, 'bandpass'); knock(0.02, 150, 0.3, 0.25); for (let i = 0; i < 6; i += 1) puff(at + 0.2 + i * 0.12, 0.2, 0.1, R(1800, 3600), 'bandpass'); }
   else if (kind === 'pop') [0, 0.07, 0.14].forEach((t, i) => tone(300 + i * 90, at + t, 0.13, 0.13, { to: 560 + i * 130, attack: 0.004, send: 0.25 }));
   else if (kind === 'ignite') { nat.shot('strike', nature); puff(at, 0.9, 0.42, 520); puff(at + 0.05, 0.6, 0.22, 1500, 'bandpass'); for (let i = 0; i < 8; i += 1) puff(at + R(0.1, 0.9), 0.04, R(0.12, 0.3), R(900, 2600), 'bandpass'); }
+  else if (kind === 'stoke') { nat.shot('board', nature, 2.4, { rate: 0.8 }); nat.shot('crack', nature, 0.7, { rate: 1.15, delay: 0.16 }); nat.shot('crack', nature, 0.4, { rate: 1.4, delay: 0.62 }); puff(at + 0.08, 0.9, 0.3, 420); for (let i = 0; i < 7; i += 1) puff(at + R(0.2, 1.3), 0.03, R(0.1, 0.24), R(1100, 2800), 'bandpass'); } // 장작이 놓이고 불꽃이 살아난다
   else if (kind === 'place') { knock(0, 170, 0.3, 0.2); puff(at, 0.2, 0.35, 480); }
   else if (kind === 'saw1' || kind === 'saw2') { if (nat.shot('saw', nature, 1, { pick: kind === 'saw1' ? 0 : 1 })) return; const f = kind === 'saw1' ? 2300 : 1700; puff(at, 0.2, 0.36, f, 'bandpass'); puff(at + 0.02, 0.17, 0.2, f * 1.7, 'bandpass'); tone(f * 0.09, at, 0.17, 0.028, { type: 'sawtooth', to: f * 0.11, attack: 0.04 }); }
   else if (kind === 'plane') { puff(at, 0.55, 0.34, 2900, 'bandpass'); puff(at + 0.06, 0.5, 0.2, 1500, 'bandpass'); }
