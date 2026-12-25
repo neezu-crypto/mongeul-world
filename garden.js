@@ -1,8 +1,8 @@
 // 꽃밭: 주워 온 꽃·열매·버섯을 심고, 물을 주고, 거둔다. 시들거나 죽는 일은 없다.
 //  실제 시각으로 자라므로 게임을 꺼 두어도 자란다. 거둔 자리에는 뿌리가 남아 다시 핀다.
-import { bus } from './bus.js?v=202';
-import { load, store } from './save.js?v=202';
-import { MINE } from './shared.js?v=202';
+import { bus } from './bus.js?v=203';
+import { load, store } from './save.js?v=203';
+import { MINE } from './shared.js?v=203';
 import * as THREE from './vendor/three.module.min.js';
 const KEY = 'fow:garden:v1', MIN = 60000, WET = 5 * MIN, BOOST = 3 * MIN;
 export const SPOT = { x: 11.25, z: 3 }, COLS = 4, ROWS = 3, GAP = 1.5;

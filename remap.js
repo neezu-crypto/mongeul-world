@@ -1,5 +1,5 @@
 // 섬을 다시 꾸미면서(땅 2판) 예전 자리가 물이나 비탈, 새 명소에 걸린 것을 가까운 좋은 자리로 옮긴다. 화면과 서버가 같이 쓴다.
-import { AIR, DOCKS, GARDEN, MANOR, MAZE, TRAMP, coldAt, isleAt, onLake, onPad, roped, seaEdge, spotted } from './shared.js?v=202';
+import { AIR, DOCKS, GARDEN, MANOR, MAZE, TRAMP, coldAt, isleAt, onLake, onPad, roped, seaEdge, spotted } from './shared.js?v=203';
 export const LAND_V = 3; // 2: 섬 새 단장, 3: 케이블카 역과 기둥
 const big = [[0, 0, 7], [GARDEN.x, GARDEN.z, 8], [MANOR.x, MANOR.z, 24], [MANOR.x, MANOR.z + 18, 9], [MAZE.x - 5, MAZE.z, 18], [MAZE.x + 5, MAZE.z, 18], [TRAMP.x, TRAMP.z, 9], [AIR.x, AIR.z, 9]], r1 = (v) => Math.round(v * 100) / 100;
 const inMaze = (x, z) => Math.abs(x - MAZE.x) < MAZE.w + 1 && Math.abs(z - MAZE.z) < MAZE.d + 1, inManor = (x, z) => Math.abs(x - MANOR.x) < 15 && z > MANOR.z - 11 && z < MANOR.z + 16;

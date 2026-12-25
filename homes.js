@@ -1,7 +1,7 @@
 // 새 도면 세 채: 유리 온실집, 언덕 굴집, 풍차집. 겉모습은 PLANS에, 전용 방은 ROOMS에 더한다. (좌표: 문이 +z, 바닥이 y=0)
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, arch, slab, flowers, lantern, builder } from './housekit.js?v=202';
-import { ROOMS, side, doorIn, frameOf, hearth, belly, insideOf } from './housein.js?v=202';
+import { PLANS, arch, slab, flowers, lantern, builder } from './housekit.js?v=203';
+import { ROOMS, side, doorIn, frameOf, hearth, belly, insideOf } from './housein.js?v=203';
 const PI = Math.PI, V2 = THREE.Vector2, FRAME = 0xfff6ea, TEAL = [0x86b8bb, 0x7dafb6, 0x90c1c1], GRASS = 0x93c47a, WOOD = 0xcb9264;
 const orb = new THREE.IcosahedronGeometry(1, 1), ball = (b, s, x, y, z, a, c, d, color, line = true) => b.put(s, 'plain', orb, { at: [x, y, z], scale: [a, c, d], color, line });
 const cyl = (b, s, tex, x, y, z, r1, r0, h, color, n = 16, o = {}) => b.put(s, tex, new THREE.CylinderGeometry(r1, r0, h, n), { at: [x, y, z], color, ...o });

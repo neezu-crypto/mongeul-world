@@ -1,4 +1,4 @@
-import { seaEdge, MID, HALF, onLake } from './shared.js?v=202';
+import { seaEdge, MID, HALF, onLake } from './shared.js?v=203';
 // 호수 빙판: 눈이 소복이 쌓이면 땅으로 둘러싸인 작은 호수만 얼고, 눈이 녹으면 다시 물이 된다. 바다와 이어진 넓은 물은 얼지 않는다.
 const cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** 땅으로 둘러싸인 호수 찾기. 지도 끝에서 물을 따라 번져 가며 닿는 곳은 모두 바다이고, 닿지 않고 남은 물만 호수다.

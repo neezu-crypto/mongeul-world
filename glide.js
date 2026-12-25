@@ -1,10 +1,10 @@
 // 패러글라이딩: 화산섬 활공장에서 달려 뛰어내려 바람을 타고 난다. 물에 빠지면 구조대가 와서 물가에 내려 준다. 앞이 -z
 import * as THREE from './vendor/three.module.min.js';
-import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=202';
-import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, ringHeights, warmAt, puff, EYE, RING, wing } from './glider.js?v=202';
-import { seaRoute } from './searoute.js?v=202';
-import { MULTI, store } from './save.js?v=202';
-import { bus } from './bus.js?v=202';
+import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=203';
+import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, laneOf, warmAt, puff, EYE, RING, wing } from './glider.js?v=203';
+import { seaRoute } from './searoute.js?v=203';
+import { MULTI, store } from './save.js?v=203';
+import { bus } from './bus.js?v=203';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:glide:v1', G = GLIDE, L = G.land, HANG = 5.1;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hear = (x, z, fn, far) => (bus.ears ? bus.hear(x, z, fn, far) : fn()), FX = -Math.sin(G.dir), FZ = -Math.cos(G.dir), MOORS = DOCKS.map((_, k) => moor(k));
@@ -76,7 +76,7 @@ export function createGlide(g) {
 
   // ───────── 뜨고 내리기 ─────────
   const near = () => !step && Math.hypot(player.x - G.x, player.z - G.z) < 4.2 && Math.abs(player.y - G.y) < 1.6;
-  function take() { if (!near() || g.tied() || !g.may('boat')) return false; q = wing({ x: player.x, z: player.z, y: g.floor(player.x, player.z), dir: G.dir, v: 0 }); step = 'run'; since = air = 0; hoop = got = 0; aim = null; aimAt = 0; hoops.forEach((m, i) => { m.position.y = G.hoops[i][1]; }); warmed = false; player.yaw = G.dir; me ||= canopy(HUES[(bus.id ?? 0) % HUES.length] || HUES[0]); me.open = 0; g.boarded(true); post({ a: 'on' }); sound.glide('open'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🪂 ${m.name}도 앞에 매달렸어요! W로 달려서 뛰어내려요` : '🪂 W로 달려서 뛰어내려요 · A·D로 방향', 4600); return true; }
+  function take() { if (!near() || g.tied() || !g.may('boat')) return false; q = wing({ x: player.x, z: player.z, y: g.floor(player.x, player.z), dir: G.dir, v: 0 }); step = 'run'; since = air = 0; hoop = got = 0; warmed = false; player.yaw = G.dir; me ||= canopy(HUES[(bus.id ?? 0) % HUES.length] || HUES[0]); me.open = 0; g.boarded(true); post({ a: 'on' }); sound.glide('open'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🪂 ${m.name}도 앞에 매달렸어요! W로 달려서 뛰어내려요` : '🪂 W로 달려서 뛰어내려요 · A·D로 방향', 4600); return true; }
   function finish() { step = ''; q.v = 0; sound.glideRoll(0); g.boarded(false); }
   function landAt(x, z, quiet) { player.x = x; player.z = z; player.y = g.floor(x, z); player.vy = 0; player.onGround = true; const m = g.pal(); if (m) m.move(player); if (!quiet) lastBump(); }
   const lastBump = () => sound.jump('down', 0.7);
@@ -95,11 +95,6 @@ export function createGlide(g) {
   function quit() { if (!step) return; sos?.view.free(); sos = plan = null; finish(); }
 
   // ───────── 매 장면 ─────────
-  let aim = null, aimAt = 0; /** 남은 고리를 내가 지날 높이로 옮긴다. 코앞에서는 멈춰서 도망가지 않는다 */
-  function rings(dt, pace) {
-    if (hoop >= hoops.length) return; aimAt -= dt; if (aimAt <= 0) { aimAt = 0.25; aim = ringHeights(q, pace, hoop); }
-    aim.forEach((y, i) => { const m = hoops[hoop + i]; if (!m) return; const dx = m.position.x - q.x, dz = m.position.z - q.z; if (!i && Math.hypot(dx, dz) < 9 && dx * Math.sin(q.dir) + dz * Math.cos(q.dir) < 0) return; m.position.y += (Math.max(y, g.floor(m.position.x, m.position.z) + RING + 0.4) - m.position.y) * (1 - Math.exp(-dt * 2.2)); });
-  }
   function move(dt, turn, pace) {
     if (!step || dt <= 0) return; since += dt;
     if (step === 'sos') { if (!sos && plan) { const t0 = performance.now(); let r = { done: false }; while (!r.done && performance.now() - t0 < 3) r = plan.next(); if (r.done) { plan = null; if (r.value) start(r.value); else safe(); } } if (sos) { const t = clock - sos.at + dt; if (t >= sos.len) safe(); } return; }
@@ -107,14 +102,13 @@ export function createGlide(g) {
       const want = pace > 0 ? 7 : 0; q.v += (want - q.v) * (1 - Math.exp(-dt * (want ? 1.9 : 5))); if (pace < 0) q.v = 0; const w = turn * 1.7; q.dir += w * dt; player.yaw += w * dt; q.w = w * 0.4; const n = Math.max(1, Math.ceil(q.v * dt / 0.3)); for (let i = 0; i < n; i += 1) { const c = g.collide(q.x - Math.sin(q.dir) * q.v * dt / n, q.z - Math.cos(q.dir) * q.v * dt / n, 0.4); q.x = c.x; q.z = c.z; }
       const f = g.floor(q.x, q.z); if (q.v > 2.5) sound.glideStep(q.v * dt); if ((q.v > 3 && q.y - f > 0.12 + q.v * dt * 0.3) || (q.v > 5.9 && Math.hypot(q.x - G.x, q.z - G.z) > 3.4)) { step = 'fly'; air = 0; q.y = Math.max(q.y, f) + 0.15; q.vy = 1.2; q.v = Math.max(q.v, 5); q.rest = 0; sound.glide('flap'); toast('🪂 떴어요! A·D로 돌고 W로 빠르게, S로 천천히 날아요', 4200); } else q.y = f; player.x = q.x; player.z = q.z; return;
     }
-    const was = [q.x, q.y, q.z], d0 = q.dir; fly(q, turn, pace, dt); air += dt; player.yaw += q.dir - d0;
+    const was = [q.x, q.y, q.z], d0 = q.dir; q.lane = laneOf(q, hoop); fly(q, turn, pace, dt); air += dt; player.yaw += q.dir - d0;
     const cx = seaClamp(q.x, 5), cz = seaClamp(q.z, 5); if (cx !== q.x || cz !== q.z) { q.x = cx; q.z = cz; if (clock - flapAt > 6) { flapAt = clock; toast('바다 끝이에요. 돌아서 날아요'); } }
     const f = g.floor(q.x, q.z), lava = Math.hypot(q.x - VOLC.x, q.z - VOLC.z); if (lava < VOLC.lava + 1.5 && q.y < VOLC.lavaY + 4) { q.y = VOLC.lavaY + 4; q.vy = Math.max(q.vy, 3); } // 용암의 뜨거운 바람이 밀어 올린다
     if (air < 1.6 && q.y < f + 0.3) { q.y = f + 0.3; q.vy = Math.max(q.vy, 0.4); } // 막 뛰어내릴 때 활공장 끝에 걸리지 않게
     if (q.y - f < 24 && q.y < g.tall(q.x, q.z) - 1.5) { const c = g.collide(q.x, q.z, 0.6), dx = c.x - q.x, dz = c.z - q.z, d = Math.hypot(dx, dz); if (d > 1e-4) { const k = Math.min(1, 14 * dt / d); q.x += dx * k; q.z += dz * k; q.v *= Math.exp(-dt * 3); } }
     const up = warmAt(q.x, q.z, q.y); if (up > 1.6 && !warmed) { warmed = true; sound.glide('warm'); toast('♨️ 따뜻한 바람이에요. 이 위에서 빙글빙글 돌면 높이 올라가요', 4600); }
-    rings(dt, pace);
-    for (let i = hoop; i < hoops.length; i += 1) { const { x, y, z } = hoops[i].position, sx = q.x - was[0], sy = q.y - was[1], sz = q.z - was[2], l = sx * sx + sy * sy + sz * sz, k = l ? cl(((x - was[0]) * sx + (y - was[1] - EYE) * sy + (z - was[2]) * sz) / l) : 0; if (Math.hypot(was[0] + sx * k - x, was[1] + sy * k + EYE - y, was[2] + sz * k - z) < RING + 0.3) { got += 1; q.gust = puff(q, i); aimAt = 0; hoop = i + 1; sound.glide('ring', got); toast(`✨ 바람 고리 ${got}/${hoops.length}`, 1600); break; } }
+    for (let i = hoop; i < hoops.length; i += 1) { const { x, y, z } = hoops[i].position, sx = q.x - was[0], sy = q.y - was[1], sz = q.z - was[2], l = sx * sx + sy * sy + sz * sz, k = l ? cl(((x - was[0]) * sx + (y - was[1] - EYE) * sy + (z - was[2]) * sz) / l) : 0; if (Math.hypot(was[0] + sx * k - x, was[1] + sy * k + EYE - y, was[2] + sz * k - z) < RING + 0.3) { got += 1; q.gust = puff(q, i); hoop = i + 1; sound.glide('ring', got); toast(`✨ 바람 고리 ${got}/${hoops.length}`, 1600); break; } }
     player.x = q.x; player.z = q.z; const g2 = g.floor(q.x, q.z), sea = g2 < waterY - 0.55, base = sea ? waterY - 0.3 : g2; if (q.y <= base + 0.03) { q.y = base; if (sea) splash(); else touch(); } else sound.glideRoll(q.v);
   }
   const wingAt = (M, x, y, z, dir, w, open, dt, t) => { M.m.visible = camFar(x, z) < g.far() + 20; if (!M.m.visible) return; M.bank += (w * (calm ? 0.25 : 0.5) - M.bank) * (1 - Math.exp(-dt * 4)); M.m.position.set(x, y + 0.1, z); M.m.rotation.set(calm ? 0 : Math.sin(t * 1.3 + x * 0.1) * 0.025 + (1 - open) * 0.9, dir, M.bank); const k = 0.25 + 0.75 * open; M.m.scale.set(k, 0.55 + 0.45 * open, k); };
