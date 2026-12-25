@@ -1,8 +1,8 @@
 // 흙길(비포장도로): 걸은 자리를 따라 흙길을 내고 지운다.
 //  길은 점을 이은 줄로 저장하고, 땅과 풀이 함께 보는 그림(길 가운데 1 → 가장자리 0)에 찍어서 보여 준다.
-import { store, load } from './save.js?v=193';
-import { LINE_MAX, roadId } from './shared.js?v=193';
-import { bus } from './bus.js?v=193';
+import { store, load } from './save.js?v=194';
+import { LINE_MAX, roadId } from './shared.js?v=194';
+import { bus } from './bus.js?v=194';
 const KEY = 'fow:road:v1', N = 2048, REACH = 2.1, STEP = 1.1, MAX = 6000, RUB = 1.5;
 export const ROAD_EDGE = 0.4; // 이보다 크면 길 위(가운데에서 약 1.25m)
 

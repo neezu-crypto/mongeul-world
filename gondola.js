@@ -1,11 +1,11 @@
 // 케이블카: 역 네 곳과 기둥, 두 가닥 줄, 쉬지 않고 도는 곤돌라. 누구나 타고 어느 역에서나 내린다.
 //  곤돌라의 자리는 ropeway.js가 때만으로 정한다. 함께하기에서는 탄 사람이 있을 때만 돈다. 함께하기에서도 '누가 몇 번에 탔는가'만 주고받는다
 import * as THREE from './vendor/three.module.min.js';
-import { ROPE } from './shared.js?v=193';
-import { PARK, ropeAt, LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=193';
-import { createFilm } from './film.js?v=193';
-import { MULTI } from './save.js?v=193';
-import { bus } from './bus.js?v=193';
+import { ROPE } from './shared.js?v=194';
+import { PARK, ropeAt, LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=194';
+import { createFilm } from './film.js?v=194';
+import { MULTI } from './save.js?v=194';
+import { bus } from './bus.js?v=194';
 const PI = Math.PI, { LANE, HANG, TURN, PLAT, HALF, CABS, SEATS, W, L, stops, posts } = ROPE, LAST = stops.length - 1, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r2 = (v) => Math.round(v * 100) / 100;
 const CREAM = 0xfbf1dc, WOOD = 0xc98f5e, DARK = 0x8b5b40, CORAL = 0xe58474, MINT = 0x8ecdb8, PAINT = [0xe8806f, 0xf4c463, 0x86c5b0, 0xf2a3bb, 0x8fb6e0], SPOTS = [[0, -0.55], [0, 0.55], [-0.42, 0], [0.42, 0]], BENCH = 0.44;
 const from = (k) => (k === 0 ? -TURN + 1 : -PLAT), to = (k) => (k === LAST ? TURN - 1 : PLAT), RAMP = 2.4;

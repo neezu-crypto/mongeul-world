@@ -1,8 +1,8 @@
-import { coldAt, seaEdge } from './shared.js?v=193';
+import { coldAt, seaEdge } from './shared.js?v=194';
 // 날씨: 가끔 비가 지나가고, 물웅덩이가 고이고, 낮에 그치면 무지개가 뜬다.
-import { store, load } from './save.js?v=193';
-import { createSnow } from './snow.js?v=193';
-import { picture } from './woodart.js?v=193';
+import { store, load } from './save.js?v=194';
+import { createSnow } from './snow.js?v=194';
+import { picture } from './woodart.js?v=194';
 const KEY = 'fow:weather:v1', RAMP = 14, BOW = 170, DRY = 260, CELL = 7, SPAN = 4;
 const cl = (v) => Math.min(1, Math.max(0, v)), R = (a, b) => a + Math.random() * (b - a), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };

@@ -1,4 +1,4 @@
-import { seaEdge, MID, HALF } from './shared.js?v=193';
+import { seaEdge, MID, HALF } from './shared.js?v=194';
 // 부표: 갈 수 있는 바다의 끝을 줄로 이어 보여 준다. 움직이지 않는 장식이라 서버와 주고받는 것은 없다.
 import * as THREE from './vendor/three.module.min.js';
 const PI = Math.PI, SEGS = 35, PER = 5, CORAL = 0xf0938a, CREAM = 0xfff6e6, MINT = 0x7fbfb2, ROPE = 0xe9d3a6;

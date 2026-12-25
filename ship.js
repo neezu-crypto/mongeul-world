@@ -1,10 +1,10 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=193';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=193';
-import { createFilm } from './film.js?v=193';
-import { DOCKS, HOME_DOCK, SHIP, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=193';
+import { MULTI, store } from './save.js?v=194';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=194';
+import { createFilm } from './film.js?v=194';
+import { DOCKS, HOME_DOCK, SHIP, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=194';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
