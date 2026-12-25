@@ -1,13 +1,13 @@
 // 함께하기: 주소에 multi=1이 있을 때만 켜진다. 혼자 하기에는 아무 영향이 없다.
 //  내 자리는 남들이 어림하는 자리와 20cm 넘게 벌어질 때만 보낸다(곧게 걸으면 2초에 한 번). 받는 쪽은 속도로 이어 그리고, 어긋난 만큼은 0.12초에 걸쳐 맞춘다.
-import { SOCKET } from './where.js?v=198';
+import { SOCKET } from './where.js?v=199';
 import * as THREE from './vendor/three.module.min.js';
-import { createAngler } from './angler.js?v=198';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=198';
-import { createCompany } from './company.js?v=198';
-import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=198';
-import { drift } from './glider.js?v=198';
-import { settings } from './pause.js?v=198';
+import { createAngler } from './angler.js?v=199';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=199';
+import { createCompany } from './company.js?v=199';
+import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=199';
+import { drift } from './glider.js?v=199';
+import { settings } from './pause.js?v=199';
 export const CAPES = ['#8fc9bd', '#f2a9b4', '#a9bdf0', '#f3c97c', '#c3a9e6', '#9ccf8f', '#f0a583', '#88c8e6', '#d9b08c', '#b9bcc8'];
 const EMO = { wave: '👋', heart: '💗', laugh: '😄', wow: '😮' }, SEND = 100,  CALLS = 55000, SIT = 1, WALK = 2, IN = 4, AFLOAT = 8;
 //  방송 모드에서 남의 이름 대신 쓰는 말. 자리 번호라서 나갈 때까지 바뀌지 않는다

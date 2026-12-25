@@ -239,6 +239,14 @@
   @media (prefers-reduced-motion: reduce) { #stampPop, #stampPop.on { transform: translate(-50%, 0); } #stampPop.on canvas { animation: none; } }
   @media (max-width: 620px) { #race { left: auto; right: 12px; transform: none; min-width: 110px; padding: 6px 16px 8px; } .stampBook { grid-template-columns: repeat(3, 1fr); } .dollRow { grid-template-columns: repeat(2, 1fr); } #stampPop canvas { width: 84px; height: 84px; } .card { padding: 20px 16px 14px; border-radius: 22px; } #journalList { grid-template-columns: 1fr; } .slot { height: 60px; } #hint { white-space: normal; width: max-content; max-width: 86vw; } #pauseKeys { columns: 1; } .setRow { flex-wrap: wrap; padding: 6px 0; } .slide input { width: 170px; } }
   @media (max-height: 700px) { .card { padding-top: 18px; padding-bottom: 14px; } .slot { height: 60px; } #potIn .slot { height: 76px; } #potIn { grid-template-columns: repeat(4, 76px); } .leaf { min-height: 300px; } }
+#film{position:fixed;inset:0;z-index:90;pointer-events:none;font-family:"Gowun Dodum","Apple SD Gothic Neo",sans-serif;color:#fffaf0;text-align:center}
+#film .veil{position:absolute;inset:0;background:#000}
+#film p.line{position:absolute;left:0;right:0;bottom:9.5vh;margin:0;font-size:5.4vh;letter-spacing:.02em;text-shadow:0 0 .35vh rgba(44,34,64,.8),0 .2vh 1.2vh rgba(44,34,64,.75),0 0 3vh rgba(44,34,64,.45);opacity:0}
+#film .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;opacity:0;text-shadow:0 .3vh 2.4vh rgba(20,18,50,.6)}
+#film .end b{font-size:10.5vh;font-weight:400;letter-spacing:.02em}
+#film .end span{font-size:3.6vh}
+body.film{cursor:none}
+body.film>*:not(#c):not(#film):not(script){display:none!important}
 </style>
 </head>
 <body>
@@ -300,7 +308,7 @@
 <div id="pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
   <div class="card pauseCard">
     <h1 id="pauseTitle">잠시 쉬어 가기</h1>
-    <div class="pauseTop"><button id="pauseGo" type="button" class="bagBtn main">계속하기</button><div class="also"><button id="pauseAuto" type="button" class="bagBtn">자동 산책</button><button id="pauseMulti" type="button" class="bagBtn" hidden>함께하기</button><button id="pauseHome" type="button" class="bagBtn">메인화면</button><button id="pauseName" type="button" class="bagBtn" hidden>이름 바꾸기</button></div></div>
+    <div class="pauseTop"><button id="pauseGo" type="button" class="bagBtn main">계속하기</button><div class="also"><button id="pauseAuto" type="button" class="bagBtn">자동 산책</button><button id="pauseMulti" type="button" class="bagBtn" hidden>함께하기</button><button id="pauseFilm" type="button" class="bagBtn">시네마틱 보기</button><button id="pauseHome" type="button" class="bagBtn">메인화면</button><button id="pauseName" type="button" class="bagBtn" hidden>이름 바꾸기</button></div></div>
     <div role="tablist" aria-label="메뉴" class="tabs">
       <button type="button" role="tab" aria-controls="pauseSet">게임 설정</button><button type="button" role="tab" aria-controls="pauseKeys">단축키</button><button type="button" role="tab" aria-controls="pauseSave">기록</button><button id="pausePalsTab" type="button" role="tab" aria-controls="pausePals" hidden>함께</button>
     </div>
@@ -455,6 +463,6 @@
   </div>
 </div>
 
-<script type="module" src="start.js?v=198"></script>
+<script type="module" src="start.js?v=199"></script>
 </body>
 </html>

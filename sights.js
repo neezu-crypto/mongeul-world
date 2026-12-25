@@ -1,8 +1,8 @@
 // 갈림길 이정표, 시냇물과 바다의 나무다리, 여는 다리, 바람 언덕의 풍차, 단풍 언덕의 바다 전망대
 import * as THREE from './vendor/three.module.min.js';
-import { BRIDGES, GATE, MILL, SIGNS, VIEW, along, bridgeY, onGate, spotted } from './shared.js?v=198';
-import { FREE, SHOVE, WARN, createGate } from './gate.js?v=198';
-import { bus } from './bus.js?v=198';
+import { BRIDGES, GATE, MILL, SIGNS, VIEW, along, bridgeY, onGate, spotted } from './shared.js?v=199';
+import { FREE, SHOVE, WARN, createGate } from './gate.js?v=199';
+import { bus } from './bus.js?v=199';
 const PI = Math.PI, WOOD = 0xc98f5e, DARK = 0x8b5b40, RED = 0xe0796b;
 export function createSights(g) {
   const { scene, kit, heightAt, waterY, player, sound, toast, calm, solids } = g, far = [], faces = [], add = (m, x, z, r, reach = 0) => { scene.add(m); far.push({ m, x, z, r, reach }); return m; };

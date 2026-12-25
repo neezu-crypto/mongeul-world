@@ -1,9 +1,9 @@
 // 열기구: 북쪽 풀밭 한가운데에 하나. 여섯 명까지 탄다. 누구나 밧줄에 묶인 채 오르내릴 수 있고, 권한이 있는 사람은 밧줄을 풀고 몰 수 있다.
 //  조종하는 사람이 없을 때는 '언제 어디서 출발했는가'만 알면 누구나 같은 자리를 계산한다(shared.js airPos). 조종할 때만 자리와 속도를 보낸다
 import * as THREE from './vendor/three.module.min.js';
-import { VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=198';
-import { load, MULTI } from './save.js?v=198';
-import { AHEAD, bus } from './bus.js?v=198';
+import { VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=199';
+import { load, MULTI } from './save.js?v=199';
+import { AHEAD, bus } from './bus.js?v=199';
 const PI = Math.PI, TAU = PI * 2, FLOOR = 0.34, BX = 1.6, BZ = 1.25, MOUTH = 4.5, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SEATS = [[-0.95, -0.62], [0.95, -0.62], [0, -0.62], [-0.95, 0.62], [0.95, 0.62], [0, 0.62]];
 const SITES = [[AIR.x, AIR.z], [6, -166], [-3, -228]]; // 뒤의 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만

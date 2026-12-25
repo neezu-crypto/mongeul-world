@@ -1,6 +1,6 @@
 // 여는 다리: 유람선이 다가오면 종을 치고 차단봉을 내린 뒤 가운데를 들어 올린다. 화면과 서버가 같은 규칙을 쓴다.
 //  함께하기에서는 서버만 판정하고(step), 바뀔 때만 상태를 보낸다(pack). 화면은 받은 상태에서 이어서 움직인다(load).
-import { GATE, SHIP, onGate } from './shared.js?v=198';
+import { GATE, SHIP, onGate } from './shared.js?v=199';
 export const WARN = 1800, SWING = 4200, SHOVE = 8000, FORCE = 14000, FREE = 0.92; const STATES = ['idle', 'warn', 'open', 'close'];
 export function createGate(now) {
   let s = 'idle', at = 0, k0 = 0, wanted = -1e9;

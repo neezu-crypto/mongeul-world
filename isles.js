@@ -1,5 +1,5 @@
 // 나중에 더한 섬들의 땅 모양. 높이는 언제나 이 공식으로 계산하므로, 그림이 아직 없어도 땅에서 걸을 수 있다.
-import { COLD, GLIDE, SNOW, VOLC } from './shared.js?v=198';
+import { COLD, GLIDE, SNOW, VOLC } from './shared.js?v=199';
 const cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, PI2 = Math.PI * 2;
 /** 셰이더용: 언제나 눈이 쌓인 곳(shared.js의 coldAt과 같다) */
 export const COLD_GLSL = `float coldK(vec2 p) { return 1.0 - smoothstep(${COLD[0].toFixed(1)}, ${COLD[1].toFixed(1)}, distance(p, vec2(${SNOW.x.toFixed(1)}, ${SNOW.z.toFixed(1)}))); }`;

@@ -1,9 +1,9 @@
 // 등대: 온 세상에 하나뿐. 바깥을 빙 두르는 계단으로 꼭대기 전망대까지 걸어 올라간다.
 //  좌표: 가운데에서 거리 r, 계단 첫머리에서 잰 각 φ. 계단은 u = φ + 2πk 를 따라 높아진다
-import { bus } from './bus.js?v=198';
+import { bus } from './bus.js?v=199';
 import * as THREE from './vendor/three.module.min.js';
-import { store, load, MULTI } from './save.js?v=198';
-import { arch, slab } from './housekit.js?v=198';
+import { store, load, MULTI } from './save.js?v=199';
+import { arch, slab } from './housekit.js?v=199';
 const PI = Math.PI, TAU = PI * 2, R = 2.5, W = 3.9, LAMP = 1.15, BASE = 4.6, H = 12, PITCH = 4.8, END = H / PITCH * TAU, HEAD = 2.7, M = 0.35, KEY = 'fow:tower:v1';
 const TURN = END % TAU, HOLE = (END - HEAD / PITCH * TAU + TAU * 4) % TAU; // 전망대 넓은 쪽은 TURN~HOLE, 나머지는 계단이 올라오는 구멍
 const SITES = [[75, -36], [33, 90], [72, 96], [-6, -153], [-72, -186], [75, -117]];
