@@ -1,12 +1,12 @@
 // 함께하기: 주소에 multi=1이 있을 때만 켜진다. 혼자 하기에는 아무 영향이 없다.
 //  내 자리는 남들이 어림하는 자리와 20cm 넘게 벌어질 때만 보낸다(곧게 걸으면 2초에 한 번). 받는 쪽은 속도로 이어 그리고, 어긋난 만큼은 0.12초에 걸쳐 맞춘다.
-import { SOCKET } from './where.js?v=194';
+import { SOCKET } from './where.js?v=195';
 import * as THREE from './vendor/three.module.min.js';
-import { createAngler } from './angler.js?v=194';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=194';
-import { createCompany } from './company.js?v=194';
-import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=194';
-import { settings } from './pause.js?v=194';
+import { createAngler } from './angler.js?v=195';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=195';
+import { createCompany } from './company.js?v=195';
+import { BYE, DAY, POSE, REPORT, ROLES } from './shared.js?v=195';
+import { settings } from './pause.js?v=195';
 export const CAPES = ['#8fc9bd', '#f2a9b4', '#a9bdf0', '#f3c97c', '#c3a9e6', '#9ccf8f', '#f0a583', '#88c8e6', '#d9b08c', '#b9bcc8'];
 const EMO = { wave: '👋', heart: '💗', laugh: '😄', wow: '😮' }, SEND = 100,  CALLS = 55000, SIT = 1, WALK = 2, IN = 4, AFLOAT = 8;
 //  방송 모드에서 남의 이름 대신 쓰는 말. 자리 번호라서 나갈 때까지 바뀌지 않는다
@@ -30,9 +30,9 @@ export function createNet(g) {
   const badge = document.createElement('div'); badge.id = 'together'; badge.className = 'hud pill'; badge.setAttribute('role', 'status'); document.body.append(badge);
   const show = () => { const s = { off: '', wait: '연결하는 중…', ask: halt ? '잠시 멈춘 월드예요 · 다시 열리기를 기다리는 중' : '입장 신청을 보냈어요 · 승인을 기다리는 중', out: '함께하기에서 나왔어요', on: `함께 ${folk.size + 1}/${max}${halt ? ' · 🧊 모두 멈춤' : ''}${g.desk.waiting ? ` · ✋ 입장 신청 ${g.desk.waiting} (Y)` : ''}${g.desk.flagged ? ` · 🚨 신고 ${g.desk.flagged} (Y)` : ''}`, full: `자리가 가득 찼어요 · 내 순서 ${line}번째`, lost: '연결이 끊겼어요 · 다시 잇는 중' }[state]; badge.textContent = s && `👥 ${s}`; badge.hidden = !s; };
   const look = (i, k, d = i === me ? g.doll() : folk.get(i)?.doll ?? -1) => looks[`${i}${k}${d}`] ||= g.playerTex(k, CAPES[i % CAPES.length], d), dressMe = () => { if (me >= 0) g.wear(look(me, 'front'), look(me, 'back'), look(me, 'sit')); return me >= 0; };
-  function tag(text, big) { // 이름표·손 인사 그림
+  function tag(text, big, sign) { // 이름표·손 인사 그림. sign: 텐트와 집에 거는 주인 팻말(테두리가 있어 눈밭에서도 보인다)
     const c = document.createElement('canvas'), x = c.getContext('2d'), font = big ? '84px sans-serif' : '600 34px "Apple SD Gothic Neo", sans-serif'; x.font = font; const w = c.width = Math.ceil(x.measureText(text).width) + (big ? 20 : 44), h = c.height = big ? 108 : 58; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (!big) { x.fillStyle = 'rgba(255,250,240,.88)'; x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, 27); x.fill(); x.fillStyle = '#5b4038'; } x.fillText(text, w / 2, h / 2 + 3);
+    if (!big) { x.fillStyle = sign ? '#fff6e2' : 'rgba(255,250,240,.88)'; x.beginPath(); x.roundRect(3, 3, w - 6, h - 6, sign ? 16 : 26); x.fill(); if (sign) { x.strokeStyle = '#b5573f'; x.lineWidth = 5; x.stroke(); } x.fillStyle = '#5b4038'; } x.fillText(text, w / 2, h / 2 + 3);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); s.renderOrder = 5; s.userData = { w: w / h, big }; s.visible = false; scene.add(s); return s;
   }
   const shown = (id, real, far) => (far ? '다른 사람' : settings.cast ? veil(id) : real), nameTag = (p) => `${p.role && p.role !== 'viewer' ? `${ROLES[p.role]?.[0] || ''} ` : ''}${p.name}`;
@@ -109,6 +109,7 @@ export function createNet(g) {
     }
     if (state === 'on') { const F = g.fishing.state, f = F ? { t: 'f', p: F.phase, x: +F.x.toFixed(2), z: +F.z.toFixed(2), ...(['lift', 'show', 'free'].includes(F.phase) ? { k: F.type, c: F.type === 'letter' ? 0 : F.cm || 0 } : {}) } : { t: 'f', p: 'off' }, s = F ? JSON.stringify(f) : ''; if (s !== cast) { cast = s; post(f); } }
     if (state === 'on' && now > mineAt) { mineAt = now + 1500; const T = g.myTent(), o = { t: 'me', tent: T ? { x: +T.x.toFixed(2), z: +T.z.toFixed(2), d: +Math.atan2(Math.sin(T.dir), Math.cos(T.dir)).toFixed(2) } : null, pal: g.mong().mine(), doll: g.doll() }, s = JSON.stringify(o); if (s !== told && post(o)) told = s; co.tents(folk.values()); }
+    co.signs(state === 'on' ? folk.values() : [], state === 'on' ? g.house.plates(player.x, player.z) : []);
     mask(); const cam = g.camera.position;
     for (const q of folk.values()) {
       const a = q.base; if (!a) continue; settle(q, dt); q.ey *= Math.exp(-dt / EASE);

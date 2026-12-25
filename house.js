@@ -1,15 +1,15 @@
 // 집짓기: 자기 집은 한 번에 한 채만 둔다(새로 지으려면 먼저 허문다). 함께하기에는 다른 사람의 집도 있고, 그 집은 들어가 볼 수만 있다. 도면을 고르고, 자리를 잡고, 재료를 넣어 터 → 뼈대 → 벽 → 지붕 순서로 올린다. 완공하면 들어가 살 수 있다.
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, STEP, createKit } from './housekit.js?v=194';
-import { createRooms } from './housein.js?v=194';
-import './homes.js?v=194'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
-import { FURNI, COLORS, YARD, painter } from './furni.js?v=194';
-import { season } from './season.js?v=194';
+import { PLANS, STEP, createKit } from './housekit.js?v=195';
+import { createRooms } from './housein.js?v=195';
+import './homes.js?v=195'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
+import { FURNI, COLORS, YARD, painter } from './furni.js?v=195';
+import { season } from './season.js?v=195';
 const FURNI_ORDER = Object.keys(FURNI), ROOM_MAX = 26, TABS = ['가구', '바닥·화분', '벽·창문'];
-import { store, load, MULTI } from './save.js?v=194';
-import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=194';
-import { bus } from './bus.js?v=194';
-import { nearby } from './nearby.js?v=194';
+import { store, load, MULTI } from './save.js?v=195';
+import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=195';
+import { bus } from './bus.js?v=195';
+import { nearby } from './nearby.js?v=195';
 const KEY = 'fow:home:v1', MAX = 1, HOLD = MULTI ? HOMES.MAX + 2 : 2, NEAR = 5 /* 풀을 치우는 집 자리는 가까운 다섯 */ /* 짓는 것은 한 채, 선물받은 집까지는 두 채 */, ORDER = Object.keys(PLANS), TURN = Math.PI / 6, PIECE = (n) => ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function createHouse(g) {
@@ -50,6 +50,8 @@ export function createHouse(g) {
   }
   const reset = () => { for (const id of new Set([...truth.keys(), ...L.map((h) => h.id)])) match(id); };
   const net = {
+    /** 남의 집 문 앞에 띄울 주인 팻말 */
+    plates: (px, pz) => (MULTI ? L.filter((h) => Math.hypot(h.x - px, h.z - pz) < 30 && !mine(h)).map((h) => { const [x, z] = doorOf(h); return { id: h.id, x, z, text: `${PLANS[h.k].icon} ${whose(h)}${done(h) ? '집' : '집터'}` }; }) : []),
     link(fn) { send = fn; try { const s = JSON.parse(localStorage.getItem(MINE) || '{}'); for (const k of FURNI_ORDER) if (s[k] > 0) stock[k] = Math.min(99, Math.floor(s[k])); } catch (_) { /* 빈 보관함 */ } held = { ...stock }; },
     world(list) { giveBack(pending.splice(0)); truth.clear(); for (const [id, v, d, o, n] of list) truth.set(id, { v, d, o, n }); reset(); },
     /** 집주인의 이름이 바뀌었다 */

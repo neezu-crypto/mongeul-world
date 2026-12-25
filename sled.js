@@ -1,9 +1,9 @@
 // 썰매: 제작대에서 만들어 눈섬 언덕을 미끄러져 내려온다. 몽실이는 앞자리에 탄다. 앞이 -z, 눈에 닿는 날이 y=0
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, coldAt, seaEdge } from './shared.js?v=194';
-import { MULTI, store } from './save.js?v=194';
-import { season } from './season.js?v=194';
-import { bus } from './bus.js?v=194';
+import { SNOW, coldAt, seaEdge } from './shared.js?v=195';
+import { MULTI, store } from './save.js?v=195';
+import { season } from './season.js?v=195';
+import { bus } from './bus.js?v=195';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:sled:v1', PUSH = 6.8, TOP = 26.8, REACH = 2.4, LIFT = 0.3, H = 1 / 120, HILL = SNOW.hill, FROM = HILL.z + 2, TO = HILL.z + HILL.len;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
