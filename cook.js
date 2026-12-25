@@ -1,9 +1,9 @@
 // 모닥불 요리: 물 한 개와 고른 재료 두세 개를 넣으면 조합에 맞는 요리가 된다. 실패는 없다.
-import { createStage, warm } from './cookstage.js?v=199';
-import { quality } from './animefood.js?v=199';
-import { dish, dishURL } from './dishes.js?v=199';
-import { FISH } from './fishing.js?v=199';
-import { BLOOMS } from './garden.js?v=199';
+import { createStage, warm } from './cookstage.js?v=200';
+import { quality } from './animefood.js?v=200';
+import { dish, dishURL } from './dishes.js?v=200';
+import { FISH } from './fishing.js?v=200';
+import { BLOOMS } from './garden.js?v=200';
 const KEY = 'fow:cook:v1';
 export const kindOf = (t) => (t === 'mushroom' ? 'M' : t === 'berry' ? 'R' : t === 'crystal' ? 'C' : FISH[t] ? 'S' : BLOOMS[t] || /^flower/.test(t) ? 'F' : null);
 export const DISHES = [

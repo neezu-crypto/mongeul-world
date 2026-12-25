@@ -1,6 +1,6 @@
 // 피아노 7키 리듬게임: 음표가 내려와 줄에 닿을 때 S D F 스페이스 J K L을 친다. 맞게 치면 그 음이 피아노로 나고, 왼손 반주는 저절로 난다.
 //  시간은 프레임이 아니라 지난 시간으로 잰다. 누른 때도 화면이 그려진 때가 아니라 키가 눌린 때로 판정해서 주사율이 달라도 같다. 놓쳐도 끝나지 않는다.
-import { SONGS, CAROL_IDS, LEVELS, LANES, build } from './charts.js?v=199';
+import { SONGS, CAROL_IDS, LEVELS, LANES, build } from './charts.js?v=200';
 const CODES = [['KeyS', 'Digit1'], ['KeyD', 'Digit2'], ['KeyF', 'Digit3'], ['Space', 'Digit4'], ['KeyJ', 'Digit5'], ['KeyK', 'Digit6'], ['KeyL', 'Digit7']], CAPS = ['S', 'D', 'F', '␣', 'J', 'K', 'L'];
 const HUE = ['#f19a9a', '#f5b783', '#f3d679', '#a9d38b', '#86c9bd', '#8fb9e8', '#b3a3e6'], INK = '#6b4030', FONT = '"Gowun Dodum", "Apple SD Gothic Neo", sans-serif';
 const JUDGE = [['완벽!', 1, '#d98a2b'], ['좋아요', 0.7, '#4f9a6b'], ['괜찮아요', 0.4, '#5b86c0'], ['놓쳤어요', 0, '#a08a80']], WINDOW = [[0.075, 0.14, 0.2], [0.055, 0.11, 0.16], [0.045, 0.09, 0.135]];

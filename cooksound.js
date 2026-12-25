@@ -1,5 +1,5 @@
 // 요리 소리(녹음). 파일과 출처는 sfx 폴더. 못 읽은 소리는 예전 합성음이 대신 난다.
-import { SOUNDS } from './where.js?v=199';
+import { SOUNDS } from './where.js?v=200';
 const VOL = { chop: 0.8, slice: 0.7, butter: 0.6, sear: 1, sizzle: 0.8, toss: 0.55, water: 0.7, milk: 0.7, honey: 0.55, boil: 0.8, thick: 0.8, blub: 0.4, stir: 0.35, plop: 0.6, candy: 0.5, lift: 0.75, fire: 0.3, plate: 0.7, reveal: 0.55, eat: 0.7 };
 const LOOPS = ['sizzle', 'boil', 'thick', 'stir', 'fire'], LONG = ['butter', 'water', 'milk', 'honey', 'lift'], SAME = [...LONG, 'reveal'];
 //  장면이 부르는 이름 → [소리, 늦추기(초), 크기, 길이]

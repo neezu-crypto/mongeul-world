@@ -1,8 +1,8 @@
 // 트램펄린: 깊은 숲 안쪽 빈터에 하나. 돌아다니다 만난다. 서쪽 계단이나 점프로 올라가고, 스페이스를 누르고 있으면 점점 높이 뛴다.
 //  다른 사람에게는 이번에 뛰어오르는 높이만 보낸다(높이가 바뀔 때만). 받은 쪽이 오르내림을 이어 그린다
 import * as THREE from './vendor/three.module.min.js';
-import { TRAMP } from './shared.js?v=199';
-import { load, MULTI } from './save.js?v=199';
+import { TRAMP } from './shared.js?v=200';
+import { load, MULTI } from './save.js?v=200';
 const PI = Math.PI, W = TRAMP.w, D = TRAMP.d, PAD = 0.3, G = 13, REST = 0.2 /* 천에 닿아 있는 시간 */, MAX = 9 /* 가장 빠르게 튀어오르는 빠르기 */, LANE = 0.6, TREAD = 0.36;
 const SITES = [[TRAMP.x, TRAMP.z], [129, -148], [222, 204]]; // 뒤의 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 const SITE = (() => {
