@@ -1,6 +1,6 @@
 // 다른 사람 곁의 것들: 함께 걷는 몽실이, 텐트, 자세 표시, 하늘 보며 누운 모습. 함께하기에서만 만든다.
 import * as THREE from './vendor/three.module.min.js';
-import { POSE } from './shared.js?v=206';
+import { POSE } from './shared.js?v=207';
 const ICON = { [POSE.lie]: '✨', [POSE.cook]: '🍳', [POSE.play]: '🎶', [POSE.seek]: '🙈', [POSE.craft]: '🔨', [POSE.bed]: '💤' }, W = 1.0;
 export function createCompany(g) {
   const { scene, player, calm } = g, dummy = new THREE.Object3D(), flatGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), icons = {};

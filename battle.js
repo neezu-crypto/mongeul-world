@@ -1,12 +1,12 @@
 // 해상전투의 화면: 게임장, 대포배 두 척, 물대포 조준과 물줄기, 물 높이와 결과. 규칙과 판정은 seafight.js와 서버
 //  배의 자리는 서버가 정한다. 여기서는 같은 움직임(move)을 이어 돌리고, 소식이 올 때마다 어긋난 만큼 천천히 맞춘다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=206';
-import { AHEAD, bus } from './bus.js?v=206';
-import { LINER, ROWER, hull } from './hull.js?v=206';
-import { bridgeY, onDock, seaEdge } from './shared.js?v=206';
-import { skin } from './ship.js?v=206';
-import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=206';
+import { MULTI } from './save.js?v=207';
+import { AHEAD, bus } from './bus.js?v=207';
+import { LINER, ROWER, hull } from './hull.js?v=207';
+import { bridgeY, onDock, seaEdge } from './shared.js?v=207';
+import { skin } from './ship.js?v=207';
+import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=207';
 const PI = Math.PI, TAU = PI * 2, DECK = 0.95, KEEL = 0.8, HZ = SEA.POSTS[0][1] - 0.55, { L, W, POSTS, TEAMS } = SEA, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r2 = (v) => +v.toFixed(2), COLOR = [0xef8f7d, 0x6fb3d9], CSS = ['#e07a68', '#4f9ac4'], NAMES = ['☸️ 운전대', '💦 왼쪽 물대포', '💦 오른쪽 물대포', '🪣 물 퍼내기', '🪣 물 퍼내기'], DROPS = 420, RN = 60;
 const NONE = [];
 export function createBattle(g) {
@@ -101,33 +101,33 @@ export function createBattle(g) {
     me = id; if (m.no) { asked = 0; toast({ busy: '지금 전투가 한창이에요. 끝나면 할 수 있어요', far: '게임장 깃발 안에서 할 수 있어요', full: '자리가 가득 찼어요', few: '두 팀에 한 명씩은 있어야 시작할 수 있어요', role: m.role || '지금은 할 수 없는 일이에요', taken: '다른 사람이 맡고 있어요', stun: '흠뻑 젖어서 잠시 쉬어요', slow: '조금 천천히 해 주세요' }[m.no] || '지금은 할 수 없어요', 3200); return; }
     if (m.st === 'b') { put(m.b); return; } if (m.st === 'w') { water = m.w; return; }
     if (m.st === 'fire') { const o = S(m.team); if (!o) return; const [x, z] = muzzle(m.team, m.k), ux = -Math.sin(m.y), uz = -Math.cos(m.y); shots.push({ x, z, y: SEA.MUZZLE, r: m.r, u: Math.max(0.02, m.u), lx: m.x + ux * m.r * m.u, lz: m.z + uz * m.r * m.u, t: 0 }); if (hulls) { hulls[m.team].aim[m.k] = [m.y - show(o).d, m.r]; hulls[m.team].kick[m.k] = 1; } bus.hear(x, z, () => sound.sea('fire'), 90); return; }
-    if (m.st === 'hit') { const mine = on && m.team === team; splash(m.x, waterY + 0.9, m.z, 1); if (m.soak) { bus.hear(m.x, m.z, () => sound.sea('soak'), 140); if (on) toast(mine ? '💦 우리 배가 흠뻑 젖었어요! 잠시 쉬어요' : '💦 상대 배를 흠뻑 적셨어요!', 3200); } else if (mine) { if (m.h === 2) g.shake(0.16); } else if (on && m.id === me) { sound.sea('good'); toast(m.h === 2 ? '정통으로 맞혔어요!' : '물이 스쳤어요', 1400); } return; }
+    if (m.st === 'hit') { if (m.n) hits = m.n; const mine = on && m.team === team; splash(m.x, waterY + 0.9, m.z, 1); if (m.soak) { bus.hear(m.x, m.z, () => sound.sea('soak'), 140); if (on) toast(mine ? '💦 우리 배가 흠뻑 젖었어요! 잠시 쉬어요' : '💦 상대 배를 흠뻑 적셨어요!', 3200); } else if (mine) { if (m.h === 2) g.shake(0.16); } else if (on && m.id === me) { sound.sea('good'); toast(m.h === 2 ? `명중! ${SEA.WIN}발 중 ${m.n[team]}발` : '스쳤어요. 배에 바로 맞혀야 한 발이에요', 1400); } return; }
     if (m.st === 'scoop') { if (m.id !== me) { const q = card.l.find((l) => l[0] === m.id); if (q && q[2] >= 3 && S(q[1])) scoopFx(q[1], q[2]); } return; }
     if (m.st === 'slow') { toast('너무 멀어져서 배가 느려졌어요. 상대 쪽으로 돌아가요', 3600); return; } if (m.st === 'out') { toast('게임장에서 멀어져서 빠졌어요', 3000); return; } if (m.st === 'late') { toast('시작하지 않아서 모임을 마쳤어요', 3000); return; }
     if (m.st === 'end') { const was = team, f = on; if (f) { ashore(); result(m, was); } return; }
-    const was = card.st, before = card; card = m.l ? m : { ...m, l: [] }; stamp = clock(); if (m.b) { if (!hulls) hulls = [build(0), build(1)]; if (was === 'free' || was === 'join' || !boats.length) boats = []; put(m.b); gone = 0; } const mine = mineOf();
+    const was = card.st, before = card; card = m.l ? m : { ...m, l: [] }; hits = m.n || [0, 0]; stamp = clock(); if (m.b) { if (!hulls) hulls = [build(0), build(1)]; if (was === 'free' || was === 'join' || !boats.length) boats = []; put(m.b); gone = 0; } const mine = mineOf();
     if (playing()) { keep = new Map(m.l.map((q) => [q[0], q[1]])); if (mine) { team = mine[1]; if (!on) aboard(); if (post !== mine[2]) { const had = post; post = mine[2]; asked = 0; last = null; inp = ''; held = false; if (post >= 0) { [D.x, D.z] = POSTS[post]; sound.wood('place'); if (post === 1 || post === 2) { g.face(show(S(team)).d + (post === 1 ? PI / 2 : -PI / 2)); g.zoom(0); } else g.zoom(post === 0 ? 15 : 9); } else if (had >= 0) { sound.wood('nut'); g.zoom(11); } } } else if (on) ashore('해상전투를 그만두었어요'); }
     else { if (on) ashore('해상전투가 끝났어요'); if (boats.length) gone = clock() + 1200; }
     if (m.st === 'join' && was === 'free') { if (me !== m.host) toast('💦 쉼터 남쪽 바닷가에서 해상전투가 열렸어요', 4800); } if (m.st === 'join' && mine && !before.l.some((q) => q[0] === me)) { sound.race('join'); toast(m.host === me ? '💦 해상전투를 열었어요. 사람이 모이면 E를 눌러 시작해요' : `💦 ${TEAMS[mine[1]]}이에요. 깃발 안에서 기다려 주세요`, 4800); } else if (m.st === 'join' && mine && before.l.find((q) => q[0] === me)?.[1] !== mine[1]) toast(`이제 ${TEAMS[mine[1]]}이에요`, 2600);
-    if (m.st === 'ready' && was !== 'ready') count = 9; if (m.st === 'fight' && was !== 'fight' && on) { sound.race('go'); toast('💦 전투 시작!', 1800); }
+    if (m.st === 'ready' && was !== 'ready') count = 9; if (m.st === 'fight' && was !== 'fight' && on) { sound.race('go'); toast(`💦 전투 시작! ${SEA.WIN}발을 먼저 맞히면 이겨요`, 3000); }
   }
 
   // ───────── 결과 ─────────
-  const hud = document.getElementById('seaHud'), big = document.createElement('b'), small = document.createElement('span'), bar = document.createElement('i'), fill = document.createElement('u'), pop = document.getElementById('seaPop'); bar.append(fill); hud.append(big, small, bar); let told = '', timers = [];
+  const hud = document.getElementById('seaHud'), big = document.createElement('b'), small = document.createElement('span'), bar = document.createElement('i'), fill = document.createElement('u'), pop = document.getElementById('seaPop'); bar.append(fill); hud.append(big, small, bar); let told = '', timers = [], hits = [0, 0];
   function result(m, mine) {
-    for (const q of timers) clearTimeout(q); timers = []; const el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; }, h = el('b', '점수를 세는 중…'), ol = document.createElement('ol'), p = el('p', ''), [a, b] = m.b, row = (name, x, y, c = '') => { const li = document.createElement('li'); if (c) li.className = c; li.append(el('em', x), el('span', name), el('em', y)); return li; };
-    const rows = [row('', TEAMS[0], TEAMS[1], 'team'), row('정통 (10점)', `${a[1]}번`, `${b[1]}번`), row('스침 (5점)', `${a[2]}번`, `${b[2]}번`), row('상대를 흠뻑 (30점)', `${a[3]}번`, `${b[3]}번`), row('덜 젖은 배 (20점)', m.dry === 0 ? '20점' : '-', m.dry === 1 ? '20점' : '-'), row('모두 더하면', `${a[0]}점`, `${b[0]}점`, 'me')]; ol.append(rows[0]); pop.replaceChildren(h, ol, p); pop.classList.add('on');
-    rows.slice(1).forEach((q, i) => timers.push(setTimeout(() => { ol.append(q); sound.race('pass', i + 1); }, 700 * (i + 1)))); timers.push(setTimeout(() => { h.textContent = m.win < 0 ? '무승부예요!' : `${TEAMS[m.win]} 승리!${m.gone ? ' (상대가 떠났어요)' : ''}`; const l = []; if (m.ace >= 0) l.push(`💦 가장 많이 맞힌 사람: ${nameOf(m.ace)}`); if (m.pail >= 0) l.push(`🪣 물을 가장 많이 퍼낸 사람: ${nameOf(m.pail)} (${m.pn}번)`); p.textContent = l.join('\n'); sound.race(m.win === mine || m.win < 0 ? 'done' : 'best'); g.party(); }, 700 * 6 + 300), setTimeout(() => pop.classList.remove('on'), 18000));
+    for (const q of timers) clearTimeout(q); timers = []; const el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; }, h = el('b', '결과를 세는 중…'), ol = document.createElement('ol'), p = el('p', ''), [a, b] = m.b, row = (name, x, y, c = '') => { const li = document.createElement('li'); if (c) li.className = c; li.append(el('em', x), el('span', name), el('em', y)); return li; };
+    const rows = [row('', TEAMS[0], TEAMS[1], 'team'), row('스친 물', `${a[1]}번`, `${b[1]}번`), row('상대를 흠뻑', `${a[2]}번`, `${b[2]}번`), row('명중', `${a[0]}발`, `${b[0]}발`, 'me')]; ol.append(rows[0]); pop.replaceChildren(h, ol, p); pop.classList.add('on');
+    rows.slice(1).forEach((q, i) => timers.push(setTimeout(() => { ol.append(q); sound.race('pass', i + 1); }, 700 * (i + 1)))); timers.push(setTimeout(() => { h.textContent = m.win < 0 ? '무승부예요!' : `${TEAMS[m.win]} 승리!${m.gone ? ' (상대가 떠났어요)' : ''}`; const top = Math.max(a[0], b[0]), l = m.gone ? [] : [top >= SEA.WIN ? `${Math.floor(m.took / 60) ? `${Math.floor(m.took / 60)}분 ` : ''}${m.took % 60}초 만에 ${SEA.WIN}발을 먼저 맞혔어요` : m.win < 0 ? '3분 동안 똑같이 맞혔어요' : '3분 동안 더 많이 맞혔어요']; if (m.ace >= 0) l.push(`💦 가장 많이 맞힌 사람: ${nameOf(m.ace)} (${m.an[0]}발)`); if (m.pail >= 0) l.push(`🪣 물을 가장 많이 퍼낸 사람: ${nameOf(m.pail)} (${m.pn}번)`); p.textContent = l.join('\n'); sound.race(m.win === mine || m.win < 0 ? 'done' : 'best'); g.party(); }, 700 * rows.length + 300), setTimeout(() => pop.classList.remove('on'), 18000));
   }
   const say = (a, b, w = -1, c = false) => { const k = `${a}|${b}|${w}|${c}`; if (hud.hidden) hud.hidden = false; if (k === told) return; told = k; big.textContent = a; small.textContent = b; hud.classList.toggle('count', c); bar.hidden = w < 0; fill.style.width = `${cl(w, 0, 100)}%`; bar.classList.toggle('full', w >= 70); };
   function board() {
     const s = Math.ceil(left()), n = [0, 1].map((t) => card.l.filter((q) => q[1] === t).length); if (card.st === 'join' && mineOf()) say('해상전투 모집', `${TEAMS[0]} ${n[0]}명 · ${TEAMS[1]} ${n[1]}명`); else if (!on) { if (!hud.hidden) { hud.hidden = true; told = ''; } }
     else if (card.st === 'sail') say(card.in?.[team] ? '도착했어요' : `${s}초`, card.in?.[team] ? '상대 배를 기다려요' : '우리 팀 색 고리까지 배를 몰아요'); else if (card.st === 'ready') { const k = Math.max(1, Math.min(5, s)); say(`${k}`, '곧 시작해요', -1, true); if (k < count) { count = k; sound.race('count'); } }
-    else say(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, dazed(team) ? '흠뻑 젖었어요 · 잠시 쉬어요' : `우리 배에 찬 물 ${Math.round(water)}%`, water);
+    else say(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, dazed(team) ? `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 흠뻑 젖어서 쉬어요` : `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 찬 물 ${Math.round(water)}%`, water);
   }
 
   // ───────── 고르기 ─────────
-  const near = () => Math.hypot(player.x - SEA.x, player.z - SEA.z) < SEA.R - 0.5, close = () => !on && near(), RULE = '물대포로 상대 배를 적셔요 · 3분';
+  const near = () => Math.hypot(player.x - SEA.x, player.z - SEA.z) < SEA.R - 0.5, close = () => !on && near(), RULE = `3분 안에 ${SEA.WIN}발을 먼저 맞히면 이겨요`;
   const join = () => { if (!MULTI) { toast('함께하기에서 두 명 이상 모이면 할 수 있어요', 3600); return; } if (clock() - asked < 800) return; asked = clock(); send('join'); };
   const pick = () => g.openMenu({ title: '팀 바꾸기', note: '고르면 다른 팀으로 옮겨요', opts: card.l.map(([id, t]) => [t ? '🟦' : '🟥', `${nameOf(id)} · ${TEAMS[t]}`, () => send('team', { id, k: 1 - t })]), ok: () => card.st === 'join' && card.host === me && near() });
   function menu() {

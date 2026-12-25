@@ -1,6 +1,6 @@
 // 요리 과정: 화면 가득 가까이에서 썰고, 굽고, 끓이고, 담는다. 1280×800 무대에 그린다.
-import { dish, parts, DW, DH } from './dishes.js?v=206';
-import * as A from './animefood.js?v=206';
+import { dish, parts, DW, DH } from './dishes.js?v=207';
+import * as A from './animefood.js?v=207';
 const { flowerS } = parts, { put, P, L, E } = A;
 const W = 1280, H = 800, CX = 640, TAU = 6.283, R = (a = 0, b = 1) => a + Math.random() * (b - a);
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;

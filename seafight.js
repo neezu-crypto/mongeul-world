@@ -1,12 +1,14 @@
 // 해상전투 팀전의 규칙. 화면을 모르는 순수 코드다. 서버가 판정하고, 화면은 같은 배 움직임을 이어 그리는 데만 쓴다.
 //  배의 자리·물·명중·점수는 모두 서버가 정한다. 화면은 누른 방향과 쏜 방향, 퍼냈다는 말만 보낸다
-import { CANNON, FIXED, bump, depth, hull, wideAt } from './hull.js?v=206';
+import { CANNON, FIXED, bump, depth, hull, wideAt } from './hull.js?v=207';
 const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r2 = (v) => Math.round(v * 100) / 100, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const SEA = {
   x: 20, z: 106, R: 11, MIN: 2, MAX: 10, L: 7.5, W: 2.4, V: 5.6, BACK: 2,
   START: [[8, 132, PI], [32, 132, PI]], ZONE: [[-55, 165], [15, 165]], ZR: 13,
   GATHER: 600000, SAIL: 60000, READY: 5000, FIGHT: 180000, STUN: 5000, LOAD: 3000, SCOOP: 1500, HOLD: 60000, ALONE: 20000,
   NEAR: 4, REACH: 40, ARC: 1.45, FAR: 80, LATE: 20000, SLOW: 0.75, G: 9.8, MUZZLE: 1.9,
+  /** 먼저 이만큼 맞히면 이긴다. 배에 바로 맞은 것만 세고, 스친 것은 물만 찬다 */
+  WIN: 8,
   /** 맞았을 때 차는 물(%): 빗나감, 스침, 정통 */
   WET: [0, 6, 12],
   /** 한 번 퍼내는 물(%): 사람이 적은 팀일수록 많이. 혼자 몰고 쏘고 퍼내는 배가 한 번 밀리면 끝나지 않게 */
@@ -58,7 +60,7 @@ export const shoreOf = (id) => { const a = id * 0.62 + 0.4; return [r2(SEA.x - 3
 export function createSeafight({ now, pos, sea, high = () => -9, others = () => [], say, board = () => {}, land = () => {} }) {
   let R = null, last = 0, told = 0; const ids = (t) => [...R.crew].filter(([, q]) => t === undefined || q.team === t).map(([id]) => id), playing = () => !!R && R.st !== 'join', inFight = () => R?.st === 'fight';
   const boatOf = (b) => [r2(b.x), r2(b.z), +wrap(b.d).toFixed(3), r2(b.v), +b.w.toFixed(3), b.a, b.s, +b.k.toFixed(3), Math.max(0, Math.round(b.stun - now()))];
-  const card = () => (R ? { st: R.st, left: Math.max(0, Math.round(R.at - now())), host: R.host, l: [...R.crew].map(([id, q]) => [id, q.team, q.post]), ...(playing() ? { b: R.boats.map(boatOf), in: R.boats.map((b) => (b.there ? 1 : 0)) } : {}) } : { st: 'free' });
+  const card = () => (R ? { st: R.st, left: Math.max(0, Math.round(R.at - now())), host: R.host, l: [...R.crew].map(([id, q]) => [id, q.team, q.post]), ...(playing() ? { n: R.boats.map((b) => b.hit), b: R.boats.map(boatOf), in: R.boats.map((b) => (b.there ? 1 : 0)) } : {}) } : { st: 'free' });
   const tellAll = () => say(null, card()), tellWater = (t) => { const l = ids(t); if (l.length) say(l, { st: 'w', w: R.boats[t].water }); };
   const pace = (b) => { const t = now(); b.k = b.held || b.stun > t ? 0 : paceOf(b.water) * (b.slow ? SEA.SLOW : 1); };
   const mate = (id) => { const q = playing() && R.crew.get(id); return q ? { q, b: R.boats[q.team] } : null; };
@@ -80,7 +82,7 @@ export function createSeafight({ now, pos, sea, high = () => -9, others = () => 
   function side(id, who, t) { if (R?.st !== 'join' || id !== R.host || (t !== 0 && t !== 1)) return 'role'; const q = R.crew.get(who); if (!q) return 'gone'; if (q.team === t) return ''; if (ids(t).length >= SEA.MAX / 2) return 'full'; q.team = t; tellAll(); return ''; }
   function go(id) {
     if (R?.st !== 'join' || id !== R.host) return 'role'; for (const q of ids()) { const p = pos(q); if (!p?.[2]) drop(q); if (!R) return 'few'; } if (!R.crew.has(id)) return 'few'; if (!ids(0).length || !ids(1).length) return 'few';
-    R.st = 'sail'; R.at = now() + SEA.SAIL; last = told = now(); const put = []; for (const [x, z, d] of SEA.START) put.push(openSpot(x, z, d, sea, [...others(), ...put.map(hullOf)])); R.boats = put.map(({ x, z, d }) => ({ x, z, d, v: 0, w: 0, a: 0, s: 0, k: 1, water: 0, stun: 0, held: false, slow: false, there: false, load: [0, 0, 0], score: 0, sunk: 0, hit: 0, graze: 0, scoop: 0, empty: 0 })); for (const q of ids()) board(q); tellAll(); for (const t of [0, 1]) tellWater(t); return '';
+    R.st = 'sail'; R.at = now() + SEA.SAIL; last = told = now(); const put = []; for (const [x, z, d] of SEA.START) put.push(openSpot(x, z, d, sea, [...others(), ...put.map(hullOf)])); R.boats = put.map(({ x, z, d }) => ({ x, z, d, v: 0, w: 0, a: 0, s: 0, k: 1, water: 0, stun: 0, held: false, slow: false, there: false, load: [0, 0, 0], sunk: 0, hit: 0, graze: 0, scoop: 0, empty: 0 })); for (const q of ids()) board(q); tellAll(); for (const t of [0, 1]) tellWater(t); return '';
   }
 
   // ── 자리와 할 일
@@ -95,15 +97,15 @@ export function createSeafight({ now, pos, sea, high = () => -9, others = () => 
   }
   function landed(s) {
     const t = now(), b = R.boats[1 - s.team], me = R.boats[s.team], h = s.wall || t < b.stun + (b.stun ? SEA.SAFE : 0) ? 0 : near(b, s.x, s.z); if (!h) return; const { q } = s;
-    b.water = Math.min(100, b.water + SEA.WET[h]); me.score += h * 5; if (h === 2) me.hit += 1; else me.graze += 1; if (h === 2) q.hit += 1; else q.graze += 1; let soak = 0; if (b.water >= 100) { soak = 1; b.water = SEA.AFTER; b.stun = t + SEA.STUN; b.wet = true; me.score += 30; me.sunk += 1; }
-    pace(b); told = 0; tellWater(1 - s.team); say(null, { st: 'hit', team: 1 - s.team, h, soak, x: r2(s.x), z: r2(s.z), id: s.id });
+    b.water = Math.min(100, b.water + SEA.WET[h]); if (h === 2) me.hit += 1; else me.graze += 1; if (h === 2) q.hit += 1; else q.graze += 1; let soak = 0; if (b.water >= 100) { soak = 1; b.water = SEA.AFTER; b.stun = t + SEA.STUN; b.wet = true; me.sunk += 1; }
+    pace(b); told = 0; tellWater(1 - s.team); say(null, { st: 'hit', team: 1 - s.team, h, soak, n: R.boats.map((o) => o.hit), x: r2(s.x), z: r2(s.z), id: s.id });
   }
 
   // ── 끝
   function finish(gone = -1) {
-    const [a, b] = R.boats, was = ids(), fought = inFight(), dry = !fought || a.water === b.water ? -1 : a.water < b.water ? 0 : 1; if (dry >= 0) R.boats[dry].score += 20;
-    let win = gone >= 0 ? 1 - gone : a.score !== b.score ? (a.score > b.score ? 0 : 1) : a.sunk !== b.sunk ? (a.sunk > b.sunk ? 0 : 1) : -1; if (gone === 2 || (gone >= 0 && !ids(1 - gone).length)) win = -1; const L = [...R.crew].map(([id, q]) => ({ id, ...q })), best = (f) => { const l = [...L].sort((p, q) => f(q) - f(p)); return l[0] && f(l[0]) > 0 ? l[0].id : -1; };
-    const end = { st: 'end', win, gone: gone >= 0 ? 1 : 0, dry, b: R.boats.map((q) => [q.score, q.hit, q.graze, q.sunk, q.scoop, Math.round(q.water)]), l: L.map((q) => [q.id, q.team]), ace: best((q) => q.hit * 2 + q.graze), pail: best((q) => q.scoop) }; const n = (id) => L.find((q) => q.id === id); if (end.ace >= 0) end.an = [n(end.ace).hit, n(end.ace).graze]; if (end.pail >= 0) end.pn = n(end.pail).scoop;
+    const [a, b] = R.boats, was = ids(), took = inFight() ? Math.round(cl(SEA.FIGHT - (R.at - now()), 0, SEA.FIGHT) / 1000) : 0;
+    let win = gone >= 0 ? 1 - gone : a.hit !== b.hit ? (a.hit > b.hit ? 0 : 1) : -1; if (gone === 2 || (gone >= 0 && !ids(1 - gone).length)) win = -1; const L = [...R.crew].map(([id, q]) => ({ id, ...q })), best = (f) => { const l = [...L].sort((p, q) => f(q) - f(p)); return l[0] && f(l[0]) > 0 ? l[0].id : -1; };
+    const end = { st: 'end', win, gone: gone >= 0 ? 1 : 0, took, b: R.boats.map((q) => [q.hit, q.graze, q.sunk, q.scoop, Math.round(q.water)]), l: L.map((q) => [q.id, q.team]), ace: best((q) => q.hit), pail: best((q) => q.scoop) }; const n = (id) => L.find((q) => q.id === id); if (end.ace >= 0) end.an = [n(end.ace).hit, n(end.ace).graze]; if (end.pail >= 0) end.pn = n(end.pail).scoop;
     R = null; for (const id of was) land(id); if (was.length) say(was, end); say(null, { st: 'free' }); return end;
   }
   function tick() {
@@ -117,7 +119,8 @@ export function createSeafight({ now, pos, sea, high = () => -9, others = () => 
       if (A.there && B.there) { R.st = 'ready'; R.at = t + SEA.READY; tellAll(); } return snap(t);
     }
     if (R.st === 'ready') { for (const b of R.boats) { b.v = b.w = 0; b.d -= wrap(b.d) * (1 - Math.exp(-dt * 1.4)); } told = Math.min(told, t - 250); /* 두 배가 나란히 북쪽을 보고 똑같이 시작한다 */ if (t >= R.at) { R.st = 'fight'; R.at = t + SEA.FIGHT; A.held = B.held = false; A.apart = 0; pace(A); pace(B); tellAll(); } return snap(t); }
-    for (const s of R.shots.filter((q) => q.at <= t)) landed(s); R.shots = R.shots.filter((q) => q.at > t);
+    //  떨어진 차례대로 세고, 여덟 발을 먼저 채운 팀이 나오면 그 자리에서 끝난다
+    for (const s of R.shots.filter((q) => q.at <= t).sort((p, q) => p.at - q.at)) { landed(s); if (R.boats[s.team].hit >= SEA.WIN) { finish(); return; } } R.shots = R.shots.filter((q) => q.at > t);
     //  너무 멀어지면 더 달아나는 쪽이 느려진다
     const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 1; if (d < SEA.FAR) { A.apart = 0; if (d < SEA.FAR - 10 && (A.slow || B.slow)) { A.slow = B.slow = false; told = 0; } } else { A.apart ||= t; if (t - A.apart > SEA.LATE && !A.slow && !B.slow) { const run = (b, s) => (Math.sin(b.d) * dx + Math.cos(b.d) * dz) / d * s * b.v, a = run(A, 1), c = run(B, -1); if (Math.max(a, c) > 0.3) { (a >= c ? A : B).slow = true; const i = a >= c ? 0 : 1; if (ids(i).length) say(ids(i), { st: 'slow' }); told = 0; } } }
     if (t >= R.at && !R.shots.length) { finish(); return; } snap(t);
