@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=196'; import * as nat from './natsound.js?v=196'; import { createRoofRain } from './roofrain.js?v=196';
+import * as rec from './cooksound.js?v=197'; import * as nat from './natsound.js?v=197'; import { createRoofRain } from './roofrain.js?v=197';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;

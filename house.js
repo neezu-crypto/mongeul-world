@@ -1,15 +1,15 @@
 // 집짓기: 자기 집은 한 번에 한 채만 둔다(새로 지으려면 먼저 허문다). 함께하기에는 다른 사람의 집도 있고, 그 집은 들어가 볼 수만 있다. 도면을 고르고, 자리를 잡고, 재료를 넣어 터 → 뼈대 → 벽 → 지붕 순서로 올린다. 완공하면 들어가 살 수 있다.
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, STEP, createKit } from './housekit.js?v=196';
-import { createRooms } from './housein.js?v=196';
-import './homes.js?v=196'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
-import { FURNI, COLORS, YARD, painter } from './furni.js?v=196';
-import { season } from './season.js?v=196';
+import { PLANS, STEP, createKit } from './housekit.js?v=197';
+import { createRooms } from './housein.js?v=197';
+import './homes.js?v=197'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
+import { FURNI, COLORS, YARD, painter } from './furni.js?v=197';
+import { season } from './season.js?v=197';
 const FURNI_ORDER = Object.keys(FURNI), ROOM_MAX = 26, TABS = ['가구', '바닥·화분', '벽·창문'];
-import { store, load, MULTI } from './save.js?v=196';
-import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=196';
-import { bus } from './bus.js?v=196';
-import { nearby } from './nearby.js?v=196';
+import { store, load, MULTI } from './save.js?v=197';
+import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=197';
+import { bus } from './bus.js?v=197';
+import { nearby } from './nearby.js?v=197';
 const KEY = 'fow:home:v1', MAX = 1, HOLD = MULTI ? HOMES.MAX + 2 : 2, NEAR = 5 /* 풀을 치우는 집 자리는 가까운 다섯 */ /* 짓는 것은 한 채, 선물받은 집까지는 두 채 */, ORDER = Object.keys(PLANS), TURN = Math.PI / 6, PIECE = (n) => ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function createHouse(g) {
@@ -61,7 +61,7 @@ export function createHouse(g) {
     got(id, v, d, mine, o, n) { if (d) { const q = truth.get(id); truth.set(id, { v, d, o, n, last: mine ? q?.last ?? v : v, going: mine && q?.going }); } else truth.delete(id); if (mine) { pending.shift(); const h = L.find((o) => o.id === id); if (h && d) { h.born = d.born; h.o = o; h.n = n; } } else match(id); },
     /** 누가 이 집을 허물거나 옮기려고 한다: 안에 있으면 잠시 뒤 밖으로 */
     evict(id, left, lock) { const h = L.find((o) => o.id === id); if (!h || rooms.home !== h) return; toast(!lock ? `집을 고치려고 해요. ${left}초 뒤에 밖으로 나가요` : left ? `집주인이 문을 잠갔어요. ${left}초 뒤에 밖으로 나가요` : '문이 잠긴 집이에요. 밖으로 나갈게요', 6000); const go = (n) => { if (rooms.home !== h || (lock && (!h.lock || mine(h)))) return; rooms.stopPlace(); rooms.stand(); rooms.leave(); if (n) setTimeout(go, 900, n - 1); }; /* 문이 여닫히는 중이면 나가기가 안 되므로 나갈 때까지 다시 한다 */ setTimeout(go, Math.max(0, left - 1) * 1000, 12); },
-    no(id, why, v, d, o, n) { const q = pending.shift(); if (q) giveBack([q]); if (d) truth.set(id, { v, d, o, n }); else truth.delete(id); match(id); toast({ inside: '집 안에 다른 사람이 있어요. 알려 뒀으니 10초 뒤에 다시 해 주세요', slow: '너무 빨리 바꿨어요. 재료는 돌려받았으니 천천히 해 주세요', full: '지금은 월드에 집을 더 지을 자리가 없어요', one: '내 집은 한 채만 지을 수 있어요', near: '다른 집과 너무 가까워요. 조금 떨어져 지어 주세요', own: '집주인만 고칠 수 있어요', role: '집을 고칠 권한이 없어요', late: '다른 사람이 먼저 바꿨어요. 재료는 돌려받았어요' }[why] || '바꾸지 못했어요. 재료는 돌려받았어요', 4200); },
+    no(id, why, v, d, o, n) { const q = pending.shift(); if (q) giveBack([q]); if (d) truth.set(id, { v, d, o, n }); else truth.delete(id); match(id); toast({ inside: '집 안에 다른 사람이 있어요. 알려 뒀으니 10초 뒤에 다시 해 주세요', slow: '너무 빨리 바꿨어요. 재료는 돌려받았으니 천천히 해 주세요', full: '지금은 월드에 집을 더 지을 자리가 없어요', one: '내 집은 한 채만 지을 수 있어요', gfull: '로그인하지 않은 사람의 집 자리가 가득 찼어요. 로그인하면 지을 수 있어요', many: '집을 너무 자주 지었어요. 한 시간쯤 뒤에 다시 해 주세요', near: '다른 집과 너무 가까워요. 조금 떨어져 지어 주세요', own: '집주인만 고칠 수 있어요', role: '집을 고칠 권한이 없어요', late: '다른 사람이 먼저 바꿨어요. 재료는 돌려받았어요' }[why] || '바꾸지 못했어요. 재료는 돌려받았어요', 4200); },
   };
 
   // ── 풀과 주울 것 치우기, 막는 벽
@@ -98,7 +98,7 @@ export function createHouse(g) {
     shared.uTint.value.setRGB(1, 1, 1); shared.uFogNear.value = 900; shared.uFogFar.value = 1000; shared.uSnow.value = 0; kit.lit.value = 0.75; pics[k] = shoot(s, c, W, H); shared.uTint.value.copy(keep.t); shared.uFogNear.value = keep.n; shared.uFogFar.value = keep.f; shared.uSnow.value = keep.s; kit.lit.value = keep.l; return pics[k];
   }
   const total = (k) => PLANS[k].steps.reduce((o, s) => { for (const [m, n] of Object.entries(s)) o[m] = (o[m] || 0) + n; return o; }, {});
-  function open() { if (W) return; if (MULTI && g.loose()) { toast('로그인하면 함께하는 월드에 내 집을 한 채 지을 수 있어요', 4600); g.signIn(); return; } if (!g.may('build')) return; if (myHome()) { const h = myHome(), N = PLANS[h.k].name; g.openMenu({ title: '새 집을 지을까요?', note: `지금 있는 ${N}${PIECE(N)} 먼저 허물어야 해요.\n${refundText(h)}${keptText(h)}`, opts: [['↩️', '그대로 두기', () => {}], ['🔨', `${N} 허물고 도면 보기`, () => { if (wreck(h)) open(); }]] }); return; } picking = 'plan'; g.unlock(); $('homesList').replaceChildren(...ORDER.map((k, i) => { const P = PLANS[k], b = document.createElement('button'), im = document.createElement('img'), n = document.createElement('b'), s = document.createElement('span'), q = document.createElement('small'); b.type = 'button'; b.className = 'homeItem'; im.src = picture(k); im.alt = ''; n.textContent = P.name; s.textContent = P.say; q.append(...Object.entries(total(k)).map(([m, v]) => { const e = document.createElement('i'); e.textContent = `${iconOf(m)} ${nameOf(m)} ${v}`; return e; })); b.append(im, n, s, q); b.addEventListener('focus', () => { sel = i; }); b.addEventListener('click', () => choose(k)); return b; })); g.refresh(); $('homesList').children[sel]?.focus(); }
+  function open() { if (W) return; if (!g.may('build')) return; if (myHome()) { const h = myHome(), N = PLANS[h.k].name; g.openMenu({ title: '새 집을 지을까요?', note: `지금 있는 ${N}${PIECE(N)} 먼저 허물어야 해요.\n${refundText(h)}${keptText(h)}`, opts: [['↩️', '그대로 두기', () => {}], ['🔨', `${N} 허물고 도면 보기`, () => { if (wreck(h)) open(); }]] }); return; } picking = 'plan'; g.unlock(); $('homesList').replaceChildren(...ORDER.map((k, i) => { const P = PLANS[k], b = document.createElement('button'), im = document.createElement('img'), n = document.createElement('b'), s = document.createElement('span'), q = document.createElement('small'); b.type = 'button'; b.className = 'homeItem'; im.src = picture(k); im.alt = ''; n.textContent = P.name; s.textContent = P.say; q.append(...Object.entries(total(k)).map(([m, v]) => { const e = document.createElement('i'); e.textContent = `${iconOf(m)} ${nameOf(m)} ${v}`; return e; })); b.append(im, n, s, q); b.addEventListener('focus', () => { sel = i; }); b.addEventListener('click', () => choose(k)); return b; })); g.refresh(); $('homesList').children[sel]?.focus(); }
   function close() { picking = false; g.refresh(); g.relock(); }
   function choose(k) { picking = false; g.refresh(); g.relock(); start(k); }
   function pickKey(e) { const c = e.code; if (c === 'Escape' || c === 'KeyX') { close(); return true; }
@@ -118,7 +118,7 @@ export function createHouse(g) {
     if (MULTI && taken(x, z)) return '명소나 착륙장에서 조금 떨어져 주세요'; if (Math.hypot(g.tentAt().x - x, g.tentAt().z - z) < F + 2.2) return '텐트와 너무 가까워요'; if (L.some((q) => q !== P?.move && Math.hypot(q.x - x, q.z - z) < (MULTI ? HOMES.GAP : F + Math.max(...PLANS[q.k].foot)))) return MULTI ? '다른 집과 조금 떨어져 주세요' : '다른 집과 너무 가까워요'; if (g.things().some((t) => over(t, 0.5))) return '놓아둔 물건을 먼저 치워 주세요'; if (g.wild?.().some((t) => over(t, 0.5))) return '나무가 없는 곳에 지어 주세요. 벤 나무도 다른 사람에게는 보여요'; if (g.stumps().some((t) => over(t, 0))) return '그루터기가 있어요';
     const c = g.trunks(x, z, F - 0.4); return c ? (c.tree ? '나무가 있어요. 베거나 옮겨 주세요' : '바위가 있어요') : '';
   }
-  function confirm() { if (!P) return false; const { x, z, dir } = spot(), why = blocked(P.k, x, z, dir); if (why) { toast(why); return false; } const { k, move } = P; stop(); if (move) { Object.assign(move, { x, z, dir }); settle(move); toast(`${PLANS[k].name}${PIECE(PLANS[k].name)} 옮겼어요`); } else { add({ k, x, z, dir, s: 0, p: {}, lamp: true, ...(MULTI ? { o: bus.pid, n: '' } : {}) }); toast('집터를 잡았어요. 재료를 넣어 지어 봐요', 3600); } clear(); save(); g.busy(); sound.wood('place'); dust(L[L.length - 1], 0.3, 10); return true; }
+  function confirm() { if (!P) return false; const { x, z, dir } = spot(), why = blocked(P.k, x, z, dir); if (why) { toast(why); return false; } const { k, move } = P; stop(); if (move) { Object.assign(move, { x, z, dir }); settle(move); toast(`${PLANS[k].name}${PIECE(PLANS[k].name)} 옮겼어요`); } else { add({ k, x, z, dir, s: 0, p: {}, lamp: true, ...(MULTI ? { o: bus.pid, n: '' } : {}) }); toast(MULTI && g.loose() ? '집터를 잡았어요. 로그인하지 않아서 이 브라우저에서만 내 집이고, 나중에 로그인하면 이어지지 않아요' : '집터를 잡았어요. 재료를 넣어 지어 봐요', MULTI && g.loose() ? 8000 : 3600); } clear(); save(); g.busy(); sound.wood('place'); dust(L[L.length - 1], 0.3, 10); return true; }
   /** 주소에 ?gift=집이름 을 붙여 열면 다 지은 집을 한 번만 곁에 세워 준다. 지금 있는 집과 기록은 그대로 둔다 */
   function gift(k) {
     if (MULTI) { toast('선물 집은 혼자 하기에서만 받을 수 있어요', 4000); return null; }

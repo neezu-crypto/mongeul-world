@@ -1,9 +1,9 @@
 // 나무 베기, 캠프파이어, 제작대와 만든 물건 놓기. 벤 나무는 그루터기에서 새싹이 나 사흘 뒤 다시 큰 나무가 된다.
-import { ART, picture, pictureURL } from './woodart.js?v=196';
-import { createPlay } from './woodplay.js?v=196';
-import { load, store } from './save.js?v=196';
-import { bus } from './bus.js?v=196';
-import { nearby } from './nearby.js?v=196'; import { MANOR, MINE, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=196';
+import { ART, picture, pictureURL } from './woodart.js?v=197';
+import { createPlay } from './woodplay.js?v=197';
+import { load, store } from './save.js?v=197';
+import { bus } from './bus.js?v=197';
+import { nearby } from './nearby.js?v=197'; import { MANOR, MINE, SNOW, bridgeY, coldAt, onLake, seaEdge, spotted } from './shared.js?v=197';
 const KEY = 'fow:wood:v1', TREE = ['참나무', '참나무', '벚나무', '소나무', '단풍나무', '은행나무'], LEAF = ['leaf', 'leaf', 'petal', 'needle', 'red', 'gold'];
 const SPROUT = 0.6, GROWN = 3, BURN = 0.4, FUEL_MAX = 2, SAFE = 19;
 export const MATS = { stone: { name: '돌멩이', icon: '🪨', hint: '땅에 굴러다녀요' }, log: { name: '나무토막', icon: '🪵', hint: '돌멩이로 나무를 베면' }, acorn: { name: '도토리', icon: '🌰', hint: '참나무를 살살 흔들면' }, cone: { name: '솔방울', icon: '🌲', hint: '소나무를 살살 흔들면' }, dew: { name: '이슬 구슬', icon: '💧', hint: '비가 갠 풀밭에' } };

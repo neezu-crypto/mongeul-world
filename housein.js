@@ -1,10 +1,10 @@
 // 집의 실내: 도면마다 전용 방이 있다. 사방이 막힌 온전한 방을 바깥처럼 자유 시점으로 돌아다니고, 창밖은 집을 지은 자리의 실제 풍경이다.
-import { DOLL_FURNI } from './dolls.js?v=196';
-import { bus } from './bus.js?v=196'; import { HOMES } from './shared.js?v=196';
+import { DOLL_FURNI } from './dolls.js?v=197';
+import { bus } from './bus.js?v=197'; import { HOMES } from './shared.js?v=197';
 import * as THREE from './vendor/three.module.min.js';
-import { createFilm, greenhousePanels } from './film.js?v=196';
-import { builder, arch, slab, LV, LF } from './housekit.js?v=196';
-import { fir, gift, FURNI, painter, sleeper } from './furni.js?v=196';
+import { createFilm, greenhousePanels } from './film.js?v=197';
+import { builder, arch, slab, LV, LF } from './housekit.js?v=197';
+import { fir, gift, FURNI, painter, sleeper } from './furni.js?v=197';
 const PI = Math.PI, ME = 1.62, TALK = ['불꽃이 타닥타닥 춤춰요', '손끝부터 노곤노곤해져요', '장작 냄새가 좋아요', '여기가 우리 집이에요'];
 
 // ───────── 방 꾸밈 ─────────
