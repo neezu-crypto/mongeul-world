@@ -1,5 +1,5 @@
 // 눈섬. 앞부분(자리·땅 색·이글루 벽)은 늘 읽고 가볍다. 모형은 snowisle-look.js가 가까이 갈 때 만든다.
-import { SNOW, BRIDGE, PADS, DOCKS, bridgeY } from './shared.js?v=195';
+import { SNOW, BRIDGE, PADS, DOCKS, bridgeY } from './shared.js?v=196';
 const cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const SNOW_ITEMS = {
   snowcrystal: { name: '눈꽃 결정', icon: '❄️', isle: true, hint: '눈섬의 눈밭에서', say: '똑같은 모양은 하나도 없대요', size: 0.6, w: 1 },
