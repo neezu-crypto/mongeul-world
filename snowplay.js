@@ -1,8 +1,8 @@
 // 눈섬의 작은 놀거리: 스케이트 자국, 이글루에서 쉬기, 눈토끼 찾기, 눈싸움
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, coldAt, onLake } from './shared.js?v=204';
-import { store, load } from './save.js?v=204';
-import { bus } from './bus.js?v=204';
+import { SNOW, coldAt, onLake } from './shared.js?v=205';
+import { store, load } from './save.js?v=205';
+import { bus } from './bus.js?v=205';
 const KEY = 'fow:snow:v1', MARKS = 200, LIFE = 20, BALLS = 24, MAX = 8, SPAN = 10;
 export function createSnowplay(g, bunnies) {
   const { scene, player, toast, sound, calm, dummy } = g; let S = { b: [] }; try { const s = JSON.parse(load(KEY) || 'null'); if (Array.isArray(s?.b)) S.b = [...new Set(s.b)].filter((i) => Number.isInteger(i) && i >= 0 && i < bunnies.length); } catch (_) { /* 처음부터 */ }

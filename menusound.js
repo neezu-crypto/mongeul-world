@@ -1,6 +1,6 @@
 // 첫 화면의 소리: 새소리 녹음 하나와 브라우저가 만드는 오르골. 게임 소리(sound.js)는 받을 것이 많아 여기서는 부르지 않는다.
 //  브라우저는 사람이 누르기 전에는 소리를 막는다. 막혀 있으면 처음 누른 때부터 난다. 소리 설정과 크기는 게임과 같은 것을 쓴다
-import { SOUNDS } from './where.js?v=204';
+import { SOUNDS } from './where.js?v=205';
 const KEY = 'fow:sound:v1', read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }, hz = (m) => 440 * 2 ** ((m - 69) / 12);
 const CHORDS = [[53, 60, 64, 69], [50, 57, 65, 69], [58, 62, 65, 69], [48, 55, 64, 67]], SCALE = [65, 67, 69, 72, 74, 77, 79, 81];
 export function menuSound(changed = () => {}) {

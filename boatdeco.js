@@ -1,7 +1,7 @@
 // 나무배 꾸미기: 배 색과 네 자리의 장식. 모양은 처음 쓸 때 한 번만 만들고 배마다 나눠 쓴다.
 //  꾸밈새는 숫자 다섯 개 [배 색, 뱃머리, 뱃전, 깃대, 뒷자리]. 0은 아무것도 없음. 종류 수는 shared.js의 BOAT_LOOK과 같아야 한다
 import * as THREE from './vendor/three.module.min.js';
-import { COLORS, wreath } from './furni.js?v=204'; import { BOAT_LOOK } from './shared.js?v=204';
+import { COLORS, wreath } from './furni.js?v=205'; import { BOAT_LOOK } from './shared.js?v=205';
 const PI = Math.PI, L = 1.95, W = 0.88, ball = (b, x, y, z, r, color, line = true, s = [1, 1, 1]) => b.put(0, 'plain', new THREE.SphereGeometry(r, 10, 8), { at: [x, y, z], color, line, scale: s });
 /** 뱃전의 한 점. s: 앞 -1 ~ 뒤 1 */
 const rim = (e, s) => [e * ((s < 0 ? W * (1 - (-s) ** 2.5) + 0.05 : W * (1 - 0.32 * s * s)) - 0.02), 0.46 + (s < 0 ? 0.34 : 0.14) * s * s, s * L];

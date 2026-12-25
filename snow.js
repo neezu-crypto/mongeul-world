@@ -3,9 +3,9 @@ const cl = (v) => Math.min(1, Math.max(0, v)), R = (a, b) => a + Math.random() *
 const BODY = [0.34, 0.72], HEAD = 0.2; // 눈덩이 반지름(m)
 const SCARF = [['#e88276', '#f6c0a8'], ['#6fa9c9', '#c3e0ee'], ['#8dbb72', '#dcebb8'], ['#c492c9', '#ecd2ee']];
 
-import { bus } from './bus.js?v=204';
-import { SNOW, coldAt } from './shared.js?v=204';
-import { season, santa } from './season.js?v=204';
+import { bus } from './bus.js?v=205';
+import { SNOW, coldAt } from './shared.js?v=205';
+import { season, santa } from './season.js?v=205';
 export function createSnow(g, first) {
   const { THREE, scene, player, dummy, calm, toast, sound } = g;
   let amount = 0, cover = first?.cover ? 1 : 0, made = 0, deep = cover > 0.5, chill = 0; const men = [], here = () => Math.max(cover, g.here()), room = (q) => { const L = men.filter((m) => ever(m) === ever(q)); if (L.length >= (ever(q) ? SNOW.MEN : MAX)) men.splice(men.indexOf(L[0]), 1); };

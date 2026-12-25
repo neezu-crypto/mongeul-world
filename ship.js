@@ -1,10 +1,10 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=204';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=204';
-import { createFilm } from './film.js?v=204';
-import { moor } from './glider.js?v=204'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=204';
+import { MULTI, store } from './save.js?v=205';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=205';
+import { createFilm } from './film.js?v=205';
+import { moor } from './glider.js?v=205'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=205';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
@@ -12,7 +12,7 @@ const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.
 const SOLID = [[0, -3.5, 0.5, 0.26], [0, 0.9, 0.46, 1.25], [0, 5.2, 0.98, 0.95]];
 
 /** 이어 붙인 단면으로 만드는 몸통. rows: z마다 [x, y] 점들 */
-function skin(rows, flip) {
+export function skin(rows, flip) {
   const p = [], u = []; for (let i = 0; i < rows.length - 1; i += 1) for (let j = 0; j < rows[i].length - 1; j += 1) { const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j + 1], d = rows[i + 1][j]; for (const e of flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) { p.push(...e); u.push(e[0] * 0.5 + e[1] * 0.3, e[2] * 0.3); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); return g;
 }

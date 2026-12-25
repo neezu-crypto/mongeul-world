@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=204'; import * as nat from './natsound.js?v=204'; import { createRoofRain } from './roofrain.js?v=204';
+import * as rec from './cooksound.js?v=205'; import * as nat from './natsound.js?v=205'; import { createRoofRain } from './roofrain.js?v=205';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -103,6 +103,16 @@ export function race(kind, n = 0) {
   if (kind === 'join') { wood(520, 0, 0.12); wood(700, 0.11, 0.12); } else if (kind === 'count') { wood(440, 0, 0.24); bell(660, 0, 0.03, 0.4); } else if (kind === 'go') { wood(660, 0, 0.26); [784, 988, 1319].forEach((f, i) => bell(f, i * 0.05, 0.05, 1.1)); puff(at, 0.4, 0.1, 1200); }
   else if (kind === 'pass') { const f = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319][Math.min(9, Math.max(0, n - 1))]; bell(f, 0, 0.05, 0.6); bell(f * 1.5, 0.08, 0.035, 0.7); }
   else if (kind === 'done') { [659, 784, 1047, 1319, 1568].forEach((f, i) => { bell(f, i * 0.11, 0.055, 1.2); tone(f / 2, at + i * 0.11, 0.4, 0.05, { type: 'triangle', attack: 0.01, send: 0.4 }); }); puff(at + 0.5, 0.9, 0.09, 1500, 'bandpass'); } else [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.09, 0.04, 1));
+}
+/** 해상전투: fire 물대포 · splash 물보라 · soak 흠뻑 · scoop 퍼내기 · load 다시 채움 · good 맞힘 */
+export function sea(kind, k = 0) {
+  if (!ctx || mode === 2) return; const at = ctx.currentTime;
+  if (kind === 'fire') { tone(210, at, 0.2, 0.2, { type: 'triangle', to: 78, attack: 0.003 }); puff(at, 0.16, 0.24, 900); puff(at + 0.05, 0.75, 0.13, 2300, 'bandpass'); }
+  else if (kind === 'splash') { puff(at, k ? 0.6 : 0.45, k ? 0.32 : 0.2, 1100); puff(at + 0.04, 0.7, 0.12, 2600, 'bandpass'); if (k) tone(140, at, 0.22, 0.15, { to: 64, attack: 0.004 }); for (let i = 0; i < 4; i += 1) tone(R(560, 940), at + 0.28 + i * 0.1, 0.07, 0.022, { to: R(940, 1350), attack: 0.005 }); }
+  else if (kind === 'soak') { puff(at, 1.5, 0.4, 700); puff(at + 0.2, 1.6, 0.2, 2000, 'bandpass'); tone(120, at, 0.5, 0.2, { to: 48, attack: 0.006 }); for (let i = 0; i < 10; i += 1) tone(R(380, 900), at + 0.5 + i * 0.13, 0.09, 0.03, { to: R(800, 1300), attack: 0.005 }); }
+  else if (kind === 'scoop') { puff(at, 0.28, 0.12, 1000, 'bandpass'); tone(R(260, 320), at + 0.05, 0.12, 0.05, { to: 520, attack: 0.006 }); puff(at + 0.42, 0.4, 0.13, 1700); }
+  else if (kind === 'load') { tone(330, at, 0.09, 0.07, { type: 'triangle', to: 470, attack: 0.004 }); puff(at, 0.05, 0.04, 2400, 'bandpass'); }
+  else { tone(784, at, 0.4, 0.05, { attack: 0.004, send: 0.4 }); tone(1175, at + 0.08, 0.5, 0.045, { attack: 0.004, send: 0.4 }); }
 }
 /** 멀리서 들리는 작은 방울 */
 export function jingle(freq, delay = 0, v = 0.02) { if (!ctx || mode === 2) return; tone(freq, ctx.currentTime + delay, 0.5, v, { type: 'sine', attack: 0.004, send: 0.5 }); tone(freq * 2.41, ctx.currentTime + delay, 0.25, v * 0.35, { attack: 0.003, send: 0.4 }); }

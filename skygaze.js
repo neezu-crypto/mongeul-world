@@ -1,7 +1,7 @@
 // 누워서 하늘 보기: 풀밭에 누운 시선, 모양 구름, 별자리, 별똥별, 새 떼
 import * as THREE from './vendor/three.module.min.js';
-import { drawFish, FISH } from './fishing.js?v=204';
-import { blossom } from './garden.js?v=204';
+import { drawFish, FISH } from './fishing.js?v=205';
+import { blossom } from './garden.js?v=205';
 
 const KEY = 'fow:sky:v1', TAU = Math.PI * 2, EYE = 0.42;
 export const CLOUDS = {
