@@ -1,12 +1,14 @@
 // 배와 선착장의 부딪침. 화면을 모르는 순수 코드로, 서버와 화면이 같은 셈을 쓴다. 볼록한 테두리끼리 얼마나 겹쳤는지 재고 밀어낼 쪽을 찾는다
-import { DOCKS, SHIP } from './shared.js?v=208';
-import { moor } from './glider.js?v=208';
+import { DOCKS, SHIP } from './shared.js?v=215';
+import { moor } from './glider.js?v=215';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** 대포배의 반 너비. 배 앞은 -z, 뱃머리로 갈수록 좁아진다 */
 export const wideAt = (z) => SHIP.W * (z < -1.8 ? Math.sqrt(Math.max(0, 1 - ((-1.8 - z) / (SHIP.L - 1.8)) ** 2)) : 1 - 0.1 * cl((z - 2) / 5.5));
 const shape = (zs, w) => { const a = zs.map((z) => [w(z), z]), p = [...a, ...a.map(([x, z]) => [-x, z]).reverse()].filter(([x], i) => Math.abs(x) > 1e-3 || i < a.length); return { p, r: Math.max(...p.map(([x, z]) => Math.hypot(x, z))) }; };
 /** 배마다의 테두리: 대포배, 유람선, 나무배 */
 export const CANNON = shape([-7.5, -7.2, -6.6, -5.8, -4.6, -3.2, -1.8, 2, 7.5], wideAt), LINER = shape([-7.5, -7.1, -6.3, -5.2, -4, -2.5, 0, 2.5, 5, 7.5], (z) => (z < 0 ? SHIP.W * (1 - (-z / SHIP.L) ** 2.8) + 0.06 : SHIP.W * (1 - 0.14 * (z / SHIP.L) ** 2))), ROWER = shape([-1.95, -1.4, -0.6, 0.4, 1.4, 1.95], (z) => (z < -1.9 ? 0.1 : z < -1 ? 0.6 : z > 1.8 ? 0.6 : 0.88));
+/** 열기구 바구니 */
+export const BASKET = shape([-1.25, 1.25], () => 1.6);
 /** 월드에 놓인 테두리. pad: 이만큼 떨어져 있어야 한다 */
 export function hull(x, z, d, s, pad = 0.12) { const c = Math.cos(d), n = Math.sin(d); return { x, z, r: s.r, pad, p: s.p.map(([a, b]) => [x + a * c + b * n, z - a * n + b * c]) }; }
 /** A를 B 밖으로 가장 조금 밀어내는 [x쪽, z쪽, 거리]. 안 겹쳤으면 null */

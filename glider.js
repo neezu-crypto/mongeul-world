@@ -1,29 +1,23 @@
 // 패러글라이딩의 규칙: 날기·따뜻한 바람·물에 빠졌을 때 오는 구조대. 그림도 네트워크도 모르는 순수 계산이라 화면과 서버가 함께 쓴다
-import { DOCKS, GLIDE, VOLC } from './shared.js?v=208';
+import { DOCKS, GLIDE, VOLC } from './shared.js?v=215';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, turnTo = (a, b) => ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 /** 따뜻한 바람: 분화구와 온천 위. r 반지름, up 가운데가 밀어 올리는 빠르기, top 이 높이에서 힘이 다한다 */
 export const WARM = [{ x: VOLC.x, z: VOLC.z, r: 42, up: 5, top: 92, y: VOLC.lavaY }, { x: VOLC.spa.x, z: VOLC.spa.z, r: 16, up: 4, top: 62, y: VOLC.spa.y }];
 export const warmAt = (x, z, y) => { let v = 0; for (const q of WARM) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.r) v = Math.max(v, q.up * (1 - (d / q.r) ** 4) * (1 - ss(q.top - 26, q.top, y))); } return v; };
 /** 가만히 날 때의 오르내림. 남의 화면이 높이를 짐작하는 데 쓴다 */
 export const drift = (x, z, y) => warmAt(x, z, y) - 0.9;
-export const wing = (o = {}) => ({ x: 0, y: 0, z: 0, dir: 0, v: 4, vy: 0, w: 0, rest: 0, gust: 0, lane: 0, ...o });
-const H = 1 / 120, GUST = 3.4; /** 마지막 고리를 지날 때 낮으면 과녁까지 닿게 잠깐 바람이 받쳐 준다(초) */
+export const wing = (o = {}) => ({ x: 0, y: 0, z: 0, dir: 0, v: 4, vy: 0, w: 0, rest: 0, ...o });
+const H = 1 / 120;
 const sinkOf = (v) => 0.84 + Math.max(0, v - GLIDE.V) * 0.36 + Math.max(0, GLIDE.V - v) * 0.12;
-export const puff = (q, i) => { if (i < GLIDE.hoops.length - 1) return 0; const L = GLIDE.land, [x, , z] = GLIDE.hoops[i], ref = L.y + 1.5 + Math.hypot(x - L.x, z - L.z) * sinkOf(q.v) / q.v; return cl((ref - q.y - 0.3) * 0.4) * 1.5; };
 /** 한 걸음 난다. turn 1 왼쪽 · -1 오른쪽, pace 1 빠르게 · -1 천천히. 고른 간격으로 나눠 셈해 주사율이 달라도 같은 길로 난다 */
 export function fly(q, turn, pace, dt) {
   q.rest = Math.min(0.25, q.rest + dt); while (q.rest >= H) { q.rest -= H; q.w += (turn * GLIDE.TURN - q.w) * (H * 2.6); q.dir += q.w * H; const want = pace > 0 ? GLIDE.FAST : pace < 0 ? GLIDE.SLOW : GLIDE.V; q.v += (want - q.v) * (H * 1.5);
-    const sink = sinkOf(q.v) + Math.abs(q.w) * 0.35; const gust = q.gust > 0 ? GUST : 0; q.gust -= H; q.vy += (warmAt(q.x, q.z, q.y) + gust + (q.lane || 0) - sink - q.vy) * (H * 2.4); q.x -= Math.sin(q.dir) * q.v * H; q.z -= Math.cos(q.dir) * q.v * H; q.y += q.vy * H; } return q;
+    const sink = sinkOf(q.v) + Math.abs(q.w) * 0.35; q.vy += (warmAt(q.x, q.z, q.y) - sink - q.vy) * (H * 2.4); q.x -= Math.sin(q.dir) * q.v * H; q.z -= Math.cos(q.dir) * q.v * H; q.y += q.vy * H; } return q;
 }
-/** 바람 고리는 정해진 높이에 가만히 있다. 고리 쪽을 보고 날면 바람길이 그 높이로 살며시 이끌어, 빨리 날든 천천히 날든 지날 수 있다.
-    너무 높거나 낮게(REACH 밖) 있거나 다른 쪽을 보면 돕지 않아 마음대로 날 수 있다 */
-export const RING = 5, EYE = 1.2, REACH = 16;
-export function laneOf(q, from) {
-  let best = null, near = 75; for (let i = from; i < GLIDE.hoops.length; i += 1) { const [x, y, z] = GLIDE.hoops[i], d = Math.hypot(q.x - x, q.z - z); if (d < near && d > 1 && Math.abs(turnTo(q.dir, Math.atan2(q.x - x, q.z - z))) < 1.1) { near = d; best = y - EYE - q.y; } }
-  if (best === null || Math.abs(best) > REACH) return 0; const still = warmAt(q.x, q.z, q.y) - sinkOf(q.v) - Math.abs(q.w) * 0.35; return cl(best / Math.max(0.8, (near - 4) / Math.max(4, q.v)) - still, -3, 3);
-}
+/** 바람 고리는 정해진 높이에 가만히 있고, 아무도 이끌어 주지 않는다. W·S를 놓고 날면 가장 멀리 날아 고리 다섯 개를 모두 지날 수 있다 */
+export const RING = 5, EYE = 1.2;
 /** 서버: 이만큼 지났을 때 있을 수 있는 가장 높은 곳이 얼마나 바뀌는가 */
-export const climb = (x, z) => Math.max(-0.5, ...WARM.map((q) => (Math.hypot(x - q.x, z - q.z) < q.r + 8 ? q.up : -1)), GLIDE.hoops.some(([a, , b]) => Math.hypot(x - a, z - b) < 78) ? 1 : -1 /* 고리로 이끄는 바람길 */);
+export const climb = (x, z) => Math.max(-0.5, ...WARM.map((q) => (Math.hypot(x - q.x, z - q.z) < q.r + 8 ? q.up : -1)));
 
 // ───────── 구조대 ─────────
 /** 선착장 옆에 구조 보트를 매어 둔 자리. side는 어느 쪽인가 */

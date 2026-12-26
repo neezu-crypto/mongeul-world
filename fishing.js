@@ -1,6 +1,6 @@
 // 낚시: 낚시터(나무 데크), 물고기·유리병 편지, 기다리고 들어 올리는 흐름
 //  서두르게 하지 않는다. 놓쳐도 잃는 것이 없고, 같은 자리에서 다시 기다리면 된다.
-import { SNOW, onLake } from './shared.js?v=208';
+import { SNOW, onLake } from './shared.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
 
 // when: 나오는 때(dawn·day·dusk·night), w: 나올 비중, cm: 크기 범위, hint: 도감에서 아직 못 만났을 때 보이는 말
@@ -108,7 +108,7 @@ export function pierHeight(piers, x, z) {
 }
 export function buildPiers(piers, scene) {
   const plank = new THREE.InstancedMesh(new THREE.BoxGeometry(WIDE * 2 + 0.1, 0.1, 0.4), new THREE.MeshLambertMaterial({ color: 0xffffff }), piers.length * 25);
-  const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.13, 4.2, 8), new THREE.MeshLambertMaterial({ color: 0xb08968 }), piers.length * 6);
+  const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.13, 10, 8), new THREE.MeshLambertMaterial({ color: 0xb08968 }), piers.length * 6);
   const o = new THREE.Object3D(), c = new THREE.Color(); let n = 0, m = 0;
   for (const p of piers) {
     const ang = Math.atan2(p.dx, p.dz);
@@ -118,7 +118,7 @@ export function buildPiers(piers, scene) {
       plank.setColorAt(n, c.set(0xdcb891).offsetHSL(0, 0, r * 0.07)); n += 1;
     }
     for (const u of [1.6, 5.2, LEN - 0.3]) for (const s of [-1, 1]) {
-      o.position.set(p.x + p.dx * u - p.dz * s * (WIDE + 0.02), p.y - 1.72, p.z + p.dz * u + p.dx * s * (WIDE + 0.02)); o.rotation.set(0, 0, 0); o.updateMatrix(); post.setMatrixAt(m, o.matrix); m += 1;
+      o.position.set(p.x + p.dx * u - p.dz * s * (WIDE + 0.02), p.y - 4.62 /* 깊어진 바닥까지 */, p.z + p.dz * u + p.dx * s * (WIDE + 0.02)); o.rotation.set(0, 0, 0); o.updateMatrix(); post.setMatrixAt(m, o.matrix); m += 1;
     }
   }
   plank.frustumCulled = post.frustumCulled = false; scene.add(plank, post);

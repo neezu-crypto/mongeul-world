@@ -1,8 +1,8 @@
 // Esc 메뉴: 게임 설정, 단축키, 기록. 설정은 이 브라우저에만 저장한다.
-import { LOCAL, SERVER } from './where.js?v=208';
-import { MULTI } from './save.js?v=208';
+import { LOCAL, SERVER } from './where.js?v=215';
+import { MULTI } from './save.js?v=215';
 const KEY = 'fow:settings:v1';
-const BASE = { all: 100, music: 100, fx: 100, sens: 100, invert: false, fov: 68, quality: 2, hud: true, cast: false, seat: false };
+const BASE = { all: 100, music: 100, fx: 100, sens: 100, invert: false, fov: 68, quality: 2, hud: true, cast: false, seat: false, bump: true };
 const RANGE = { all: [0, 100], music: [0, 100], fx: [0, 100], sens: [30, 250], fov: [50, 90], quality: [0, 2] };
 function load() {
   const s = { ...BASE }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; for (const k in BASE) if (typeof o[k] === typeof BASE[k] && (typeof o[k] === 'boolean' || (Number.isFinite(o[k]) && o[k] >= RANGE[k][0] && o[k] <= RANGE[k][1]))) s[k] = o[k]; } catch (_) { /* 기본값으로 */ }
@@ -10,7 +10,7 @@ function load() {
 }
 export const settings = load();
 const KEYS = [
-  ['움직이기', ['WASD', '걷기'], ['Shift', '누르고 있으면 달리기'], ['Space', '폴짝'], ['마우스', '둘러보기']],
+  ['움직이기', ['WASD', '걷기'], ['Shift', '누르고 있으면 달리기'], ['Space', '폴짝 · 벽에서 한 번 더 누르면 벽 차기'], ['앞으로 + Space', '짚고 넘기 · 매달려 오르기'], ['마우스', '둘러보기']],
   ['하기', ['E · 클릭', '바라보는 것과 상호작용'], ['X · 오른쪽 클릭', '하던 일 그만두기'], ['휠 · 방향키', '할 일이 여럿일 때 고르기'], ['C', '바로 앉기 · 일어나기'], ['T', '바로 텐트 치기']],
   ['창 열기', ['B', '가방'], ['J', '수집 도감'], ['M', '전체 지도(휠 확대·끌기·U 표시 끄기)'], ['L', '산책 일기'], ['Esc', '메뉴'], ['H', '메뉴의 단축키']],
   ['화면과 소리', ['V', '1인칭 · 3인칭'], ['휠', '3인칭 거리'], ['F', '전체화면'], ['O', '소리 바꾸기'], ['N', '꾹 누르면 시간 흐름'], ['P', '자동 산책']],
@@ -32,6 +32,8 @@ export function createPause(g) {
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   function row(label, ctl, id) { const r = make('div', 'setRow'), t = make('span', '', label); t.id = `set-${id}`; ctl.setAttribute('aria-labelledby', t.id); r.append(t, ctl); body.append(r); }
   const head = (t) => body.append(make('h2', '', t));
+  //  출처를 꼭 적어야 하는 음악
+  function credit() { const p = make('p', 'fine', '해상전투 음악 '), link = (t, href) => { const l = make('a', '', t); l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; }; p.append(link('“Run Amok” Kevin MacLeod', 'https://incompetech.com'), ' · ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), ' · 길이와 크기를 다듬었어요'); body.append(p); }
   function slider(k, label, unit, min = RANGE[k][0], max = RANGE[k][1], step = 5) {
     const box = make('span', 'slide'), i = make('input'), o = make('output'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.setAttribute('aria-labelledby', `set-${k}`); box.append(i, o);
     i.addEventListener('input', () => { settings[k] = Number(i.value); show(); g.apply(settings); }); i.addEventListener('change', save);
@@ -45,9 +47,9 @@ export function createPause(g) {
   const flip = (k) => [() => settings[k], (v) => { settings[k] = v; save(); g.apply(settings); }];
   head('소리');
   choice('mode', '들을 소리', ['자연 + 음악', '자연만', '끄기'], () => g.sound.getMode(), (i) => g.sound.setMode(i));
-  slider('all', '전체 크기', '%'); slider('music', '음악 크기', '%'); slider('fx', '자연 · 효과음 크기', '%');
+  slider('all', '전체 크기', '%'); slider('music', '음악 크기', '%'); slider('fx', '자연 · 효과음 크기', '%'); credit();
   head('조작');
-  slider('sens', '마우스 속도', '%', 30, 250, 10); toggle('invert', '마우스 위아래 반대로', ...flip('invert'));
+  slider('sens', '마우스 속도', '%', 30, 250, 10); toggle('invert', '마우스 위아래 반대로', ...flip('invert')); toggle('bump', '부딪히면 밀려나기 (다른 사람 · 탈것)', ...flip('bump'));
   head('화면');
   choice('view', '시점', ['3인칭', '1인칭'], () => (g.view.get() === 'third' ? 0 : 1), (i) => g.view.set(i ? 'first' : 'third'), () => g.view.locked());
   slider('fov', '시야 넓이', '°', 50, 90, 1);

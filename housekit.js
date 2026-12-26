@@ -1,7 +1,7 @@
 // 집의 겉모습: 입체 조각을 쌓아 만든 도면. 붓으로 칠한 듯한 표면과 갈색 테두리로 풍경의 그림체에 맞춘다.
 //  좌표: 문이 +z, 바닥이 y=0. 단계 0 터 · 1 뼈대 · 2 벽 · 3 지붕
 import * as THREE from './vendor/three.module.min.js';
-import { COLD_GLSL } from './isles.js?v=208';
+import { COLD_GLSL } from './isles.js?v=215';
 const V = THREE.Vector3, PI = Math.PI, ALL = [0, 1, 2, 3];
 const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -33,13 +33,14 @@ const VS = `varying vec2 vUv; varying vec3 vN, vC, vW; varying float vD;
 #endif
     vN = normalize(mat3(M) * normal); vec4 w = M * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const DITHER = 'if (uAlpha < 1.0 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > uAlpha) discard;';
-const FS = `uniform sampler2D uMap; uniform vec3 uTint, uFogColor, uWash; uniform vec4 uShed; uniform float uFogNear, uFogFar, uSnow, uAlpha, uLit, uPane, uRoom;
+const FS = `uniform sampler2D uMap; uniform vec3 uTint, uFogColor, uWash; uniform vec4 uShed; uniform float uFogNear, uFogFar, uSnow, uAlpha, uLit, uPane, uRoom, uRain; uniform vec4 uSoak[10];
   varying vec2 vUv; varying vec3 vN, vC, vW; varying float vD; ${COLD_GLSL}
   void main() { ${DITHER}
     vec3 n = normalize(vN), c = texture2D(uMap, vUv).rgb * vC; float l = dot(n, normalize(vec3(0.42, 0.78, 0.46)));
     vec3 shade = mix(vec3(0.60, 0.59, 0.72), vec3(1.05, 1.03, 0.98), smoothstep(-0.45, 0.42, l)); shade += 0.07 * smoothstep(0.55, 0.95, l);
     float s = max(uSnow, coldK(vW.xz)) * smoothstep(0.30, 0.62, n.y + 0.10 * sin(vW.x * 3.1 + vW.z * 2.3) + 0.06 * sin(vW.z * 7.0)); if (s > 0.0 && vW.y < 1.15) { vec2 q = vW.xz - uShed.xy, l = vec2(q.x * uShed.w - q.y * uShed.z, q.x * uShed.z + q.y * uShed.w), e = smoothstep(vec2(0.0), vec2(0.5), vec2(2.05 - abs(l.x), 4.0 - abs(l.y + 0.14))); s *= 1.0 - e.x * e.y; } // 유람선 유리천장 아래는 눈이 쌓이지 않는다
     c = mix(c, vec3(0.92, 0.97, 1.05), s * 0.95 * (1.0 - uPane));
+    float wk = uRain * (0.35 + 0.35 * clamp(n.y, 0.0, 1.0)); for (int i = 0; i < 10; i++) { vec4 q = uSoak[i]; if (q.z > 0.0) wk = max(wk, q.z * smoothstep(q.w, q.w * 0.35, distance(vW.xz, q.xy) + 0.25 * sin(vW.y * 5.0 + vW.x * 3.0))); } c *= mix(vec3(1.0), vec3(0.62, 0.66, 0.74), clamp(wk, 0.0, 1.0) * (1.0 - s) * (1.0 - uPane)); // 젖으면 색이 짙어진다
     vec3 col = c * shade * uTint; if (uPane > 0.5) col = mix(c * vec3(0.52, 0.72, 0.80) * uTint, c * vec3(1.12, 0.80, 0.42), uLit);
     if (uPane > 0.5) col = mix(col, vec3(0.92, 0.97, 1.05) * shade * uTint + vec3(0.16, 0.09, 0.03) * uLit, s * 0.95); // 기울어진 유리·비닐 지붕에도 눈이 덮인다
     col = mix(col, uWash, uRoom); col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, vD)); gl_FragColor = vec4(col, 1.0);
@@ -155,7 +156,7 @@ export const STEP = ['터 닦기', '뼈대 세우기', '벽과 창 달기', '지
 
 /** 도면으로 집 한 채를 세운다. parts[단계]를 보이거나 감춘다 */
 export function createKit({ makeTexture, shared }) {
-  const tex = surfaces(makeTexture), lit = { value: 0 }, cache = {}, mats = {}, base = { uTint: shared.uTint, uFogColor: shared.uFogColor, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar, uSnow: shared.uSnow, uShed: shared.uShed, uLit: lit };
+  const tex = surfaces(makeTexture), lit = { value: 0 }, cache = {}, mats = {}, base = { uTint: shared.uTint, uFogColor: shared.uFogColor, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar, uSnow: shared.uSnow, uShed: shared.uShed, uRain: shared.uWet, uSoak: shared.uSoak, uLit: lit };
   const mat = (k, ghost) => mats[k + (ghost ? '~' : '')] ||= k === 'line' ? new THREE.ShaderMaterial({ uniforms: { ...base, uAlpha: { value: ghost ? 0.34 : 1 } }, vertexShader: LV, fragmentShader: LF, side: THREE.BackSide })
     : new THREE.ShaderMaterial({ uniforms: { ...base, uMap: { value: tex[k] }, uPane: { value: k === 'pane' ? 1 : 0 }, uAlpha: { value: ghost ? 0.42 : 1 }, uWash: ghost ? wash : { value: new THREE.Color(1, 1, 1) }, uRoom: { value: ghost ? 0.42 : 0 } }, vertexShader: VS, fragmentShader: FS, vertexColors: true, side: k === 'pane' ? THREE.DoubleSide : THREE.FrontSide });
   const wash = { value: new THREE.Color(1, 0.96, 0.8) };

@@ -1,12 +1,13 @@
 // 나무배: 제작대에서 만들어 물가에 띄우고, 함께 걷는 몽실이와 둘이 타고 노를 젓는다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0
-import { seaEdge } from './shared.js?v=208';
+import { seaEdge } from './shared.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
-import { ROWER, bump, depth, hull } from './hull.js?v=208';
-import { MULTI, store } from './save.js?v=208';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=208';
-import { season } from './season.js?v=208';
-import { PAINTS, SLOTS, createDress, lookOf } from './boatdeco.js?v=208';
+import { BRACE, ELASTIC, MASS, calmDown, crash, flung, hold, laden, rebound, shove, speedOf } from './laws.js?v=215';
+import { ROWER, bump, depth, hull } from './hull.js?v=215';
+import { MULTI, store } from './save.js?v=215';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=215';
+import { season } from './season.js?v=215';
+import { PAINTS, SLOTS, createDress, lookOf } from './boatdeco.js?v=215';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:boat:v1', L = 1.95, W = 0.88, SEAT = 0.36, ME = [-0.26, 0.42], PAL = [0.3, -0.8], BOW = [0, -1.34], ROW = 4.2, FAST = 6.8, DRAFT = 0.32, REACH = 3.7;
 const and = (n) => { const k = n.charCodeAt(n.length - 1) - 0xac00; return k >= 0 && k < 11172 && k % 28 ? '과' : '와'; };
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
@@ -21,7 +22,7 @@ function plankHull() {
 }
 
 export function createBoat(g) {
-  const { scene, player, kit, calm, toast, sound, waterY } = g, S = { on: false, x: 0, z: 0, dir: 0 }, own = new Set(); let look = lookOf(), here = false, v = 0, ph = 0, pull = 0, warned = -99, saveAt = 0, dry = { x: player.x, z: player.z };
+  const { scene, player, kit, calm, toast, sound, waterY } = g, S = { on: false, x: 0, z: 0, dir: 0, v: 0, kx: 0, kz: 0, kw: 0 }, own = new Set(); let look = lookOf(), here = false, v = 0, ph = 0, pull = 0, warned = -99, saveAt = 0, dry = { x: player.x, z: player.z };
   //  함께하기: 내 배 옆자리 손님(guest), 내가 얻어 탄 배(ride), 다른 사람들의 배(fleet). 자리는 서버가 정한다
   const fleet = new Map(), post = (o) => (MULTI ? g.post(o) : true), P = () => ride || S; let guest = -1, ride = null, asked = -1, askedAt = 0, told = -99;
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { look = lookOf(s.look); for (const k of Array.isArray(s.own) ? s.own : []) if (typeof k === 'string' && k.length < 6) own.add(k); look.slice(1).forEach((n, i) => { if (n) own.add(`${i}-${n}`); }); } if (s && [s.x, s.z, s.dir].every(Number.isFinite) && seaEdge(s.x, s.z) > 0) { Object.assign(S, { x: s.x, z: s.z, dir: s.dir, on: !!s.on }); here = true; } } catch (_) { /* 배 없음 */ }
@@ -47,7 +48,7 @@ export function createBoat(g) {
   const wet = (x, z) => seaEdge(x, z) > 3 && g.heightAt(x, z) < waterY - DRAFT && !g.onPier(x, z) && !g.icy(x, z);
   //  해상전투의 대포배도 막는 것으로 본다. 이미 겹쳤을 때는 더 파고드는 쪽만 막아서 빠져나올 수 있다
   const foe = { at: -1, k: 0 }, bars = (x, z, d) => { const F = g.foes(); if (!F.length) return false; const at = bus.frame; if (foe.at !== at) { foe.at = at; foe.k = S.on ? depth(hull(S.x, S.z, S.dir, ROWER), F, 0.1) : 0; } return depth(hull(x, z, d, ROWER), F, 0.1) > foe.k + 0.004; };
-  function fits(x, z, d) { if (bars(x, z, d)) return false; for (const [a, b] of [[0, -L], [-W, -0.9], [W, -0.9], [-W, 0.3], [W, 0.3], [-0.6, L], [0.6, L], [0, 0]]) if (!wet(...at(a, b, x, z, d))) return false; const c = g.collide(x, z, 1.1); return c.x === x && c.z === z; }
+  /* 자리가 맞는가 */ function fits(x, z, d) { if (bars(x, z, d)) return false; for (const [a, b] of [[0, -L], [-W, -0.9], [W, -0.9], [-W, 0.3], [W, 0.3], [-0.6, L], [0.6, L], [0, 0]]) if (!wet(...at(a, b, x, z, d))) return false; const c = g.collide(x, z, 1.1); return c.x === x && c.z === z; }
   const clear3 = (x, z) => { for (const b of fleet.values()) if (Math.hypot(b.x - x, b.z - z) < 3.6) return false; return true; };
   function spot() { for (let r = 2; r <= 9; r += 0.5) for (const o of [0, 0.35, -0.35, 0.7, -0.7]) { const a = player.yaw + o, x = player.x - Math.sin(a) * r, z = player.z - Math.cos(a) * r; for (const d of [a + PI / 2, a, a - PI / 4]) if (fits(x, z, d) && clear3(x, z)) return near2(x, z) ? { x, z, dir: d } : null; } return null; }
   /** 배에서 REACH 안에 발 디딜 곳이 있어야 띄운다 */
@@ -63,7 +64,7 @@ export function createBoat(g) {
     Object.assign(S, q, { on: false }); here = true; v = 0; save(); post({ a: 'set', x: S.x, z: S.z, d: S.dir, k: look, ...(g.asks() ? { ask: 1 } : {}) }); sound.boat('launch'); for (let i = 0; i < 4; i += 1) ripple(...at(0, (i - 1.5) * 1.1), 2.6); toast('🛶 나무배를 띄웠어요. 가까이에서 E를 누르면 탈 수 있어요', 3800); return true;
   }
   function board(quiet) {
-    if (!here || S.on || ride || (!quiet && !g.may('boat'))) return false; if (!quiet) dry = { x: player.x, z: player.z }; S.on = true; v = 0; pull = 0; seat(); player.vy = 0; player.onGround = true; save(); g.boarded(true); if (!quiet) post({ a: 'on' }); if (quiet) return true;
+    if (!here || S.on || ride || (!quiet && !g.may('boat'))) return false; if (!quiet && g.groundAt(player.x, player.z) > waterY - 0.5) dry = { x: player.x, z: player.z }; S.on = true; v = 0; pull = 0; seat(); player.vy = 0; player.onGround = true; save(); g.boarded(true); if (!quiet) post({ a: 'on' }); if (quiet) return true;
     sound.boat('board'); ripple(S.x, S.z, 2.2); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(guest >= 0 ? `🛶 ${g.nameOf(guest)} 님과 둘이 배를 탔어요. WASD로 노를 저어요` : m ? `🛶 ${m.name}${and(m.name)} 둘이 배를 탔어요. WASD로 노를 저어요` : '🛶 WASD로 노를 저어요. 몽실이와 함께 걷고 있으면 둘이 타요', 4600); return true;
   }
   function leave() {
@@ -78,23 +79,41 @@ export function createBoat(g) {
   const deck = (r = ride?.root || root) => r.position.y + SEAT, seat = () => { const p = P(); [player.x, player.z] = at(...(ride ? PAL : ME), p.x, p.z, p.dir); player.y = deck(); };
 
   // ───────── 노 젓기 ─────────
-  const NUDGE = Array.from({ length: 24 }, (_, i) => { const a = i / 8 * TAU, r = 0.06 + 0.12 * Math.floor(i / 8); return [Math.cos(a) * r, Math.sin(a) * r]; });
+  /** 막힌 자리 둘레에서 가장 가까운 뜰 수 있는 자리 [x쪽, z쪽] */
+  const NEAR = [0.05, 0.12, 0.22, 0.36].flatMap((r) => Array.from({ length: 16 }, (_, i) => [Math.cos(i / 16 * TAU) * r, Math.sin(i / 16 * TAU) * r])), LOW = -2, HIGH = 9; let bangAt = -1e9; const met = new Map();
+  function felt(dx, dz) { const k = Math.hypot(dx, dz); if (k < 0.5) return; if (k > 1 && performance.now() - bangAt > 260) { bangAt = performance.now(); if (S.on) sound.thud('hull', cl(k / 10)); else bus.hear(S.x, S.z, () => sound.thud('hull', cl(k / 10)), 50); ripple(S.x, S.z, 2 + k * 0.3); } if (S.on) { g.crash.shake(k, -dx, -dz); if (flung(k, BRACE.sit)) g.crash.reel(); } }
+  /** 다른 탈것과 부딪친다. 저마다 자기 몸만 셈한다 */
+  function meet(dt) {
+    for (const o of g.others()) {
+      const m = bump(hull(S.x, S.z, S.dir, ROWER), o, 0.25); if (!m) continue; const [a, b] = speedOf(S), u = -((a - o.vx) * m[0] + (b - o.vz) * m[1]), t = performance.now(); if (u > 0.3 && !(u < 1 && t - (met.get(o.id) ?? -1e9) < 600)) { met.set(o.id, t); const [d, e] = crash(u, ELASTIC.hull, MASS.rower, o.m); shove(S, m[0] * d, m[1] * d, cl(o.x - S.x, -L, L), cl(o.z - S.z, -L, L), L, LOW, HIGH); o.hit?.(-m[0] * e, -m[1] * e, S.x, S.z); felt(m[0] * d, m[1] * d); }
+      const deep = m[2] - 0.13; if (deep > 0) { const q = Math.min(deep, 14 * dt), x = S.x + m[0] * q, z = S.z + m[1] * q; if (fits(x, z, S.dir)) { S.x = x; S.z = z; } } // 겹치면 떼어 놓는다
+    }
+  }
+  /** 있는 그대로 나아가고, 막히면 막힌 쪽 빠르기만 잃는다 */
+  function plough(dt, turn) {
+    const w = turn + (S.kw || 0), sp = Math.hypot(...speedOf(S)), n = Math.max(1, Math.ceil((sp + Math.abs(w) * L) * dt / 0.12)), h = dt / n; let jx = 0, jz = 0;
+    for (let i = 0; i < n; i += 1) {
+      const nd = S.dir + w * h, [a, b] = speedOf(S), x = S.x + a * h, z = S.z + b * h; if (fits(x, z, nd)) { S.x = x; S.z = z; S.dir = nd; continue; }
+      const find = (d) => NEAR.find(([p, q]) => fits(x + p, z + q, d)); let dir = nd, q = find(nd); if (!q) { dir = S.dir; q = find(dir); } let nx = q ? q[0] : -a, nz = q ? q[1] : -b; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; if (q) { S.x = x + q[0]; S.z = z + q[1]; S.dir = dir; } else S.kw = 0;
+      const d = rebound(S, nx, nz, ELASTIC.land, MASS.rower, -nx * L * 0.7, -nz * L * 0.7, L, LOW, HIGH); if (d) { jx += d[0]; jz += d[1]; }
+    } if (Math.hypot(jx, jz) > 0.5) felt(jx, jz);
+  }
+  /** 비어 있는 내 배도 부딪히면 떠내려갔다가 멎는다 */
+  let drifted = false; function adrift(dt) { if (g.icy(S.x, S.z)) { S.kx = S.kz = S.kw = S.v = 0; return; } meet(dt); if (S.v || S.kx || S.kz || S.kw) { drifted = true; plough(dt, 0); calmDown(S, dt); S.v *= Math.exp(-dt / 0.9); if (Math.abs(S.v) < 0.02) S.v = 0; } else if (drifted) { drifted = false; save(); post({ a: 'drift', x: +S.x.toFixed(2), z: +S.z.toFixed(2), d: +turnTo(0, S.dir).toFixed(3) }); } }
   function row(dt, t, mx, mz, on, fast) {
     if (ride) { const x = player.x, z = player.z; glide(ride); seat(); out.vx = dt > 0 ? (player.x - x) / dt : 0; out.vz = dt > 0 ? (player.z - z) / dt : 0; if (Math.hypot(out.vx, out.vz) > 14) out.vx = out.vz = 0; if (on && t - told > 25) { told = t; toast(ride.in ? '노는 배 주인이 저어요. 편히 앉아 풍경을 봐요' : '배 주인이 타면 떠나요. E를 누르면 내려요'); } return out; }
     if (g.icy(S.x, S.z)) { v = 0; pull = 0; if (on && t - warned > 6) { warned = t; toast('호수가 얼어서 배가 움직이지 않아요. E를 누르면 내려요'); } seat(); return out; }
-    let want = 0, turn = 0; if (on) { const d = turnTo(S.dir, Math.atan2(-mx, -mz)), back = Math.abs(d) > 2.2; want = back ? -1.7 : (fast ? FAST : ROW) * Math.max(0.12, Math.cos(d)); turn = cl(d * 1.8, -1, 1) * 1.15; }
+    const load = laden(S.water || 0); let want = 0, turn = 0; if (on) { const d = turnTo(S.dir, Math.atan2(-mx, -mz)), back = Math.abs(d) > 2.2; want = (back ? -1.7 : fast ? FAST : ROW) * load * Math.max(0.12, Math.cos(d)); turn = cl(d * 1.8, -1, 1) * 1.15; }
     v += (want - v) * (1 - Math.exp(-dt * (on ? 1.5 : 0.75))); pull += ((on ? 1 : 0) - pull) * (1 - Math.exp(-dt * 5));
-    const nd = S.dir + turn * dt, sx = -Math.sin(nd) * v * dt, sz = -Math.cos(nd) * v * dt, was = [S.x, S.z];
-    { const F = g.foes(); for (const o of F) { const m = bump(hull(S.x, S.z, S.dir, ROWER), o, 0.1); if (!m) continue; const q = Math.min(m[2], 14 * dt), x = S.x + m[0] * q, z = S.z + m[1] * q; if (fits(x, z, S.dir)) { S.x = x; S.z = z; v *= Math.exp(-dt * 3); } } } // 큰 배에 밀리면 밀려난다
-    if (fits(S.x + sx, S.z + sz, nd)) { S.x += sx; S.z += sz; S.dir = nd; } else { // 물가에 닿으면 미끄러지거나 살짝 밀려난다
-      const q = [[sx, 0], [0, sz]].find(([a, b]) => Math.abs(a + b) > 1e-5 && fits(S.x + a, S.z + b, nd)) || (on ? NUDGE.find(([a, b]) => fits(S.x + a, S.z + b, nd)) : null); if (q) { S.x += q[0]; S.z += q[1]; S.dir = nd; v *= Math.exp(-dt * 3); } else { if (fits(S.x + sx, S.z + sz, S.dir)) { S.x += sx; S.z += sz; } else v *= Math.exp(-dt * 8); }
-    }
+    const was = [S.x, S.z]; if (dt > 0) { S.v = v; meet(dt); plough(dt, turn); calmDown(S, dt); v = S.v; }
     if (on) { const old = Math.floor(ph / TAU); ph += dt * (fast ? 4.6 : 3.3); if (Math.floor(ph / TAU) !== old) { sound.boat('row'); for (const s of [-1, 1]) ripple(...at(s * 2.4, -0.3), 1.3); ripple(...at(0, L), 1.8); } }
     out.vx = dt > 0 ? (S.x - was[0]) / dt : 0; out.vz = dt > 0 ? (S.z - was[1]) / dt : 0; if (Math.hypot(out.vx, out.vz) > 14) out.vx = out.vz = 0; if (t > saveAt) { saveAt = t + 4; save(); } seat(); return out;
   }
   const out = { vx: 0, vz: 0 };
+  /** 찬 물만큼 가라앉는다. 가득 차면 반쯤 잠긴다 */
+  const dip = (q) => { const w = q.full > 0 ? Math.min(1, q.full / 1.5) * 0.4 : (q.water || 0) * 0.26; const n = performance.now(), e = 1 - Math.exp(-Math.min(200, n - (q.lowAt || n)) / 700); q.lowAt = n; q.low = (q.low || 0) + (w - (q.low || 0)) * e; return q.low; };
   //  배 하나의 흔들림과 노
-  function pose(R, T, O, q, ph, pull, sp, t) { const k = calm ? 0.25 : 1, ice = g.icy(q.x, q.z), up = ice ? 0.12 : (Math.sin(t * 1.25) * 0.03 + Math.sin(t * 0.8 + 1) * 0.015) * k; R.visible = Math.hypot(q.x - g.camera.position.x, q.z - g.camera.position.z) < g.far() + 6; R.position.set(q.x, waterY + up, q.z); R.rotation.y = q.dir; T.rotation.set(ice ? 0 : (Math.sin(t * 0.9) * 0.012 + cl(sp / FAST, -1, 1) * 0.03 + Math.sin(ph) * 0.012 * pull) * k, 0, ice ? 0.05 : Math.sin(t * 1.1 + 2) * 0.022 * k); for (const [s, o] of O) { o.rotation.y = s * (0.1 + (0.62 * Math.cos(ph) - 0.1) * pull); o.rotation.z = -s * (0.12 + (0.2 + 0.16 * Math.sin(ph)) * pull); } }
+  function pose(R, T, O, q, ph, pull, sp, t) { const k = calm ? 0.25 : 1, ice = g.icy(q.x, q.z), up = ice ? 0.12 : (Math.sin(t * 1.25) * 0.03 + Math.sin(t * 0.8 + 1) * 0.015) * k; R.visible = Math.hypot(q.x - g.camera.position.x, q.z - g.camera.position.z) < g.far() + 6; R.position.set(q.x, waterY + up - dip(q), q.z); R.rotation.y = q.dir; T.rotation.set(ice ? 0 : (Math.sin(t * 0.9) * 0.012 + cl(sp / FAST, -1, 1) * 0.03 + Math.sin(ph) * 0.012 * pull) * k, 0, ice ? 0.05 : Math.sin(t * 1.1 + 2) * 0.022 * k); for (const [s, o] of O) { o.rotation.y = s * (0.1 + (0.62 * Math.cos(ph) - 0.1) * pull); o.rotation.z = -s * (0.12 + (0.2 + 0.16 * Math.sin(ph)) * pull); } }
   //  받은 자리에 속도와 도는 빠르기를 이어 그리고, 어긋난 만큼은 0.15초에 걸쳐 맞춘다
   function glide(b) { const now = bus.frame || performance.now(), a = b.base; if (!a || b.t === now) return; const s = Math.max(0, Math.min(AHEAD, (now - a.at) / 1000)), dt = Math.max(0, (now - (b.t || now)) / 1000); b.t = now; settle(b, dt); b.ed *= Math.exp(-dt / EASE); b.x = a.x + a.vx * s + b.ex; b.z = a.z + a.vz * s + b.ez; b.dir = a.dir + a.w * s + b.ed; }
   function put(b, x, z, dir, vx = 0, vz = 0, w = 0) { if (b.base) { const k = since(b.base.at, performance.now()); b.x += b.base.vx * k; b.z += b.base.vz * k; b.dir += b.base.w * k; } const far = !b.base || Math.hypot(b.x - x, b.z - z) > FAR; b.ex = far ? 0 : b.x - x; b.ez = far ? 0 : b.z - z; b.ed = far ? 0 : turnTo(dir, b.dir); b.base = { x, z, dir, vx, vz, w, at: performance.now() }; if (far) { b.x = x; b.z = z; b.dir = dir; } }
@@ -132,9 +151,10 @@ export function createBoat(g) {
   };
   function sail(t, dt) { for (const b of fleet.values()) { const x = b.lx ?? b.x, z = b.lz ?? b.z; glide(b); b.lx = b.x; b.lz = b.z; const sp = dt > 0 ? -((b.x - x) * Math.sin(b.dir) + (b.z - z) * Math.cos(b.dir)) / dt : 0; b.v += (cl(sp, -FAST, FAST) - b.v) * (1 - Math.exp(-dt * 4)); b.pull += ((b.in && b.v > 0.9 ? 1 : 0) - b.pull) * (1 - Math.exp(-dt * 4)); if (b.pull > 0.4) { const old = Math.floor(b.ph / TAU); b.ph += dt * (b.v > ROW + 0.8 ? 4.6 : 3.3); if (Math.floor(b.ph / TAU) !== old) { if (Math.hypot(b.x - player.x, b.z - player.z) < 14) sound.boat('row'); for (const s of [-1, 1]) ripple(...at(s * 2.4, -0.3, b.x, b.z, b.dir), 1.3); } } twirl(b.deco, dt, b.v); pose(b.root, b.tilt, b.oars, b, b.ph, b.pull, b.v, t); } }
   function update(t, dt) {
+    hold(S, dt); for (const b of fleet.values()) hold(b, dt);
     if (want && performance.now() > want.till) { want = null; g.askSeat(null); }
     sail(t, dt);
-    if (S.on || here) {       if (!S.on) { v = 0; pull *= Math.exp(-dt * 4); }
+    if (S.on || here) {       if (!S.on) { v = 0; pull *= Math.exp(-dt * 4); if (here && dt > 0) adrift(dt); }
       twirl(deco, dt, v); pose(root, tilt, oars, S, ph, pull, v, t); }
     if (list.length || rings.count) { const d = g.dummy, lit = 0.09 - 0.055 * g.night(); let n = 0; for (let i = list.length - 1; i >= 0; i -= 1) { const q = list[i]; q.t += dt / 1.9; if (q.t >= 1) { list.splice(i, 1); continue; } const s = q.s * (0.25 + 0.95 * Math.sqrt(q.t)); d.position.set(q.x, waterY + 0.03, q.z); d.rotation.set(0, 0, 0); d.scale.set(s, 1, s); d.updateMatrix(); rings.setMatrixAt(n, d.matrix); rings.setColorAt(n, tone.setScalar(lit * (1 - q.t))); n += 1; } rings.count = n; rings.instanceMatrix.needsUpdate = true; if (rings.instanceColor) rings.instanceColor.needsUpdate = true; }
   }
@@ -158,6 +178,6 @@ export function createBoat(g) {
   const close = () => here && !S.on && !ride && Math.hypot(S.x - player.x, S.z - player.z) < REACH + 0.7;
   const menu = () => ({ title: '🛶 나무배', note: '', opts: [['🛶', guest >= 0 ? `${g.nameOf(guest)} 님과 함께 타기` : g.pal() ? '몽실이와 함께 타기' : '배에 타기', () => board()], DECO, ['🎒', '가방에 넣기', () => pack()]] });
   update(0, 0);
-  const api = { get parked() { return [...(here && !S.on && guest < 0 ? [S] : []), ...[...fleet.values()].filter((b) => !b.in && b.g < 0)]; }, S, crew, DECO, fit, paint, get look() { return look; }, own, fleet, get guest() { return guest; }, get ride() { return ride; }, get seat() { return ride ? 1 : undefined; }, resume(q) { if (MULTI && q === 1) again = true; }, launch, board, leave, pack, row, update, opts, close, menu, fits, landing, spot, save, get here() { return here; }, get aboard() { return S.on || !!ride; }, get deck() { return deck(); }, get dry() { return dry; }, get speed() { return ride ? ride.v : v; }, palSeat() { const p = P(), [x, z] = at(...(ride || guest >= 0 ? BOW : PAL), p.x, p.z, p.dir); return { x, z, y: deck() - 0.02 }; }, marks: () => [...(here ? [{ x: S.x, z: S.z, icon: '🛶' }] : []), ...[...fleet.values()].map((b) => ({ x: b.x, z: b.z, icon: '🛶' }))] };
+  const api = { hit: (dx, dz) => { S.v = S.on ? v : S.v || 0; shove(S, dx, dz, 0, 0, L, LOW, HIGH); if (S.on) v = S.v; felt(dx, dz); }, get parked() { return [...(here && !S.on && guest < 0 ? [S] : []), ...[...fleet.values()].filter((b) => !b.in && b.g < 0)]; }, S, crew, DECO, fit, paint, get look() { return look; }, own, fleet, get guest() { return guest; }, get ride() { return ride; }, get seat() { return ride ? 1 : undefined; }, resume(q) { if (MULTI && q === 1) again = true; }, launch, board, leave, pack, row, update, opts, close, menu, fits, landing, spot, save, get here() { return here; }, get aboard() { return S.on || !!ride; }, get deck() { return deck(); }, get dry() { return dry; }, get moving() { S.v = S.on ? v : S.v; return speedOf(S); }, get speed() { return ride ? ride.v : v; }, palSeat() { const p = P(), [x, z] = at(...(ride || guest >= 0 ? BOW : PAL), p.x, p.z, p.dir); return { x, z, y: deck() - 0.02 }; }, marks: () => [...(here ? [{ x: S.x, z: S.z, icon: '🛶' }] : []), ...[...fleet.values()].map((b) => ({ x: b.x, z: b.z, icon: '🛶' }))] };
   if (S.on) { S.on = false; if (here) board(true); } return api;
 }

@@ -1,6 +1,6 @@
 // 음식 그림. 모두 720×560 캔버스에 직접 그린다. 윤기·노릇함·촉촉함이 보이도록 밝은 쪽은 왼쪽 위로 통일한다.
-import { blossom } from './garden.js?v=208';
-import * as A from './animefood.js?v=208';
+import { blossom } from './garden.js?v=215';
+import * as A from './animefood.js?v=215';
 const { lit, put, P, L, E } = A;
 export const DW = 720, DH = 560;
 const INK = 'rgba(82,26,14,.9)';

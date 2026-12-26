@@ -1,15 +1,15 @@
 // 집짓기: 자기 집은 한 번에 한 채만 둔다(새로 지으려면 먼저 허문다). 함께하기에는 다른 사람의 집도 있고, 그 집은 들어가 볼 수만 있다. 도면을 고르고, 자리를 잡고, 재료를 넣어 터 → 뼈대 → 벽 → 지붕 순서로 올린다. 완공하면 들어가 살 수 있다.
 import * as THREE from './vendor/three.module.min.js';
-import { PLANS, STEP, createKit } from './housekit.js?v=208';
-import { createRooms } from './housein.js?v=208';
-import './homes.js?v=208'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
-import { FURNI, COLORS, YARD, painter } from './furni.js?v=208';
-import { season } from './season.js?v=208';
+import { PLANS, STEP, createKit } from './housekit.js?v=215';
+import { createRooms } from './housein.js?v=215';
+import './homes.js?v=215'; // 온실집·굴집·풍차집을 도면과 방 목록에 더한다
+import { FURNI, COLORS, YARD, painter } from './furni.js?v=215';
+import { season } from './season.js?v=215';
 const FURNI_ORDER = Object.keys(FURNI), ROOM_MAX = 26, TABS = ['가구', '바닥·화분', '벽·창문'];
-import { store, load, MULTI } from './save.js?v=208';
-import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=208';
-import { bus } from './bus.js?v=208';
-import { nearby } from './nearby.js?v=208';
+import { store, load, MULTI } from './save.js?v=215';
+import { HOMES, taken, cleanHome, isleAt } from './shared.js?v=215';
+import { bus } from './bus.js?v=215';
+import { nearby } from './nearby.js?v=215';
 const KEY = 'fow:home:v1', MAX = 1, HOLD = MULTI ? HOMES.MAX + 2 : 2, NEAR = 5 /* 풀을 치우는 집 자리는 가까운 다섯 */ /* 짓는 것은 한 채, 선물받은 집까지는 두 채 */, ORDER = Object.keys(PLANS), TURN = Math.PI / 6, PIECE = (n) => ((n.charCodeAt(n.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function createHouse(g) {
@@ -74,7 +74,7 @@ export function createHouse(g) {
   }
   const shadeM = new THREE.InstancedMesh(g.flat, g.shadeMat, HOLD); shadeM.frustumCulled = false; shadeM.renderOrder = 1; shadeM.count = 0; scene.add(shadeM);
   function settle(h) {
-    const [, hi] = span(h.k, h.x, h.z, h.dir), P = PLANS[h.k]; h.y = hi + 0.08; h.root.position.set(h.x, h.y, h.z); h.root.rotation.y = h.dir; Object.assign(h.ob, { x: h.x, z: h.z, c: Math.cos(h.dir), s: Math.sin(h.dir), ...P.solid, top: h.y + (done(h) ? P.top : h.s > 1 ? 3 : 0.6) }); h.kit.show(h.s, done(h) ? -1 : h.s); yardUp(h); h.light = { k: 'lamp', x: 0, y: h.y - 0.6, z: 0 }; [h.light.x, h.light.z] = at(h, P.door[0], P.door[1] + 1.2);
+    const [, hi] = span(h.k, h.x, h.z, h.dir), P = PLANS[h.k]; h.y = hi + 0.08; h.root.position.set(h.x, h.y, h.z); g.reshaped?.(h.root); h.root.rotation.y = h.dir; Object.assign(h.ob, { x: h.x, z: h.z, c: Math.cos(h.dir), s: Math.sin(h.dir), ...P.solid, root: h.root, y0: h.y, top: h.y + (done(h) ? P.top : h.s > 1 ? 3 : 0.6) }); h.kit.show(h.s, done(h) ? -1 : h.s); yardUp(h); h.light = { k: 'lamp', x: 0, y: h.y - 0.6, z: 0 }; [h.light.x, h.light.z] = at(h, P.door[0], P.door[1] + 1.2);
     L.forEach((q, i) => { g.layFlat(q.x, q.z, 1, heightAt(q.x, q.z)); const [w, d] = PLANS[q.k].shade; g.dummy.scale.set(w, 1, d); g.dummy.rotation.set(0, q.dir, 0); g.dummy.position.y = heightAt(q.x, q.z) + 0.05; g.dummy.updateMatrix(); shadeM.setMatrixAt(i, g.dummy.matrix); }); shadeM.count = L.length; shadeM.instanceMatrix.needsUpdate = true;
   }
   const dye = (h) => (h.roof === 'base' && h.door === 'base' ? null : painter(h.roof, h.door));
@@ -184,6 +184,6 @@ export function createHouse(g) {
     net, L, PLANS, kit, rooms, open, close, pickKey, start, gift, stop: () => { rooms.stopPlace(); stop(); }, confirm: () => (rooms.placing ? rooms.putDown() : confirm()), give, wreck, list, update, save, blocked, spot, doorOf, picture, done, edge, stock, openFurni, repaint, yard, rotate: (d = 1) => { if (rooms.placing) rooms.rotate(d); else if (P) { P.rot += TURN * d; sound.wood('nut'); } }, prompt: () => (rooms.placing ? rooms.prompt() : W ? null : P ? (P.why ? `${P.why}  ·  R 돌리기  ·  X 그만두기` : `E · 여기에 ${P.move ? '옮기기' : '짓기'}  ·  R 돌리기  ·  X 그만두기`) : null), marks: () => L.map((h) => ({ x: h.x, z: h.z, icon: PLANS[h.k].icon, other: !mine(h) })), mine, myHome, lights: () => L.filter(done).map((h) => h.light),
     get picking() { return picking; }, get placing() { return P || rooms.placing; }, get building() { return W; }, get busy() { return !!P || !!W || !!rooms.placing; },
     /** 카메라가 집 속으로 들어가지 않게: 주인공에서 카메라까지 가운데 막힘 없는 만큼(0~1) */
-    clip(x0, y0, z0, x1, y1, z1) { for (const o of solids) { if (Math.hypot(o.x - x0, o.z - z0) > 24) continue; for (let i = 1; i <= 24; i += 1) { const k = i / 24, x = x0 + (x1 - x0) * k - o.x, y = y0 + (y1 - y0) * k, z = z0 + (z1 - z0) * k - o.z; if (y > o.top) continue; const lx = Math.max(0, Math.abs(x * o.c - z * o.s) - o.hx), lz = Math.max(0, Math.abs(x * o.s + z * o.c) - o.hz); if (Math.hypot(lx, lz) < o.r + 0.3) return Math.max(0.08, (i - 1) / 24); } } return 1; },
+    clip(x0, y0, z0, x1, y1, z1) { for (const o of solids) { if (Math.hypot(o.x - x0, o.z - z0) > 24) continue; for (let i = 1; i <= 24; i += 1) { const k = i / 24, x = x0 + (x1 - x0) * k - o.x, y = y0 + (y1 - y0) * k, z = z0 + (z1 - z0) * k - o.z; if (y > o.top || (y > o.top - 4.5 && g.high?.(o, x + o.x, y, z + o.z))) continue; const lx = Math.max(0, Math.abs(x * o.c - z * o.s) - o.hx), lz = Math.max(0, Math.abs(x * o.s + z * o.c) - o.hz); if (Math.hypot(lx, lz) < o.r + 0.3) return Math.max(0.08, (i - 1) / 24); } } return 1; },
   };
 }

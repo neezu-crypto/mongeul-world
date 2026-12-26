@@ -1,8 +1,8 @@
 // 텐트: 마음에 드는 곳에 옮겨 치고, 안에 들어가 자고, 차를 마시고, 모은 것을 장식한다.
 //  실내는 따로 된 작은 장면이다. 창밖은 텐트를 친 자리에서 실제 세계를 내다본 그림이라 하늘·물·반딧불이 그대로 움직인다.
-import { seaEdge } from './shared.js?v=208';
+import { seaEdge } from './shared.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=208';
+import { MULTI } from './save.js?v=215';
 const KEY = 'fow:tent:v1';
 export const SHELF = 6;
 const WAKE = { Digit1: ['새벽', 5.6], Digit2: ['한낮', 12], Digit3: ['노을', 17.6], Digit4: ['밤', 21.5] };
@@ -26,12 +26,11 @@ export function createTent(g) {
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) { /* 저장 불가 시 이번 판에만 */ } };
 
   // ───────── 바깥 텐트 ─────────
-  block = g.addObstacle(save.x, save.z, 1.9); const dummy = new THREE.Object3D();
+  block = g.addObstacle(save.x, save.z, 1.9);
   let grow = 1;
   function place() {
-    const s = 4.2 * (grow < 1 ? 1 - Math.cos(grow * 4.7) * (1 - grow) : 1), im = g.mesh.material.uniforms.uMap.value.image;
-    dummy.position.set(save.x, g.heightAt(save.x, save.z) - 0.04, save.z); dummy.scale.set(s * im.width / im.height, s, s); dummy.updateMatrix();
-    g.mesh.setMatrixAt(0, dummy.matrix); g.mesh.instanceMatrix.needsUpdate = true; g.setGlow(save.x, g.heightAt(save.x, save.z) + (save.lamp ? 0.8 : -90), save.z);
+    const s = grow < 1 ? 1 - Math.cos(grow * 4.7) * (1 - grow) : 1, fx = save.x + Math.sin(save.dir) * 1.5, fz = save.z + Math.cos(save.dir) * 1.5;
+    g.mesh.set(save.x, save.z, save.dir, s, save.lamp); g.setGlow(fx, g.heightAt(fx, fz) + (save.lamp ? 0.8 : -90), fz);
   }
   function canPitch(x, z) {
     if (seaEdge(x, z) < 25) return false;

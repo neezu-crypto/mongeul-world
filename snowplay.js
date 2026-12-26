@@ -1,8 +1,8 @@
 // 눈섬의 작은 놀거리: 스케이트 자국, 이글루에서 쉬기, 눈토끼 찾기, 눈싸움
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, coldAt, onLake } from './shared.js?v=208';
-import { store, load } from './save.js?v=208';
-import { bus } from './bus.js?v=208';
+import { SNOW, coldAt, onLake } from './shared.js?v=215';
+import { store, load } from './save.js?v=215';
+import { bus } from './bus.js?v=215';
 const KEY = 'fow:snow:v1', MARKS = 200, LIFE = 20, BALLS = 24, MAX = 8, SPAN = 10;
 export function createSnowplay(g, bunnies) {
   const { scene, player, toast, sound, calm, dummy } = g; let S = { b: [] }; try { const s = JSON.parse(load(KEY) || 'null'); if (Array.isArray(s?.b)) S.b = [...new Set(s.b)].filter((i) => Number.isInteger(i) && i >= 0 && i < bunnies.length); } catch (_) { /* 처음부터 */ }
@@ -26,7 +26,7 @@ export function createSnowplay(g, bunnies) {
   function toss() { const t = performance.now(); times = times.filter((q) => t - q < SPAN * 1000); if (!fight || !cold() || g.inside()) return false; if (times.length >= MAX) { toast('눈을 뭉치는 중이에요. 잠깐만요'); return false; } times.push(t); const a = g.camYaw(), up = 0.18 + Math.max(-0.35, Math.min(0.7, g.pitch())), o = { x: +(player.x - Math.sin(a) * 0.5).toFixed(2), y: +(player.y + 1.3).toFixed(2), z: +(player.z - Math.cos(a) * 0.5).toFixed(2), a: +a.toFixed(3), u: +up.toFixed(3) }; fly(o, bus.id); bus.event('snow', o); sound.fish('cast'); return true; }
   function roll(dt) {
     for (let i = balls.length - 1; i >= 0; i -= 1) { const b = balls[i], v = 13; b.t += dt; const h = Math.cos(b.u) * v * b.t, x = b.x - Math.sin(b.a) * h, z = b.z - Math.cos(b.a) * h, y = b.y + Math.sin(b.u) * v * b.t - 4.9 * b.t * b.t; b.px = x; b.py = y; b.pz = z; let hit = y < g.heightAt(x, z) || b.t > 4; const c = !hit && y < g.heightAt(x, z) + 3 && b.t > 0.08 && g.collide(x, z, 0.08); if (c && (c.x !== x || c.z !== z)) hit = true;
-      if (!hit && b.id !== bus.id && fight && !g.inside() && Math.hypot(x - player.x, z - player.z) < 0.55 && y > player.y && y < player.y + 2) { hit = true; bus.event('puff', { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2) }); toast('❄️ 폭! 눈뭉치에 맞았어요', 1800); } if (hit) { splat(x, y, z); balls.splice(i, 1); } }
+      if (!hit && b.id !== bus.id && fight && !g.inside() && Math.hypot(x - player.x, z - player.z) < 0.55 && y > player.y && y < player.y + 2) { hit = true; bus.event('puff', { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2) }); toast('❄️ 폭! 눈뭉치에 맞았어요', 1800); g.crash?.knock(-Math.sin(b.a) * 0.7, -Math.cos(b.a) * 0.7); g.crash?.shake(0.9, -Math.sin(b.a), -Math.cos(b.a)); } if (hit) { splat(x, y, z); balls.splice(i, 1); } }
     for (let i = puffs.length - 1; i >= 0; i -= 1) { const q = puffs[i]; q.t += dt; if (q.t > 0.6) { puffs.splice(i, 1); continue; } q.vy -= 7 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; }
     let n = 0; const put = (x, y, z, s) => { dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(s); dummy.updateMatrix(); sphere.setMatrixAt(n++, dummy.matrix); }; for (const b of balls) put(b.px, b.py, b.pz, 0.11); for (const q of puffs) put(q.x, q.y, q.z, 0.06 * (1 - q.t / 0.6)); sphere.count = n; if (n) { sphere.instanceMatrix.needsUpdate = true; sphere.material.color.copy(g.shared.uTint.value); }
   }

@@ -1,9 +1,10 @@
 // 등대: 온 세상에 하나뿐. 바깥을 빙 두르는 계단으로 꼭대기 전망대까지 걸어 올라간다.
 //  좌표: 가운데에서 거리 r, 계단 첫머리에서 잰 각 φ. 계단은 u = φ + 2πk 를 따라 높아진다
-import { bus } from './bus.js?v=208';
+import { bus } from './bus.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
-import { store, load, MULTI } from './save.js?v=208';
-import { arch, slab } from './housekit.js?v=208';
+import { store, load, MULTI } from './save.js?v=215';
+import { arch, slab } from './housekit.js?v=215';
+import { clears } from './laws.js?v=215';
 const PI = Math.PI, TAU = PI * 2, R = 2.5, W = 3.9, LAMP = 1.15, BASE = 4.6, H = 12, PITCH = 4.8, END = H / PITCH * TAU, HEAD = 2.7, M = 0.35, KEY = 'fow:tower:v1';
 const TURN = END % TAU, HOLE = (END - HEAD / PITCH * TAU + TAU * 4) % TAU; // 전망대 넓은 쪽은 TURN~HOLE, 나머지는 계단이 올라오는 구멍
 const SITES = [[75, -36], [33, 90], [72, 96], [-6, -153], [-72, -186], [75, -117]];
@@ -24,16 +25,16 @@ export function createTower(g) {
     if (H <= top && (r < R || (r <= W + 0.1 && wide(f)))) best = H; return best;
   }
   const floor = (x, z, y) => { const [r, f] = polar(x, z); return B + level(r, f, y); };
-  function ok(r, f, y) {
-    if (r >= W + 0.4) return true; const h = level(r, f, y);
+  function ok(r, f, y, hop) {
+    if (r >= W + 0.4 || (hop && r >= W)) return true; const h = level(r, f, y); if (hop && clears(y - B - h) && (y - B >= H ? r >= LAMP + 0.4 : r >= R + M)) return true; // 난간보다 높이 뛰었으면 넘어간다
     if (h >= H - 0.001) return r >= LAMP + 0.4 && (r <= R - 0.25 || (wide(f) && (HOLE - f) * r > M && r <= W - M));
     if (h > 0.001) return r >= R + M && (h < 0.55 || r <= W - M);
     return r >= R + M && (rise(f) > HEAD - 0.2 || rise(f) < 0.55); // 계단 밑: 머리가 닿지 않는 곳만. 첫머리 몇 단은 옆에서도 오른다
   }
   /** 플레이어 걸음: 난간과 벽을 따라 미끄러진다 */
-  function walk(x, z) {
-    const [r0, f0] = polar(player.x, player.z), [r, f] = polar(x, z), y = player.y; if (!ok(r0, f0, y)) { const [a, b] = push(x, z, 0.4); return { x: a, z: b }; }
-    if (ok(r, f, y)) return { x, z }; for (const [a, b] of [[r0, f], [r, f0]]) if (ok(a, b, y)) { const [p, q] = at(a, b); return { x: p, z: q }; } return { x: player.x, z: player.z };
+  function walk(x, z, hop = false) {
+    const [r0, f0] = polar(player.x, player.z), [r, f] = polar(x, z), y = player.y; if (!ok(r0, f0, y, hop) && r0 < W && r0 > W - M && level(r0, f0, y) > 0.55) { const [a, b] = at(W - M - 0.01, f0); return { x: a, z: b }; } /* 난간 바로 곁에 내려섰으면 안쪽으로 */ if (!ok(r0, f0, y, hop)) { const [a, b] = push(x, z, 0.4); return { x: a, z: b }; }
+    if (ok(r, f, y, hop)) return { x, z }; for (const [a, b] of [[r0, f], [r, f0]]) if (ok(a, b, y, hop)) { const [p, q] = at(a, b); return { x: p, z: q }; } return { x: player.x, z: player.z };
   }
   function push(x, z, rad) { const d = Math.hypot(x - X, z - Z), min = W + rad; if (d >= min) return [x, z]; const k = d > 1e-4 ? min / d : 0; return k ? [X + (x - X) * k, Z + (z - Z) * k] : [X + min, Z]; }
   // ── 카메라가 탑과 계단 속으로 들어가지 않게

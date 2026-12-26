@@ -1,8 +1,9 @@
 // 트램펄린: 깊은 숲 안쪽 빈터에 하나. 돌아다니다 만난다. 서쪽 계단이나 점프로 올라가고, 스페이스를 누르고 있으면 점점 높이 뛴다.
 //  다른 사람에게는 이번에 뛰어오르는 높이만 보낸다(높이가 바뀔 때만). 받은 쪽이 오르내림을 이어 그린다
 import * as THREE from './vendor/three.module.min.js';
-import { TRAMP } from './shared.js?v=208';
-import { load, MULTI } from './save.js?v=208';
+import { TRAMP } from './shared.js?v=215';
+import { load, MULTI } from './save.js?v=215';
+import { bounce } from './laws.js?v=215';
 const PI = Math.PI, W = TRAMP.w, D = TRAMP.d, PAD = 0.3, G = 13, REST = 0.2 /* 천에 닿아 있는 시간 */, MAX = 9 /* 가장 빠르게 튀어오르는 빠르기 */, LANE = 0.6, TREAD = 0.36;
 const SITES = [[TRAMP.x, TRAMP.z], [129, -148], [222, 204]]; // 뒤의 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 const SITE = (() => {
@@ -19,7 +20,8 @@ export function createTrampoline(g) {
   const ground = (x, z) => (onBed(x, z) ? Y : lane(x, z) ? Math.max(g.heightAt(x, z), stair(Math.min(N - 1, Math.max(0, Math.floor((x - (X - W - LONG)) / TREAD))))) : -Infinity);
   /** 부딪힘. me: 내가 걷는 중이면 계단이나 천 위에서는 막지 않는다. 닿지 않으면 받은 값 그대로 */
   function push(wx, wz, rad, me) {
-    if (me && (player.y > Y - 0.35 || lane(wx, wz))) return [wx, wz]; const r = me ? 0.15 : rad, west = me ? W : W + LONG; if (wx > X + W + r || wx < X - west - r || Math.abs(wz - Z) > D + r) return [wx, wz];
+    if (me && (player.y > Y - 0.35 || lane(wx, wz) || (on && onBed(player.x, player.z)))) return [wx, wz]; // 천이 깊이 눌려 발이 내려가도 옆에서 부딪힌 것이 아니다
+    const r = me ? 0.15 : rad, west = me ? W : W + LONG; if (wx > X + W + r || wx < X - west - r || Math.abs(wz - Z) > D + r) return [wx, wz];
     const L = [[X + W + r - wx, X + W + r, wz], [wx - (X - west - r), X - west - r, wz], [Z + D + r - wz, wx, Z + D + r], [wz - (Z - D - r), wx, Z - D - r]].sort((a, b) => a[0] - b[0])[0]; return L[0] > 0 ? [L[1], L[2]] : [wx, wz];
   }
 
@@ -55,16 +57,16 @@ export function createTrampoline(g) {
   }
 
   // ───────── 나 ─────────
-  let c = null, apex = 0, on = false, told = false; const deep = (v) => Math.min(0.46, 0.1 + v * 0.04);
+  let c = null, apex = 0, on = false, told = false, mine = 0 /* 내가 구른 힘으로 낸 빠르기 */; const deep = (v) => Math.min(0.46, 0.1 + v * 0.04);
   /** 한 장면. 트램펄린이 내 높이를 정했으면 true(보통 점프·중력을 건너뛴다) */
   function step(dt, space) {
     const P = player; if (!onBed(P.x, P.z)) { if (on) { let_go('me', c ? 0.05 : 0.02); on = false; } c = null; apex = 0; return false; }
     if (!on) { on = true; apex = Math.max(0, P.y - Y); if (!told) { told = true; g.toast('🤸 스페이스를 누르고 있으면 점점 높이 뛰어요', 4200); } }
-    if (!c) { if (P.y + (P.vy - G / 2 * dt) * dt > Y) return false; const v = Math.max(0, -P.vy); if (v > 1.5 || space) { c = { t: 0, v, space: false, k: give(P.x, P.z) }; sound.boing('in', v / MAX); } else { P.y = Y - 0.05 * give(P.x, P.z); P.vy = 0; P.onGround = true; apex = 0; press('me', P.x, P.z, 0.05); return true; } }
+    if (!c) { if (P.y + (P.vy - G / 2 * dt) * dt > Y) return false; const v = Math.max(0, -P.vy); if (v > 1.5 || space) { c = { t: 0, v, space: false, k: give(P.x, P.z) }; sound.boing('in', Math.min(1.3, v / MAX)); } else { P.y = Y - 0.05 * give(P.x, P.z); P.vy = 0; P.onGround = true; apex = 0; press('me', P.x, P.z, 0.05); return true; } }
     c.t += dt; c.space ||= space; P.onGround = false; P.vy = 0;
     if (c.t < REST) { const d = deep(c.v) * give(P.x, P.z) * Math.sin(PI * c.t / REST); P.y = Y - d; press('me', P.x, P.z, d); return true; }
-    const out = c.space ? Math.min(MAX, Math.max(c.v, 4) + 1) : c.v * 0.72, s = c.t - REST; c = null; if (out < 1.7) { P.y = Y; P.onGround = true; apex = 0; return true; }
-    P.vy = out - G * s; P.y = Y + out * s - G / 2 * s * s; apex = out * out / G / 2; let_go('me', 0.05 + out * 0.012); sound.boing('out', out / MAX); return true;
+    const far = c.v > MAX && c.v > mine + 0.3 /* 더 높은 데서 떨어져 온 힘 */, out = c.space ? (far ? bounce(c.v, 1, 1) : Math.min(MAX, bounce(Math.max(c.v, 4), 1, 1))) : bounce(c.v, 0.72), s = c.t - REST; c = null; if (out < 1.7) { P.y = Y; P.onGround = true; apex = 0; return true; }
+    mine = out; P.vy = out - G * s; P.y = Y + out * s - G / 2 * s * s; apex = out * out / G / 2; let_go('me', 0.05 + out * 0.012); sound.boing('out', Math.min(1.3, out / MAX)); return true;
   }
   /** 뛰는 동안에는 옆으로 움직여도 천 안에 머문다. 가만히 서 있을 때는 어디로든 내려갈 수 있다 */
   function hold(x, z) { if (!on || (!c && player.onGround)) return null; const a = W - 0.3, b = D - 0.3; return [Math.min(X + a, Math.max(X - a, x)), Math.min(Z + b, Math.max(Z - b, z))]; }

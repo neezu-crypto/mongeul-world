@@ -1,6 +1,6 @@
 // 자연·걸음 소리(녹음). 파일과 출처는 sfx 폴더. 아직 못 읽었거나 읽지 못한 소리는 sound.js의 합성음이 대신 난다.
 //  예전 합성음으로 되돌리고 싶은 소리는 이름을 OFF에 적는다. 예: ['cloth', 'film', 'glass']
-import { SOUNDS } from './where.js?v=208';
+import { SOUNDS } from './where.js?v=215';
 const OFF = [];
 //  이어지는 소리: [파일, 크기, 빠르기, 밝기(dB)]. 모두 -24 LUFS로 맞춰 두었다
 const LOOP = {
@@ -29,9 +29,11 @@ function seam(b) {
   const x = Math.round(X * b.sampleRate), n = b.length - x, q = ctx.createBuffer(b.numberOfChannels, n, b.sampleRate);
   for (let c = 0; c < b.numberOfChannels; c += 1) { const s = b.getChannelData(c), d = q.getChannelData(c); d.set(s.subarray(0, n)); for (let i = 0; i < x; i += 1) { const k = i / x; d[i] = s[i] * Math.sqrt(k) + s[n + i] * Math.sqrt(1 - k); } } return q;
 }
+let hush = 1; /** 이어지는 자연 소리를 한꺼번에 낮춘다(전투 음악이 나는 동안) */
+export const bed = (k) => { hush = k; };
 /** 이어지는 소리의 크기(0~1). 들릴 때 처음 읽고, 오래 안 들리면 멈춘다. 녹음이 나고 있으면 true */
 export function level(id, v, tau = 0.6) {
-  if (!ctx || OFF.includes(id)) return false; const [f, vol, rate = 1, air = 0] = LOOP[id], now = ctx.currentTime; let L = live[id];
+  if (!ctx || OFF.includes(id)) return false; v *= hush; const [f, vol, rate = 1, air = 0] = LOOP[id], now = ctx.currentTime; let L = live[id];
   if (v > 0.004) load(f); if (state[f] !== 'ok') return false;
   if (!L) { if (v <= 0.004) return true; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[f]; s.loop = true; s.playbackRate.value = rate; g.gain.value = 0; if (air) { const h = ctx.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 2200; h.gain.value = air; s.connect(h); h.connect(g); } else s.connect(g); g.connect(out); s.start(0, Math.random() * buf[f].duration); L = live[id] = { s, g, v: -1, quiet: 0 }; }
   if (v > 0.004) L.quiet = 0; else if (!L.quiet) L.quiet = now; else if (now - L.quiet > 12) { L.s.stop(); L.g.disconnect(); delete live[id]; return true; }
@@ -41,8 +43,11 @@ export function level(id, v, tau = 0.6) {
 export const lost = (id) => OFF.includes(id) || state[LOOP[id][0]] === 'fail';
 /** 곧 쓸 소리를 미리 읽어 둔다 */
 export const ready = (...ids) => { if (ctx) for (const id of ids) if (!OFF.includes(id)) load(SHOT[id][0], true, SHOT[id][4]); };
+/** 처음부터 끝까지 트는 곡. 아직 못 읽었으면 null */
+export const tape = (f) => { if (!ctx) return null; load(f, true, true); return state[f] === 'ok' ? buf[f] : null; };
 /** 소리 하나. 낼 수 없으면 false. pan: 왼쪽 -1 ~ 오른쪽 1, pick: 고를 조각, rate: 정해진 빠르기(음높이), hold: 이만큼(초) 뒤에 잦아든다, wet: 울림으로도 보낼 곳 */
 export function shot(id, dest, k = 1, { pan = 0, pick = -1, rate = 0, hold = 0, wet = null, delay = 0 } = {}) {
+  if (!SHOT[id]) return false; // 없는 이름이면 조용히 넘어간다
   if (!ctx || OFF.includes(id)) return false; const [f, vol, n, cut = 0.45, rare] = SHOT[id]; if (rare) load(f, true, true); if (state[f] !== 'ok') return false;
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate || 0.94 + Math.random() * 0.12; g.gain.value = vol * k * (n && !rate ? 0.8 + Math.random() * 0.4 : 1); if (hold) g.gain.setTargetAtTime(0, ctx.currentTime + delay + hold, 0.3); if (wet) g.connect(wet); s.connect(g); if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(dest); } else g.connect(dest); s.onended = () => g.disconnect();
   if (n) { let i = Math.floor(Math.random() * (n - 1)); if (i >= last[id]) i += 1; if (pick >= 0) i = pick; last[id] = i; s.start(delay ? ctx.currentTime + delay : 0, i * cut, cut - 0.01); } else s.start(delay ? ctx.currentTime + delay : 0); return true;

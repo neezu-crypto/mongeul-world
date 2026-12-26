@@ -1,8 +1,8 @@
 // 자전거: 제작대에서 만들어 땅 위를 달린다. 몽실이는 앞 바구니에 탄다. 앞이 -z, 바퀴가 닿는 땅이 y=0
-import { seaEdge } from './shared.js?v=208';
+import { seaEdge } from './shared.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=208';
-import { bus } from './bus.js?v=208';
+import { MULTI, store } from './save.js?v=215';
+import { bus } from './bus.js?v=215';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:bike:v1', RIM = 0.36, AXLE = 0.58, V = 7.8, FAST = 11.4, REACH = 2.6, LIFT = 0.24;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
@@ -65,7 +65,7 @@ export function createBike(g) {
     v += (want - v) * (1 - Math.exp(-dt * ease)); if (!on && v < 0.35) v = 0; S.dir += w * dt; out.w = w; out.pedal = on && want > v * 0.8; out.vx = -Math.sin(S.dir) * v; out.vz = -Math.cos(S.dir) * v; return out;
   }
   const api = {
-    S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
+    /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
     opts: () => (g.count('bike') && !S.on && !g.tied() && land(player.x, player.z) ? [['🚲', '자전거 타기', () => board(true)]] : []), menu: () => ({ title: '🚲 내 자전거', note: '', opts: [['🚲', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (lent?.here ? [{ icon: '🚲', x: lent.x, z: lent.z }] : here && !S.on ? [{ icon: '🚲', x: S.x, z: S.z }] : []),
     basket: () => { const q = mine?.root.position, y = q ? q.y : player.y, s = Math.sin(S.dir), c = Math.cos(S.dir), up = mine ? Math.sin(mine.root.rotation.x) * 0.64 : 0; return { x: player.x - s * 0.64, y: y + 0.76 + up, z: player.z - c * 0.64 }; },
     crew: {

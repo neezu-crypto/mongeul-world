@@ -1,12 +1,12 @@
 // 해상전투의 화면: 게임장, 대포배 두 척, 물대포 조준과 물줄기, 물 높이와 결과. 규칙과 판정은 seafight.js와 서버
 //  배의 자리는 서버가 정한다. 여기서는 같은 움직임(move)을 이어 돌리고, 소식이 올 때마다 어긋난 만큼 천천히 맞춘다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=208';
-import { AHEAD, bus } from './bus.js?v=208';
-import { LINER, ROWER, bump, hull } from './hull.js?v=208';
-import { bridgeY, onDock, seaEdge } from './shared.js?v=208';
-import { skin } from './ship.js?v=208';
-import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=208';
+import { MULTI } from './save.js?v=215';
+import { AHEAD, bus } from './bus.js?v=215';
+import { LINER, ROWER, bump, hull } from './hull.js?v=215';
+import { bridgeY, onDock, seaEdge } from './shared.js?v=215';
+import { skin } from './ship.js?v=215';
+import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=215';
 const PI = Math.PI, TAU = PI * 2, DECK = 0.95, KEEL = 0.8, HZ = SEA.POSTS[0][1] - 0.55, { L, W, POSTS, TEAMS } = SEA, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r2 = (v) => +v.toFixed(2), COLOR = [0xef8f7d, 0x6fb3d9], CSS = ['#e07a68', '#4f9ac4'], NAMES = ['☸️ 운전대', '💦 왼쪽 물대포', '💦 오른쪽 물대포', '🪣 물 퍼내기', '🪣 물 퍼내기'], DROPS = 420, RN = 60;
 const NONE = [];
 export function createBattle(g) {
@@ -77,7 +77,7 @@ export function createBattle(g) {
       else { const e = (1 - t / QUAKE) ** 2 * j.k, w = Math.sin(t * 52); sway.y += w * 0.05 * e; sway.pitch += w * 0.006 * e; sway.roll += j.s * Math.sin(t * 38) * 0.012 * e; } }
     const c = (v, m) => Math.max(-m, Math.min(m, v)); sway.x = c(sway.x, 0.14); sway.z = c(sway.z, 0.14); sway.y = c(sway.y, 0.08); sway.pitch = c(sway.pitch, 0.016); sway.roll = c(sway.roll, 0.018); return sway;
   }
-  function splash(x, y, z, k) { for (let i = 0; i < (k ? 24 : 14) && bits.length < 160; i += 1) { const a = Math.random() * TAU, u = 0.7 + Math.random() * (k ? 2.6 : 1.7); bits.push({ x, y, z, vx: Math.cos(a) * u, vy: 2.4 + Math.random() * (k ? 3.6 : 2.4), vz: Math.sin(a) * u, t: 0, s: 0.07 + Math.random() * 0.11 }); } wave(x, z, k ? 3.4 : 2.6); bus.hear(x, z, () => sound.sea('splash', k), 90); }
+  function splash(x, y, z, k) { g.soak?.(x, z, k ? 1 : 0.8); for (let i = 0; i < (k ? 24 : 14) && bits.length < 160; i += 1) { const a = Math.random() * TAU, u = 0.7 + Math.random() * (k ? 2.6 : 1.7); bits.push({ x, y, z, vx: Math.cos(a) * u, vy: 2.4 + Math.random() * (k ? 3.6 : 2.4), vz: Math.sin(a) * u, t: 0, s: 0.07 + Math.random() * 0.11 }); } wave(x, z, k ? 3.4 : 2.6); bus.hear(x, z, () => sound.sea('splash', k), 90); }
   const wave = (x, z, s) => { if (waves.length < RN) waves.push({ x, z, s, t: 0 }); };
   function water3(dt) {
     n = 0; for (let i = shots.length - 1; i >= 0; i -= 1) { const s = shots[i]; s.t += dt; const T = flight(s.r); for (let j = 0; j < 26; j += 1) { const u = (s.t - j * 0.014) / T; if (u < 0 || u > s.u) continue; bead(s.x + (s.lx - s.x) * u / s.u, waterY + arcY(s.r, u) + (s.y - SEA.MUZZLE) * (1 - u), s.z + (s.lz - s.z) * u / s.u, 0.17 - j * 0.0045, j % 3 ? WET : PALE); } if (!s.done && s.t >= T * s.u) { s.done = true; splash(s.lx, waterY + Math.max(0.05, arcY(s.r, s.u)), s.lz, 0); } if (s.t > T * s.u + 0.4) shots.splice(i, 1); }
@@ -131,6 +131,7 @@ export function createBattle(g) {
   }
   const say = (a, b, w = -1, c = false) => { const k = `${a}|${b}|${w}|${c}`; if (hud.hidden) hud.hidden = false; if (k === told) return; told = k; big.textContent = a; small.textContent = b; hud.classList.toggle('count', c); bar.hidden = w < 0; fill.style.width = `${cl(w, 0, 100)}%`; bar.classList.toggle('full', w >= 70); };
   function board() {
+    if (on || mineOf()) sound.readyBand?.(); sound.band?.(!on ? 0 : card.st === 'ready' ? 1 : card.st !== 'fight' ? 0 : Math.max(...hits) >= SEA.WIN - 2 || left() <= 30 ? 3 : 2); // 막판: 6발을 맞혔거나 30초 남았을 때
     const s = Math.ceil(left()), n = [0, 1].map((t) => card.l.filter((q) => q[1] === t).length); if (card.st === 'join' && mineOf()) say('해상전투 모집', `${TEAMS[0]} ${n[0]}명 · ${TEAMS[1]} ${n[1]}명`); else if (!on) { if (!hud.hidden) { hud.hidden = true; told = ''; } }
     else if (card.st === 'sail') say(card.in?.[team] ? '도착했어요' : `${s}초`, card.in?.[team] ? '상대 배를 기다려요' : '우리 팀 색 고리까지 배를 몰아요'); else if (card.st === 'ready') { const k = Math.max(1, Math.min(5, s)); say(`${k}`, '곧 시작해요', -1, true); if (k < count) { count = k; sound.sea('count'); } }
     else say(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, dazed(team) ? `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 흠뻑 젖어서 쉬어요` : `우리 ${hits[team]}발 · 상대 ${hits[1 - team]}발 · 찬 물 ${Math.round(water)}%`, water);
@@ -196,7 +197,7 @@ export function createBattle(g) {
     lost() { const w = on; ashore(w ? '연결이 끊겨서 게임장으로 왔어요. 1분 안에 이어지면 다시 타요' : ''); card = { st: 'free', l: [] }; boats = []; keep = new Map(); shots.length = 0; if (hulls) for (const h of hulls) h.root.visible = false; },
   };
   return {
-    get hulls() { return boats.length ? boats.map((b) => hullOf(show(b))) : NONE; },
+    get hulls() { return boats.length ? boats.map((b, i) => ({ ...hullOf(show(b)), id: `sea${i}`, vx: -Math.sin(b.d) * b.v, vz: -Math.cos(b.d) * b.v })) : NONE; },
     crew, hear, close, get sway() { return swing(); }, menu, target, step, update, take, act, HELP, at: { x: SEA.x, z: SEA.z }, D, get on() { return on; }, get post() { return post; }, get deck() { return deckY(team); }, get st() { return card.st; }, get card() { return card; }, get water() { return water; }, get boats() { return boats.map(show); }, get team() { return team; }, get dry() { const [x, z] = shoreOf(me < 0 ? 0 : me); return { x, z }; },
     help: () => (!on ? null : HELP[post < 0 ? 0 : post === 0 ? 1 : post < 3 ? 2 : 3]), press(v) { held = v && on; if (held) act(); }, get facing() { return post === 0 ? show(S(team)).d + PI : null; },
     /** 배 위에서만 쓰는 키. 다룬 키면 참 */

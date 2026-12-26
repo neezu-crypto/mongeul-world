@@ -83,15 +83,15 @@ export const BEAM = `float beamAt(vec2 p, vec4 b){ vec2 d = p - b.xy; float r = 
 
 export function createWater({ size, y, half, heightAt, shared, sky, inland, isles }) {
   // 물 깊이 지도: 물가 거품과 얕은 물 색에 쓴다
-  const N = 384, data = new Uint8Array(N * N * 4), span = half + 40;
+  const N = 384, data = new Uint16Array(N * N * 4), span = half + 40, HF = THREE.DataUtils.toHalfFloat, ONE = HF(1), deepOf = (h) => HF(Math.max(-1, Math.min(40, y - h))); // 깊이를 m 그대로 담는다
   for (let j = 0; j < N; j += 1) for (let i = 0; i < N; i += 1) {
     const x = ((i + 0.5) / N * 2 - 1) * span, z = ((j + 0.5) / N * 2 - 1) * span;
-    data[(j * N + i) * 4] = Math.max(0, Math.min(255, (y - heightAt(x, z) + 1) / 5 * 255));
-    data[(j * N + i) * 4 + 1] = Math.round(inland(x, z) * 255); data[(j * N + i) * 4 + 3] = 255;
+    data[(j * N + i) * 4] = deepOf(heightAt(x, z));
+    data[(j * N + i) * 4 + 1] = HF(inland(x, z)); data[(j * N + i) * 4 + 3] = ONE;
   }
-  const tex = new THREE.DataTexture(data, N, N); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
   //  나중에 더한 섬은 256칸 그림 하나씩. r 깊이 · g 호수 · b 늘 어는 곳
-  const M = 256, A = isles.list.map((q) => { const d = new Uint8Array(M * M * 4), s = q.r + 8; for (let j = 0; j < M; j += 1) for (let i = 0; i < M; i += 1) { const x = q.x + ((i + 0.5) / M * 2 - 1) * s, z = q.z + ((j + 0.5) / M * 2 - 1) * s, k = (j * M + i) * 4, l = isles.lake(q, x, z); d[k] = Math.max(0, Math.min(255, (y - isles.heightAt(x, z) + 1) / 5 * 255)); d[k + 1] = d[k + 2] = l * 255; d[k + 3] = 255; } const t = new THREE.DataTexture(d, M, M); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return { t, at: new THREE.Vector3(q.x, q.z, s) }; });
+  const M = 256, A = isles.list.map((q) => { const d = new Uint16Array(M * M * 4), s = q.r + 8; for (let j = 0; j < M; j += 1) for (let i = 0; i < M; i += 1) { const x = q.x + ((i + 0.5) / M * 2 - 1) * s, z = q.z + ((j + 0.5) / M * 2 - 1) * s, k = (j * M + i) * 4, l = isles.lake(q, x, z); d[k] = deepOf(isles.heightAt(x, z)); d[k + 1] = d[k + 2] = HF(l); d[k + 3] = ONE; } const t = new THREE.DataTexture(d, M, M, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return { t, at: new THREE.Vector3(q.x, q.z, s) }; });
   const none = new THREE.Vector3(9e4, 9e4, 1), iu = { uIsle0: { value: A[0]?.t || tex }, uIsle1: { value: A[1]?.t || tex }, uAt0: { value: A[0]?.at || none }, uAt1: { value: A[1]?.at || none } };
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
@@ -100,7 +100,7 @@ export function createWater({ size, y, half, heightAt, shared, sky, inland, isle
     fragmentShader: `
       uniform vec4 uBeam; uniform sampler2D uDepth; uniform float uSpan, uTime, uFogNear, uFogFar, uNight, uIce; uniform vec3 uTint, uFogColor, uZenith, uSunCol, uSunDir, uMoonDir;
       varying vec3 vW; varying float vZ; uniform sampler2D uIsle0, uIsle1; uniform vec3 uAt0, uAt1;
-      vec4 seaAt(vec2 p){ vec2 a = (p - uAt0.xy) / uAt0.z, b = (p - uAt1.xy) / uAt1.z; if (max(abs(a.x), abs(a.y)) < 1.0) return texture2D(uIsle0, a * 0.5 + 0.5); if (max(abs(b.x), abs(b.y)) < 1.0) return texture2D(uIsle1, b * 0.5 + 0.5); vec2 uv = p / uSpan * 0.5 + 0.5; return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < 0.5 ? texture2D(uDepth, uv) : vec4(1.0, 0.0, 0.0, 1.0); }
+      vec4 seaAt(vec2 p){ vec2 a = (p - uAt0.xy) / uAt0.z, b = (p - uAt1.xy) / uAt1.z; if (max(abs(a.x), abs(a.y)) < 1.0) return texture2D(uIsle0, a * 0.5 + 0.5); if (max(abs(b.x), abs(b.y)) < 1.0) return texture2D(uIsle1, b * 0.5 + 0.5); vec2 uv = p / uSpan * 0.5 + 0.5; return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < 0.5 ? texture2D(uDepth, uv) : vec4(40.0, 0.0, 0.0, 1.0); }
       ${NOISE}
       ${BEAM}
       vec2 h22(vec2 p){ float n = h21(p); return vec2(n, h21(p + n * 17.0 + 3.1)); }
@@ -109,13 +109,13 @@ export function createWater({ size, y, half, heightAt, shared, sky, inland, isle
         float e = 9.0; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 q = mg + vec2(float(a), float(b)), r = q + 0.15 + 0.7 * h22(i + q) - f; if (dot(mr - r, mr - r) > 0.0001) e = min(e, dot(0.5 * (mr + r), normalize(r - mr))); } return vec3(i + mg, e); }
       float wave(vec2 p){ return vn(p * 0.55 + uTime * vec2(0.16, 0.10)) + 0.55 * vn(p * 1.25 - uTime * vec2(0.13, 0.19)); }
       void main(){
-        vec4 sea = seaAt(vW.xz); float depth = sea.r * 5.0 - 1.0, iced = max(uIce, sea.b);
+        vec4 sea = seaAt(vW.xz); float depth = sea.r, iced = max(uIce, sea.b);
         float fade = 1.0 / (1.0 + vZ * vZ * 0.0012), e = 0.35;
         float w0 = wave(vW.xz), wx = wave(vW.xz + vec2(e, 0.0)), wz = wave(vW.xz + vec2(0.0, e));
         vec3 n = normalize(vec3((w0 - wx) * 0.55 * fade, 1.0, (w0 - wz) * 0.55 * fade));
         vec3 v = normalize(cameraPosition - vW);
         float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-        vec3 body = mix(vec3(0.42, 0.80, 0.74), vec3(0.10, 0.42, 0.55), smoothstep(0.0, 2.6, depth)) * uTint;
+        vec3 body = mix(mix(mix(vec3(0.42, 0.80, 0.74), vec3(0.20, 0.59, 0.65), smoothstep(0.0, 2.6, depth)), vec3(0.10, 0.42, 0.57), smoothstep(1.6, 9.0, depth)), vec3(0.055, 0.245, 0.43), smoothstep(8.0, 25.0, depth)) * uTint;
         vec3 col = mix(body, mix(uZenith, uFogColor, 0.6), 0.12 + 0.72 * fr);
         col += (w0 - 0.78) * 0.09 * fade * uTint;
         // 해·달빛 윤슬

@@ -1,8 +1,8 @@
-import { coldAt, seaEdge } from './shared.js?v=208';
+import { coldAt, seaEdge } from './shared.js?v=215';
 // 날씨: 가끔 비가 지나가고, 물웅덩이가 고이고, 낮에 그치면 무지개가 뜬다.
-import { store, load } from './save.js?v=208';
-import { createSnow } from './snow.js?v=208';
-import { picture } from './woodart.js?v=208';
+import { store, load } from './save.js?v=215';
+import { createSnow } from './snow.js?v=215';
+import { picture } from './woodart.js?v=215';
 const KEY = 'fow:weather:v1', RAMP = 14, BOW = 170, DRY = 260, CELL = 7, SPAN = 4;
 const cl = (v) => Math.min(1, Math.max(0, v)), R = (a, b) => a + Math.random() * (b - a), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -70,7 +70,7 @@ export function createWeather(g) {
       const on = pools.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < q.r * 0.8) || null; if (on && on !== inPool && player.moving && player.onGround && !g.indoors()) { sound.fish('plop'); for (const q of rs.slice(0, 3)) Object.assign(q, { t: 0, d: R(0.5, 0.8), x: on.x + R(-0.2, 0.2), z: on.z + R(-0.2, 0.2), y: g.groundAt(on.x, on.z), s: on.r * 0.8, sea: false }); } inPool = on; } else inPool = null;
     // 우산
     open += ((fall > 0.25 ? 1 : 0) - open) * Math.min(1, dt * 5); let n = 0; const put = (x, y, z, s) => { const a = g.camera.position.x - x, b = g.camera.position.z - z, l = Math.hypot(a, b) || 1; dummy.position.set(x + a / l * 0.06, y, z + b / l * 0.06); dummy.rotation.set(0, 0, 0); dummy.scale.set(s * open * 300 / 260, s * (0.4 + 0.6 * open), 1); dummy.updateMatrix(); umbrella.setMatrixAt(n++, dummy.matrix); };
-    if (open > 0.03 && !g.indoors()) { if (g.showMe() && !g.roofed(player.x, player.z)) { const a = g.camYaw(), sit = g.sitting(), bob = player.moving ? Math.abs(Math.sin(player.bob)) * 0.07 : 0; put(player.x + Math.cos(a) * 0.24, player.y + (sit ? 0.98 : 1.32) + bob, player.z - Math.sin(a) * 0.24, 1.32); } for (const m of g.friends()) if (n < 12 && !g.roofed(m.x, m.z)) { const [x, y, z] = g.headOf(m); put(x, y - 0.2, z, 0.62); } } umbrella.count = n; umbrella.instanceMatrix.needsUpdate = true;
+    if (open > 0.03 && !g.indoors()) { if (g.showMe() && !g.swimming() && !g.roofed(player.x, player.z)) { const a = g.camYaw(), sit = g.sitting(), bob = player.moving ? Math.abs(Math.sin(player.bob)) * 0.07 : 0; put(player.x + Math.cos(a) * 0.24, player.y + (sit ? 0.98 : 1.32) + bob, player.z - Math.sin(a) * 0.24, 1.32); } for (const m of g.friends()) if (n < 12 && !g.roofed(m.x, m.z)) { const [x, y, z] = g.headOf(m); put(x, y - 0.2, z, 0.62); } } umbrella.count = n; umbrella.instanceMatrix.needsUpdate = true;
   }
-  return { S, follow, snow, snowfall, white, update, begin, end, get gloom() { return Math.max(amount, snow.amount); }, get amount() { return amount * (1 - g.cold()); }, get level() { return level; }, get bow() { return bow; }, get pools() { return pools; }, save, set(p, s) { S.phase = p; S.left = s; } };
+  return { leafTex, S, follow, snow, snowfall, white, update, begin, end, get gloom() { return Math.max(amount, snow.amount); }, get amount() { return amount * (1 - g.cold()); }, get level() { return level; }, get bow() { return bow; }, get pools() { return pools; }, save, set(p, s) { S.phase = p; S.left = s; } };
 }

@@ -1,9 +1,9 @@
 // 모닥불 요리: 물 한 개와 고른 재료 두세 개를 넣으면 조합에 맞는 요리가 된다. 실패는 없다.
-import { createStage, warm } from './cookstage.js?v=208';
-import { quality } from './animefood.js?v=208';
-import { dish, dishURL } from './dishes.js?v=208';
-import { FISH } from './fishing.js?v=208';
-import { BLOOMS } from './garden.js?v=208';
+import { createStage, warm } from './cookstage.js?v=215';
+import { quality } from './animefood.js?v=215';
+import { dish, dishURL } from './dishes.js?v=215';
+import { FISH } from './fishing.js?v=215';
+import { BLOOMS } from './garden.js?v=215';
 const KEY = 'fow:cook:v1';
 export const kindOf = (t) => (t === 'mushroom' ? 'M' : t === 'berry' ? 'R' : t === 'crystal' ? 'C' : FISH[t] ? 'S' : BLOOMS[t] || /^flower/.test(t) ? 'F' : null);
 export const DISHES = [
@@ -40,7 +40,7 @@ export function createCook(g) {
   });
   g.put(potTex, g.fire.x, g.fire.z, 1.95);
   const plateMat = g.billboardMaterial(potTex, { sway: 0 }), plate = new g.THREE.InstancedMesh(g.quad, plateMat, 1); plate.frustumCulled = false; plate.visible = false; g.scene.add(plate); const plateTex = {};
-  const near = () => Math.hypot(g.player.x - g.fire.x, g.player.z - g.fire.z) < 3.1;
+  const near = () => !g.fire.out && Math.hypot(g.player.x - g.fire.x, g.player.z - g.fire.z) < 3.1;
   const larder = () => g.types.filter((t) => kindOf(t) && g.count(t) > 0), left = (t) => g.count(t) - chosen.filter((q) => q === t).length, enough = () => larder().reduce((n, t) => n + g.count(t), 0) >= 2;
   const wet = () => g.count('water') > 0;
   // ── 재료 고르기

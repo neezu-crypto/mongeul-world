@@ -1,10 +1,11 @@
 // 야생 몽실이: 사는 곳마다 다른 여덟 마리. 천천히 다가가면 마음을 열고, 친구가 되면 함께 걷는다.
 //  그림은 다마고치 몽실이 원본(vendor/mongsil.svg)의 부위를 바꿔 만든다. 굶거나 떠나거나 미움받는 일은 없다.
-import { bus } from './bus.js?v=208';
-import { MONGS, MPOSE } from './shared.js?v=208';
-import { season, santa } from './season.js?v=208';
+import { FLOAT } from './laws.js?v=215';
+import { bus } from './bus.js?v=215';
+import { MONGS, MPOSE } from './shared.js?v=215';
+import { season, santa } from './season.js?v=215';
 import * as THREE from './vendor/three.module.min.js';
-import { BLOOMS, FAVORITE, PETAL, blossom, seedOf } from './garden.js?v=208';
+import { BLOOMS, FAVORITE, PETAL, blossom, seedOf } from './garden.js?v=215';
 const KEY = 'fow:mongsil:v1', FRIEND = 6, MAX = 10;
 const COLORS = { cream: ['#FCECD4', '#FCB5B5'], pink: ['#FFD9DF', '#F7A3B1'], mint: ['#D3F0E1', '#FCB5B5'], lavender: ['#E4DBFB', '#FCB5B5'] };
 export const WILD = [
@@ -62,6 +63,8 @@ export function createMongsil(g) {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ pal, list: store })); } catch (_) { /* 저장 불가 시 이번 판에만 */ } };
 
   // ───────── 여덟 마리 ─────────
+  /** 몽실이가 딛는 높이. 함께 걷는 몽실이는 깊은 물에서 솜처럼 동동 뜬다 */
+  const floats = (m) => g.waterY - m.size * FLOAT.mong * 0.7, foot = (m, x = m.x, z = m.z) => { const h = g.groundAt(x, z); return isPal(m) ? Math.max(h, floats(m)) : h; };
   const dry = (x, z) => { const c = g.collide(x, z, 0.45); return g.groundAt(x, z) > g.waterY + 0.25 && c.x === x && c.z === z; };
   const spot = (o) => { for (let r = 0; r < 40; r += 1) for (let i = 0; i < 12; i += 1) { const a = i / 12 * 6.283 + r, x = o.x + Math.cos(a) * r, z = o.z + Math.sin(a) * r; if (dry(x, z)) return { x, z }; } return { x: o.x, z: o.z }; };
   const all = WILD.map((w, i) => {
@@ -87,7 +90,7 @@ export function createMongsil(g) {
   function go(m, x, z, speed, dt) {
     const d = Math.hypot(x - m.x, z - m.z); if (d < 0.12) { m.vx = m.vz = 0; return true; }
     const s = Math.min(speed, d / Math.max(dt, 0.016)), e = 1 - Math.exp(-dt * 7); m.vx += ((x - m.x) / d * s - m.vx) * e; m.vz += ((z - m.z) / d * s - m.vz) * e;
-    const c = g.collide(m.x + m.vx * dt, m.z + m.vz * dt, 0.35), before = Math.hypot(x - m.x, z - m.z); if (g.groundAt(c.x, c.z) > g.waterY - 0.3) { m.x = c.x; m.z = c.z; }
+    const c = g.collide(m.x + m.vx * dt, m.z + m.vz * dt, 0.35), before = Math.hypot(x - m.x, z - m.z); if ((isPal(m) || g.groundAt(c.x, c.z) > g.waterY - 0.3)) { m.x = c.x; m.z = c.z; }
     m.stuck = before - Math.hypot(x - m.x, z - m.z) < speed * dt * 0.15 ? m.stuck + dt : 0; return false;
   }
   /** 나란히 걷기: 플레이어의 속도를 그대로 따르고, 옆자리에서 벌어진 만큼만 천천히 보탠다. 따라잡아도 멈추지 않는다 */
@@ -95,7 +98,7 @@ export function createMongsil(g) {
   function track(dt) { let vx = (player.x - gait.x) / dt, vz = (player.z - gait.z) / dt; if (!(Math.hypot(vx, vz) < 14)) vx = vz = 0; const e = 1 - Math.exp(-dt * 10); gait.vx += (vx - gait.vx) * e; gait.vz += (vz - gait.vz) * e; gait.x = player.x; gait.z = player.z; }
   function pace(m, goal, dt) {
     const pvx = gait.vx, pvz = gait.vz, ex = goal.x - m.x, ez = goal.z - m.z, gd = Math.hypot(ex, ez), pull = Math.min(gd * 1.5, 3.2) / (gd || 1); let wx = pvx + ex * pull, wz = pvz + ez * pull; const w = Math.hypot(wx, wz), top = 11; if (w > top) { wx *= top / w; wz *= top / w; }
-    const e = 1 - Math.exp(-dt * 6); m.vx += (wx - m.vx) * e; m.vz += (wz - m.vz) * e; const nx = m.x + m.vx * dt, nz = m.z + m.vz * dt, c = g.collide(nx, nz, 0.35), ok = g.groundAt(c.x, c.z) > g.waterY - 0.3, went = ok ? Math.hypot(c.x - m.x, c.z - m.z) : 0, should = Math.hypot(m.vx, m.vz) * dt; if (ok) { m.x = c.x; m.z = c.z; }
+    const e = 1 - Math.exp(-dt * 6); m.vx += (wx - m.vx) * e; m.vz += (wz - m.vz) * e; const nx = m.x + m.vx * dt, nz = m.z + m.vz * dt, c = g.collide(nx, nz, 0.35), ok = (isPal(m) || g.groundAt(c.x, c.z) > g.waterY - 0.3), went = ok ? Math.hypot(c.x - m.x, c.z - m.z) : 0, should = Math.hypot(m.vx, m.vz) * dt; if (ok) { m.x = c.x; m.z = c.z; }
     m.stuck = gd > 2 && went < should * 0.3 ? m.stuck + dt : Math.max(0, m.stuck - dt * 2);
   }
   // ── 함께하기: 야생 몽실이는 가장 가까운 사람의 화면이 움직이고, 남들은 그 자취를 따라 그린다
@@ -122,7 +125,7 @@ export function createMongsil(g) {
   const gaitTo = (d) => Math.min(8, Math.max(1.3, d / 6, d < 5 ? 0 : 1.6));
   function got(l) { for (const [i, x, z, p] of l) { const m = all[i]; if (!m || isPal(m) || m.mineTill > nowT) continue; m.led = { x, z, p: MPOSE[p], v: gaitTo(Math.hypot(x - m.x, z - m.z)), at: nowT }; m.goal = null; m.say = null; if (p === MPOSE.indexOf('happy') && Math.hypot(player.x - m.x, player.z - m.z) < 25) emote('heart', ...top(m)); } }
   /** 얼음이 녹으면 물 위에 남은 아이들을 집으로(따라오던 친구는 곁으로) */
-  function ashore() { for (const m of all) if (m.deck == null && g.groundAt(m.x, m.z) < g.waterY - 0.3) { const at = isPal(m) ? player : m.home; m.x = at.x; m.z = at.z; m.vx = m.vz = 0; m.goal = null; } }
+  function ashore() { for (const m of all) if (m.deck == null && !isPal(m) && g.groundAt(m.x, m.z) < g.waterY - 0.3) { const at = m.home; m.x = at.x; m.z = at.z; m.vx = m.vz = 0; m.goal = null; } }
   const act = (m, p, sec) => { claim(m); m.rp = p; m.react = sec; m.vx = m.vz = 0; };
   //  함께 걷는 친구의 선물. 서 있을 때도, 앉아 쉴 때도 준다. 친구를 바꿔도 간격은 그대로다.
   let giftAt = 0;
@@ -179,20 +182,23 @@ export function createMongsil(g) {
     if (m.goal) { if (go(m, m.goal.x, m.goal.z, 1.3, dt) || m.stuck > 1) { m.goal = null; m.stuck = 0; } return 'walk'; } m.vx = m.vz = 0; return 'normal';
   }
   let hot = null;
+  /** 떠밀려 데굴데굴 구른다. 물에는 빠지지 않는다 */
+  function roll(m, vx, vz) { act(m, 'wow', 1.1); m.kx = vx; m.kz = vz; }
+  function rolling(m, dt) { const n = Math.max(1, Math.ceil(Math.hypot(m.kx, m.kz) * dt / 0.25)), h = dt / n; for (let i = 0; i < n; i += 1) { const c = g.collide(m.x + m.kx * h, m.z + m.kz * h, 0.35); if (g.groundAt(c.x, c.z) < g.waterY - 0.2) { m.kx = m.kz = 0; break; } m.x = c.x; m.z = c.z; } const k = Math.exp(-dt / 0.35); m.kx *= k; m.kz *= k; m.hop += dt * 9; if (Math.hypot(m.kx, m.kz) < 0.1) m.kx = m.kz = 0; }
   function update(t, dt, indoors) {
     nowT = t; if (!indoors) visits(t); hot = null; let best = 9; const yaw = g.camYaw(), lookX = -Math.sin(yaw), lookZ = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     for (const m of all) {
       const d = Math.hypot(player.x - m.x, player.z - m.z), gone = (d > 95 && !isPal(m)) || (indoors && isPal(m)); let s = 0.0001, sx = 1, sy = 1;
       if (!gone) {
         if (!m.warm) { if (source) { m.warm = true; warm(m.color); } }
-        let p = live(m, indoors ? 99 : d, t, dt); const v = Math.hypot(m.vx, m.vz), moving = v > 0.3; if (moving) { m.hop += dt * (4.6 + v * 1.25); const side = (m.vx * rx + m.vz * rz) / v, ahead = (m.vx * lookX + m.vz * lookZ) / v; if (Math.abs(side) > 0.25) m.flip = side > 0 ? 1 : 0; m.back = ahead > 0.72; } else { m.hop = 0; m.back = isPal(m) && g.fishing() && m.react <= 0; }
+        if (m.kx || m.kz) rolling(m, dt); let p = live(m, indoors ? 99 : d, t, dt); const v = Math.hypot(m.vx, m.vz), moving = v > 0.3; if (moving) { m.hop += dt * (4.6 + v * 1.25); const side = (m.vx * rx + m.vz * rz) / v, ahead = (m.vx * lookX + m.vz * lookZ) / v; if (Math.abs(side) > 0.25) m.flip = side > 0 ? 1 : 0; m.back = ahead > 0.72; } else { m.hop = 0; m.back = isPal(m) && g.fishing() && m.react <= 0; }
         if (p === 'normal' && (t + m.blink) % 3.6 < 0.14) p = 'blink'; if (m.back && (moving || p === 'normal' || p === 'blink' || p === 'pet')) p = 'back'; m.now = p;
         const tex = texOf(m, p) || m.tex; if (tex) { m.tex = tex; m.mesh.material.uniforms.uMap.value = tex; s = m.size; }
-        const h = moving ? Math.abs(Math.sin(m.hop)) : p === 'happy' ? Math.abs(Math.sin(t * 7)) : 0, k = calm ? 0.35 : 1; m.y = (m.deck ?? g.groundAt(m.x, m.z)) + h * 0.24 * k; sy = 1 + (h - 0.35) * (moving || p === 'happy' ? 0.10 : 0) * k + (moving ? 0 : Math.sin(t * (p === 'sleep' ? 1.2 : 2) + m.i) * 0.014) + (p === 'eat' ? Math.sin(t * 15) * 0.02 : 0); sx = 2 - sy; if (p === 'pet') sy *= 0.97;
+        const h = moving ? Math.abs(Math.sin(m.hop)) : p === 'happy' ? Math.abs(Math.sin(t * 7)) : 0, k = calm ? 0.35 : 1; const wade = m.deck == null && isPal(m) && g.groundAt(m.x, m.z) < floats(m); m.mesh.renderOrder = wade ? -9 : 2; /* 물보다 먼저 그려야 잠긴 데가 물빛에 비친다 */ m.y = (m.deck ?? foot(m)) + (wade ? (h * 0.05 + Math.sin(t * 1.35 + m.i) * 0.035) * k : h * 0.24 * k); sy = 1 + (h - 0.35) * (moving || p === 'happy' ? 0.10 : 0) * k + (moving ? 0 : Math.sin(t * (p === 'sleep' ? 1.2 : 2) + m.i) * 0.014) + (p === 'eat' ? Math.sin(t * 15) * 0.02 : 0); sx = 2 - sy; if (p === 'pet') sy *= 0.97;
         const reach = isPal(m) ? d + 1.2 : d; if (!indoors && d < 2.6 && reach < best && m.react <= 0.4 && g.seeking() !== m) { best = reach; hot = m; } // 새로 만난 몽실이를 먼저
       }
       m.mesh.visible = s > 0.01; if (m.mesh.visible) { dummy.position.set(m.x, m.y - 0.02, m.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(s * W / H * sx, s * sy, 1); dummy.updateMatrix(); m.mesh.setMatrixAt(0, dummy.matrix); m.mesh.instanceMatrix.needsUpdate = true; m.mesh.material.uniforms.uFlip.value = m.flip; }
-      g.layFlat(m.x, m.z, m.mesh.visible && m.deck == null ? m.size * 0.5 : 0.0001, m.mesh.visible ? g.groundAt(m.x, m.z) : -50); shade.setMatrixAt(m.i, g.dummy.matrix);
+      g.layFlat(m.x, m.z, m.mesh.visible && m.deck == null && g.groundAt(m.x, m.z) > g.waterY - 0.3 ? m.size * 0.5 : 0.0001, m.mesh.visible ? foot(m) : -50); shade.setMatrixAt(m.i, g.dummy.matrix);
     }
     shade.instanceMatrix.needsUpdate = true; moveMarks(dt); if (!indoors) tell(t);
   }
@@ -237,7 +243,7 @@ export function createMongsil(g) {
   /** 산타 모자 벗기기·씌우기 */
   const hatOpt = (m) => (season.xmas && store[m.id]?.p >= FRIEND ? ['🎅', store[m.id].bare ? '산타 모자 씌우기' : '산타 모자 벗기기', () => { const q = store[m.id]; if (q.bare) delete q.bare; else q.bare = true; save(); sound.ui?.('menu'); }] : null);
   return { hatOpt, got, skin, ratio: W / H, sizeOf: (c) => byId(c)?.size || 1, mine: () => (pal ? { c: pal, n: store[pal]?.name || '', w: store[pal]?.wear || '', ...(store[pal]?.bare ? { b: 1 } : {}) } : null), share, act, warmUp, spot, top, beside,
-    settle, all, ready, update, ashore, pet, feed, walkWith, posy, giveFlower, get guest() { return guest; }, test: { gift: () => { giftAt = 0.001; }, get giftAt() { return giftAt; }, invite: () => { inviteAt = 0.001; } }, emote, nameOf, friend, pts, pose, isPal, asleep, snack, texOf, byId, FRIEND,
+    roll, settle, all, ready, update, ashore, pet, feed, walkWith, posy, giveFlower, get guest() { return guest; }, test: { gift: () => { giftAt = 0.001; }, get giftAt() { return giftAt; }, invite: () => { inviteAt = 0.001; } }, emote, nameOf, friend, pts, pose, isPal, asleep, snack, texOf, byId, FRIEND,
     get hot() { return hot; }, get pal() { return pal ? byId(pal) : null; }, head: (m) => [m.x, m.y + m.size * 1.12, m.z],
     rename(id, name) { const n = name.trim().slice(0, 8); if (store[id]) { store[id].name = n; save(); } }, defaultName: (id) => byId(id).name,
     cheer() { const m = pal && byId(pal); if (m && m.react <= 0) { act(m, 'happy', 1.8); emote('heart', ...top(m), 2); sound.mong('happy'); } },

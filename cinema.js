@@ -2,8 +2,8 @@
 //  기록은 start.js가 만든 빈 상자에서만 읽고 쓰므로, 이 브라우저에 저장된 월드는 바뀌지 않는다.
 //  주소: &shot=3 그 장면부터, &words=0 글씨 없이, &cut=1 장면 사이를 까맣게 끊기(촬영용), &sound=nature|music 한쪽 소리만
 //  키: 1~9 장면 고르기, 스페이스 멈춤, H 글씨 끄기, Esc 나가기
-import { GLIDE, VOLC, SNOW, GATE, ROPE } from './shared.js?v=208';
-import { PATHS } from './lands.js?v=208';
+import { GLIDE, VOLC, SNOW, GATE, ROPE } from './shared.js?v=215';
+import { PATHS } from './lands.js?v=215';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (t) => { t = cl(t); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), PI = Math.PI;
 const page = new URL(location.href).searchParams;
 export function createCinema(g) {

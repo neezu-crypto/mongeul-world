@@ -17,7 +17,7 @@ const MIN = 60000, SPOT = [11.25, 3];
 export const GARDEN = { N: 12, WET: 5 * MIN, BOOST: 3 * MIN, TYPES: ['flowerRed', 'flowerBlue', 'flowerYellow', 'flowerPurple', 'flowerMongCream', 'flowerMongPink', 'flowerMongMint', 'flowerMongLavender', 'berry', 'mushroom'], span: (t) => (t.startsWith('flowerMong') ? 25 : 15) * MIN, at: (i) => [SPOT[0] + (i % 4 - 1.5) * 1.5, SPOT[1] + (Math.floor(i / 4) - 1) * 1.5] };
 export const MONGS = ['c1', 'c2', 'p1', 'p2', 'm1', 'm2', 'l1', 'l2'], MPOSE = ['normal', 'walk', 'happy', 'pet', 'sleep', 'wow', 'shy', 'eat', 'back', 'blink'];
 /** 위치와 함께 보내는 자세 번호(f의 위쪽 네 자리) */
-export const POSE = { lie: 1, cook: 2, play: 3, seek: 4, bed: 5, chop: 6, craft: 7, roll: 8 };
+export const POSE = { lie: 1, cook: 2, play: 3, seek: 4, bed: 5, chop: 6, craft: 7, roll: 8, hang: 9, vault: 10, tumble: 11, arms: 12, swim: 13, float: 14 };
 export const goodLine = (l) => Array.isArray(l) && l.length >= 4 && l.length % 2 === 0 && l.length <= LINE_MAX * 2 + 8 && l.every((v) => Number.isInteger(v) && Math.abs(v) <= EDGE * 10);
 /** 집 하나를 검사해 아는 칸만 옮겨 담는다. 이상하면 null */
 export function cleanHome(d) {

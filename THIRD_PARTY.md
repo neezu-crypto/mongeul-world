@@ -14,3 +14,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## 고운돋움 (vendor/GowunDodum-Regular.woff2)
 Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)
 SIL Open Font License 1.1: https://scripts.sil.org/OFL (저작권과 라이선스 정보는 글꼴 파일 안에도 들어 있음)
+
+## 해상전투 음악
+"Run Amok" Kevin MacLeod (https://incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+앞뒤를 자르고 크기를 고르게 다듬어 씀. 음악 파일은 게임 서버에서 불러옴
