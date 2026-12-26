@@ -1,10 +1,10 @@
 // 등대: 온 세상에 하나뿐. 바깥을 빙 두르는 계단으로 꼭대기 전망대까지 걸어 올라간다.
 //  좌표: 가운데에서 거리 r, 계단 첫머리에서 잰 각 φ. 계단은 u = φ + 2πk 를 따라 높아진다
-import { bus } from './bus.js?v=216';
+import { bus } from './bus.js?v=218';
 import * as THREE from './vendor/three.module.min.js';
-import { store, load, MULTI } from './save.js?v=216';
-import { arch, slab } from './housekit.js?v=216';
-import { clears } from './laws.js?v=216';
+import { store, load, MULTI } from './save.js?v=218';
+import { arch, slab } from './housekit.js?v=218';
+import { clears } from './laws.js?v=218';
 const PI = Math.PI, TAU = PI * 2, R = 2.5, W = 3.9, LAMP = 1.15, BASE = 4.6, H = 12, PITCH = 4.8, END = H / PITCH * TAU, HEAD = 2.7, M = 0.35, KEY = 'fow:tower:v1';
 const TURN = END % TAU, HOLE = (END - HEAD / PITCH * TAU + TAU * 4) % TAU; // 전망대 넓은 쪽은 TURN~HOLE, 나머지는 계단이 올라오는 구멍
 const SITES = [[75, -36], [33, 90], [72, 96], [-6, -153], [-72, -186], [75, -117]];
@@ -30,6 +30,11 @@ export function createTower(g) {
     if (h >= H - 0.001) return r >= LAMP + 0.4 && (r <= R - 0.25 || (wide(f) && (HOLE - f) * r > M && r <= W - M));
     if (h > 0.001) return r >= R + M && (h < 0.55 || r <= W - M);
     return r >= R + M && (rise(f) > HEAD - 0.2 || rise(f) < 0.55); // 계단 밑: 머리가 닿지 않는 곳만. 첫머리 몇 단은 옆에서도 오른다
+  }
+  /** 이 자리에 있는 난간들 [윗면 높이, 가운데에서 거리]: 계단 바깥쪽, 전망대 둘레, 계단이 올라오는 구멍 둘레 */
+  function railsAt(r, f) {
+    const L = []; if (Math.abs(r - (W - 0.04)) < 0.3) { for (let u = f; u <= END; u += TAU) if (u >= 0.62 / PITCH * TAU) L.push([B + rise(u) + 1, W - 0.04]); if (wide(f)) L.push([B + H + 1, W - 0.04]); }
+    if (Math.abs(r - (R - 0.05)) < 0.3 && !wide(f)) L.push([B + H + 1, R - 0.05]); return L;
   }
   /** 플레이어 걸음: 난간과 벽을 따라 미끄러진다 */
   function walk(x, z, hop = false) {
@@ -93,7 +98,7 @@ export function createTower(g) {
   g.shared.uHomeA.value[5].set(X, Z, 4.45, 4.45); g.shared.uHomeB.value[5].set(1, 0); for (let i = g.pickups.length - 1; i >= 0; i -= 1) { const p = g.pickups[i]; if (!p.once && Math.hypot(p.x - X, p.z - Z) < BASE + 0.5) { g.setVisible(p, false); g.pickups.splice(i, 1); } }
   let told = -999, been = false; const [fx, fz] = at(5.6, 0.35), near = (p = player) => Math.hypot(p.x - X, p.z - Z) < 7;
   return {
-    x: X, z: Z, base: B, H, rail: Array.from({ length: 41 }, (_, i) => { const f = TURN + (HOLE - TURN) * i / 40, [x, z] = at(W + 0.02, f); return [x, B + H + 0.92, z]; }), floor, walk, clip, air, ok, polar, at, near, rise, END,
+    x: X, z: Z, base: B, H, rail: Array.from({ length: 41 }, (_, i) => { const f = TURN + (HOLE - TURN) * i / 40, [x, z] = at(W + 0.02, f); return [x, B + H + 0.92, z]; }), OUT: W - 0.04, IN: R - 0.05, railsAt, floor, walk, clip, air, ok, polar, at, near, rise, END,
     front: { x: fx, z: fz, yaw: Math.atan2(fx - X, fz - Z) }, push: (x, z, rad) => push(x, z, rad),
     ground: (x, z) => (Math.hypot(x - X, z - Z) <= BASE ? B : -Infinity),
     get up() { return near() && player.y > B + 0.25 && Math.hypot(player.x - X, player.z - Z) < W; }, // 계단이나 전망대 위

@@ -1,8 +1,8 @@
 // 꽃밭: 주워 온 꽃·열매·버섯을 심고, 물을 주고, 거둔다. 시들거나 죽는 일은 없다.
 //  실제 시각으로 자라므로 게임을 꺼 두어도 자란다. 거둔 자리에는 뿌리가 남아 다시 핀다.
-import { bus } from './bus.js?v=216';
-import { load, store } from './save.js?v=216';
-import { MINE } from './shared.js?v=216';
+import { bus } from './bus.js?v=218';
+import { load, store } from './save.js?v=218';
+import { MINE } from './shared.js?v=218';
 import * as THREE from './vendor/three.module.min.js';
 const KEY = 'fow:garden:v1', MIN = 60000, WET = 5 * MIN, BOOST = 3 * MIN;
 export const SPOT = { x: 11.25, z: 3 }, COLS = 4, ROWS = 3, GAP = 1.5;
@@ -97,7 +97,7 @@ export function createGarden(g) {
   // ───────── 울타리·입구·꼬마전구 ─────────
   const GATE = 1.2, cream = lam({ color: 0xfff3df }, .42), wood = lam({ color: 0xc0946c }, .16), runs = [[-HX, -HZ, HX, -HZ], [HX, -HZ, HX, HZ], [-HX, -HZ, -HX, -GATE], [-HX, GATE, -HX, HZ]];
   const picketShape = new THREE.Shape(); picketShape.moveTo(-.065, 0); picketShape.lineTo(-.065, .5); picketShape.absarc(0, .5, .065, Math.PI, 0, true); picketShape.lineTo(.065, 0); picketShape.closePath();
-  const stakes = [], rails = []; for (const [x0, z0, x1, z1] of runs) { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / .27), ry = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i <= n; i += 1) { const q = i / n, x = SPOT.x + x0 + (x1 - x0) * q, z = SPOT.z + z0 + (z1 - z0) * q; stakes.push([x, z, ry, 0.94 + wob(stakes.length, 41) * .14]); if (i % 2 === 0) g.addObstacle(x, z, .16); } rails.push([SPOT.x + (x0 + x1) / 2, SPOT.z + (z0 + z1) / 2, ry, len]); }
+  const stakes = [], rails = []; for (const [x0, z0, x1, z1] of runs) { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / .27), ry = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i <= n; i += 1) { const q = i / n, x = SPOT.x + x0 + (x1 - x0) * q, z = SPOT.z + z0 + (z1 - z0) * q; stakes.push([x, z, ry, 0.94 + wob(stakes.length, 41) * .14]); if (i % 2 === 0) { const o = g.addObstacle(x, z, .16); if (o) { o.stand = true; o.top = Y + .52; } } } rails.push([SPOT.x + (x0 + x1) / 2, SPOT.z + (z0 + z1) / 2, ry, len]); }
   const picketGeo = new THREE.ExtrudeGeometry(picketShape, { depth: .035, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -.0175), pickets = add(new THREE.InstancedMesh(picketGeo, cream, stakes.length)); stakes.forEach(([x, z, ry, s], i) => place(pickets, i, x, Y - .02, z, 1, s, 1, ry, (wob(i, 42) - .5) * .06));
   const railMesh = add(new THREE.InstancedMesh(box(1, .055, .04), lam({ color: 0xf3e2c8 }, .36), rails.length * 2)); rails.forEach(([x, z, ry, len], i) => { for (const k of [0, 1]) place(railMesh, i * 2 + k, x + Math.sin(ry) * .035, Y + .17 + k * .24, z + Math.cos(ry) * .035, len, 1, 1, ry); });
   const POLES = [[-HX, -HZ], [0, -HZ], [HX, -HZ], [HX, HZ]].map(([x, z]) => [SPOT.x + x, SPOT.z + z]), pole = add(new THREE.InstancedMesh(new THREE.CylinderGeometry(.045, .06, 1, 8).translate(0, .5, 0), wood, POLES.length + 2)), knob = add(new THREE.InstancedMesh(new THREE.SphereGeometry(.085, 12, 8), lam({ color: 0xf3b9b2 }, .3), POLES.length));
@@ -206,5 +206,5 @@ export function createGarden(g) {
       else if (m.a === 'dig') { say('plant'); burst('puff', p, 7); if (me) { g.give(me.type, false); toast(`${goods[me.type].name}${josa(goods[me.type].name)} 파내서 가방에 넣었어요`); } }
     },
   };
-  return { remote, shower, plots, stage, grown, wet, at, menu, plant, water, harvest, dig, choices, canPlant, update, icon, tex, get blooms() { return blooms; }, get last() { return last; }, save, front: { x: SPOT.x - HX - 1.5, z: SPOT.z, yaw: -Math.PI / 2 } };
+  return { rails: runs.map(([a, b, c, d]) => [SPOT.x + a, SPOT.z + b, SPOT.x + c, SPOT.z + d, Y + .52]), remote, shower, plots, stage, grown, wet, at, menu, plant, water, harvest, dig, choices, canPlant, update, icon, tex, get blooms() { return blooms; }, get last() { return last; }, save, front: { x: SPOT.x - HX - 1.5, z: SPOT.z, yaw: -Math.PI / 2 } };
 }

@@ -1,6 +1,6 @@
 // 해상전투 팀전의 규칙. 화면을 모르는 순수 코드다. 서버가 판정하고, 화면은 같은 배 움직임을 이어 그리는 데만 쓴다.
 //  배의 자리·물·명중·점수는 모두 서버가 정한다. 화면은 누른 방향과 쏜 방향, 퍼냈다는 말만 보낸다
-import { CANNON, FIXED, bump, depth, hull, wideAt } from './hull.js?v=216';
+import { CANNON, FIXED, bump, depth, hull, wideAt } from './hull.js?v=218';
 const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r2 = (v) => Math.round(v * 100) / 100, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const SEA = {
   x: 20, z: 106, R: 11, MIN: 2, MAX: 10, L: 7.5, W: 2.4, V: 5.6, BACK: 2,

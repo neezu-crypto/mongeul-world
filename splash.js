@@ -1,6 +1,6 @@
 // 물보라: 물에 닿은 빠르기와 무게만큼 튄다. 왕관처럼 퍼지고, 가운데에서 물기둥이 솟고, 물결이 번진다. 누가 떨어지든 같은 식을 쓴다
 import * as THREE from './vendor/three.module.min.js';
-import { splashOf } from './laws.js?v=216';
+import { splashOf } from './laws.js?v=218';
 const TAU = Math.PI * 2, MAX = 160, RN = 24, G = 9.8, R = (a, b) => a + Math.random() * (b - a);
 export function createSplash(g) {
   const { scene, camera, waterY, calm, sound } = g, bits = [], rings = [], D = new THREE.Object3D(), tone = new THREE.Color(), WET = new THREE.Color(0xc4e9f6), PALE = new THREE.Color(0xf3fbfe);

@@ -1,6 +1,6 @@
 // 헤엄: 깊은 물에 들어가면 저절로 뜬다. 뜨는 힘과 물살은 laws.js가 셈하고, 여기서는 몸을 옮기고 부딪치고 물가로 짚고 올라온다
-import { DASH, H, LEAP, REACHUP, SWIM, TALL, WADE, draft, swim, tide } from './laws.js?v=216';
-import { bump } from './hull.js?v=216';
+import { DASH, H, LEAP, REACHUP, SWIM, TALL, WADE, draft, swim, tide } from './laws.js?v=218';
+import { bump } from './hull.js?v=218';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), LIFT = 0.38 /* 물 위로 얼굴이 보이게 그림을 올리는 만큼 */, BODY = [[0.34, 0], [0.17, 0.3], [-0.17, 0.3], [-0.34, 0], [-0.17, -0.3], [0.17, -0.3]];
 
 /** floor(x, z): 물 밑바닥(머리가 닿을 만큼 낮은 것이 있으면 그 높이), deck(x, z): 설 수 있는 가장 높은 곳, open(x, z): 바다인가 */

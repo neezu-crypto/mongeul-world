@@ -1,6 +1,6 @@
 // 윗면: 물건의 실제 모양에서 높이를 읽어, 위에서 내려온 사람이 설 곳과 미끄러질 곳을 정한다. 땅에서 걸을 때는 하는 일이 없다
 import * as THREE from './vendor/three.module.min.js';
-import { NARROW, STEP } from './laws.js?v=216';
+import { NARROW, STEP } from './laws.js?v=218';
 const CELL = 0.25, STEEP = 0.84 /* 40도 */, KEEP = 20000;
 
 /** 모양을 위에서 내려다본 높이 지도. low 아래의 것(울타리, 디딤돌)은 뺀다 */
@@ -41,7 +41,8 @@ export function createTops(g) {
   function peak(x, z) {
     let best = null; const put = (y, q) => { if (y > (best?.y ?? -Infinity)) best = { y, ...q }; };
     for (const b of near(x, z)) { const h = on(b, x, z); if (h > -Infinity) put(h, { grip: !b.e && !b.slick }); }
-    for (const o of g.solids) { if (o.root || Math.abs(o.x - x) > 9 || Math.abs(o.z - z) > 9 || !within(o, x, z)) continue; put(o.top > -90 ? o.top : 1e3, { grip: o.top > -90 && !lofty(o), thin: !!thin(o, x, z).thin }); }
+    for (const o of g.solids) { if (o.root || Math.abs(o.x - x) > 9 || Math.abs(o.z - z) > 9 || !within(o, x, z)) continue; const t = !!thin(o, x, z).thin; put(o.top > -90 ? o.top : 1e3, { grip: o.top > -90 && (t || !lofty(o)), thin: t }); }
+    { const q = g.rails?.near(x, z); if (q) put(q.y, { grip: true, thin: true, rail: true }); }
     for (const o of g.around(x, z)) if (Math.hypot(o.x - x, o.z - z) < o.r) put(o.stand ? o.top : 1e3, { grip: !!o.stand, rock: true });
     return best;
   }
@@ -49,7 +50,8 @@ export function createTops(g) {
   function floor(x, z, y) {
     let best = null; const put = (h, q) => { if (h <= y + STEP && h > (best?.y ?? -Infinity)) best = { y: h, e: 0, ...q }; };
     for (const b of near(x, z)) { const h = on(b, x, z); if (h > -Infinity) put(h, { b, e: b.e || 0 }); }
-    for (const o of g.solids) { if (Math.abs(o.x - x) > 9 || Math.abs(o.z - z) > 9 || o.root || !(o.top > -90) || !within(o, x, z)) continue; put(o.top, { slick: lofty(o), o, ...(lofty(o) ? {} : thin(o, x, z)) }); }
+    for (const o of g.solids) { if (Math.abs(o.x - x) > 9 || Math.abs(o.z - z) > 9 || o.root || !(o.top > -90) || !within(o, x, z)) continue; const t = thin(o, x, z), hi = lofty(o) && !t.thin; put(o.top, { slick: hi, o, ...(hi ? {} : t) }); }
+    { const q = g.rails?.near(x, z, y + STEP); if (q) put(q.y, { thin: true, rail: true, ax: q.ax, az: q.az, off: q.off }); }
     for (const o of g.around(x, z)) if (o.stand && Math.hypot(o.x - x, o.z - z) < o.r) put(o.top, { rock: true });
     if (!best) return null; const b = best.b;
     if (b) {
@@ -64,5 +66,5 @@ export function createTops(g) {
   const wall = (x, z, y) => near(x, z).some((b) => on(b, x, z) > y + STEP);
   /** 네모난 장애물 o 위를 지나고 있는가 */
   function over(o, x, z, y) { if (o.root) { const b = g.bodies().find((q) => q.root === o.root); if (b) { const h = on(b, x, z); return h > -Infinity ? y >= h - STEP : y > o.y0 + 1.6; } } return o.top > -90 && y >= o.top - STEP; }
-  return { floor, peak, wall, over, on, near, forget: (root) => maps.delete(root) };
+  return { rails: g.rails, floor, peak, wall, over, on, near, forget: (root) => maps.delete(root) };
 }

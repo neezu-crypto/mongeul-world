@@ -1,11 +1,11 @@
 // 패러글라이딩: 화산섬 활공장에서 달려 뛰어내려 바람을 타고 난다. 물에 빠지면 구조대가 와서 물가에 내려 준다. 앞이 -z
 import * as THREE from './vendor/three.module.min.js';
-import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=216';
-import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=216';
-import { seaRoute } from './searoute.js?v=216';
-import { MULTI, store } from './save.js?v=216';
-import { bus } from './bus.js?v=216';
-import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=216';
+import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=218';
+import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=218';
+import { seaRoute } from './searoute.js?v=218';
+import { MULTI, store } from './save.js?v=218';
+import { bus } from './bus.js?v=218';
+import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=218';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:glide:v1', G = GLIDE, L = G.land, HANG = 5.1;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hear = (x, z, fn, far) => (bus.ears ? bus.hear(x, z, fn, far) : fn()), FX = -Math.sin(G.dir), FZ = -Math.cos(G.dir), MOORS = DOCKS.map((_, k) => moor(k));

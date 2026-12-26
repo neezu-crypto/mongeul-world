@@ -1,9 +1,9 @@
 // 관리자 대저택: 남서쪽 큰 섬 언덕 위의 2층 저택. 온 세상에 하나뿐이고 고치거나 허물 수 없다. 실내는 manorin.js
 //  좌표는 저택 가운데가 (0, 0), 현관이 +z(남쪽), 1층 바닥이 y=0
 import * as THREE from './vendor/three.module.min.js';
-import { arch, slab, flowers, lantern } from './housekit.js?v=216';
-import { openManor, ITEMS, PANES, HALF } from './manorin.js?v=216';
-import { load, MULTI } from './save.js?v=216';
+import { arch, slab, flowers, lantern } from './housekit.js?v=218';
+import { openManor, ITEMS, PANES, HALF } from './manorin.js?v=218';
+import { load, MULTI } from './save.js?v=218';
 const PI = Math.PI, [HX, HZ] = [HALF[0] + 0.35, HALF[1] + 0.35], TOP = 7.3, PZ = 11.4 /* 현관 마루 끝 */, TX = 12.2, TZ = 8.1, TR = 1.95;
 const SITES = [[-233, 230], [-206, 122]]; // 둘째 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 /** 저택 자리. 나무를 심기 전에 알아야 해서 저장된 집·텐트·물건을 먼저 훑어본다 */
@@ -26,6 +26,7 @@ export function createManor(g) {
     for (const [a, b, c, d] of rects) { const qx = Math.max(a, Math.min(b, x)), qz = Math.max(c, Math.min(d, z)), ex = x - qx, ez = z - qz, L = Math.hypot(ex, ez); if (L >= rad) continue; hit = true; if (L > 1e-5) { x = qx + ex / L * rad; z = qz + ez / L * rad; } else { const w = [x - a, b - x, z - c, d - z], i = w.indexOf(Math.min(...w)); if (i === 0) x = a - rad; else if (i === 1) x = b + rad; else if (i === 2) z = c - rad; else z = d + rad; } }
     return hit ? [x + X, z + Z] : [wx, wz];
   }
+  const rails = [[-3.5, PZ + 0.1, 3.5, PZ + 0.1, 4.63], ...[-1, 1].flatMap((s) => [[s * 3.5, HZ + 0.1, s * 3.5, PZ + 0.1, 4.63], [s * 3.4, HZ + 0.45, s * 3.4, PZ, 0.87], [s * 1.75, PZ, s * 3.4, PZ, 0.87]])].map(([a, b, c, d, y]) => [a + X, b + Z, c + X, d + Z, y + B]);
   function ground(x, z) { x -= X; z -= Z; if (Math.abs(x) < 3.4 && z > HZ - 0.4 && z <= PZ) return B; if (Math.abs(x) < 1.65 && z > PZ && z < END) return B - (z - PZ) / RUN * UP; return -Infinity; }
   function solid(x, y, z) { // 카메라가 들어가면 안 되는 곳
     x = Math.abs(x - X); y -= B; z -= Z; if (y > 14.4) return false; if (Math.hypot(x - TX, z - TZ) < TR + 0.3 && y < 9) return true; if (x < 3.8 && z > HZ && z < PZ + 0.4 && y > 3.1 && y < 4.8) return true;
@@ -93,7 +94,7 @@ export function createManor(g) {
   g.shared.uHomeA.value[6].set(X, Z + 1.6, HX + 0.4, HZ + 2.0); g.shared.uHomeB.value[6].set(1, 0); for (let i = g.pickups.length - 1; i >= 0; i -= 1) { const p = g.pickups[i]; if (!p.once && Math.abs(p.x - X) < HX + 2.4 && p.z > Z - HZ - 1 && p.z < Z + END + 0.5) { g.setVisible(p, false); g.pickups.splice(i, 1); } }
   const home = { k: 'manor', x: X, z: Z, y: B, dir: 0, fixed: true, lamp: true, items: ITEMS.map((o) => ({ ...o })), kit: { parts: [root] }, out: (d) => [X, Z + HZ + 0.55 + d] };
   return {
-    root, x: X, z: Z, base: B, eaves: [[-1, -1], [-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [X + a * (HX + 0.94), B + TOP - 0.16, Z + b * (HZ + 0.94)]), home, push, ground, clip, half: [HX, HZ], end: END,
+    root, x: X, z: Z, base: B, rails, eaves: [[-1, -1], [-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [X + a * (HX + 0.94), B + TOP - 0.16, Z + b * (HZ + 0.94)]), home, push, ground, clip, half: [HX, HZ], end: END,
     front: { x: X, z: Z + END + 3, yaw: 0 }, near: (p = player) => Math.abs(p.x - X) < 18 && p.z > Z - 14 && p.z < Z + END + 4,
     atDoor: () => Math.abs(player.x - X) < 1.5 && player.z > Z + HZ && player.z < Z + HZ + 2.3 && player.y > B - 0.6,
     update(tint) { root.userData.sign.material.color.copy(tint); },

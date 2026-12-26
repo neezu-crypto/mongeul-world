@@ -1,6 +1,6 @@
 // 열기구 착륙장: 섬 곳곳의 둥근 나무 마루. 가운데 풍선 무늬를 보고 내려앉는다
 import * as THREE from './vendor/three.module.min.js';
-import { AIR, PADS } from './shared.js?v=216';
+import { AIR, PADS } from './shared.js?v=218';
 const PI = Math.PI, R = 3.7;
 /** 착륙장과 열기구 자리에는 풀과 꽃이 나지 않는다 */
 export const padded = (x, z) => PADS.some((p) => Math.abs(p.x - x) < 5 && Math.hypot(p.x - x, p.z - z) < R + 0.55) || Math.hypot(AIR.x - x, AIR.z - z) < 1.9;

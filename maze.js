@@ -1,10 +1,10 @@
 // 정원 미로: 대저택 뒤뜰의 산울타리 미로. 온 세상에 하나뿐이고 길은 늘 같다(MAZE_SEED). 남쪽이 입구, 북쪽이 출구, 가운데에 몽실이 나무가 있다.
 //  좌표는 미로 가운데가 (0, 0), +z가 남쪽(대저택 쪽). 울타리와 바닥은 땅의 높낮이를 따라간다
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=216';
-import { SITE as MANOR_AT } from './manor.js?v=216';
-import { MAZE } from './shared.js?v=216';
-import { load, MULTI } from './save.js?v=216';
+import { slab, arch } from './housekit.js?v=218';
+import { SITE as MANOR_AT } from './manor.js?v=218';
+import { MAZE } from './shared.js?v=218';
+import { load, MULTI } from './save.js?v=218';
 const PI = Math.PI, COLS = 11, ROWS = 9, P = 2.4 /* 한 칸 */, T = 0.44 /* 울타리 반 두께 */, TALL = 2.5, W = COLS * P / 2, D = ROWS * P / 2, IN = 2, OUT = 8, MAZE_SEED = 1, FLOOR = 0.1;
 const SITES = [[MAZE.x, MAZE.z], [-212, 131]]; // 둘째 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 export const SITE = (() => {
