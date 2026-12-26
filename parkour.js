@@ -1,5 +1,5 @@
 // 파쿠르: 앞으로 가며 뛰면 앞에 있는 것의 높이에 맞는 동작이 저절로 나온다. 짚고 넘기 · 매달렸다 오르기 · 벽 차기 · 구르기 · 좁은 곳 걷기
-import { ARM, HOP, STEP, climbTime, kickOf, rise, rolls } from './laws.js?v=215';
+import { ARM, HOP, STEP, climbTime, kickOf, rise, rolls } from './laws.js?v=216';
 const ease = (u) => u * u * (3 - 2 * u), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), RUNS = 5.6 /* 이보다 빠르면 달리는 중 */;
 
 export function createParkour(g) {

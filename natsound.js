@@ -1,6 +1,6 @@
 // 자연·걸음 소리(녹음). 파일과 출처는 sfx 폴더. 아직 못 읽었거나 읽지 못한 소리는 sound.js의 합성음이 대신 난다.
 //  예전 합성음으로 되돌리고 싶은 소리는 이름을 OFF에 적는다. 예: ['cloth', 'film', 'glass']
-import { SOUNDS } from './where.js?v=215';
+import { SOUNDS } from './where.js?v=216';
 const OFF = [];
 //  이어지는 소리: [파일, 크기, 빠르기, 밝기(dB)]. 모두 -24 LUFS로 맞춰 두었다
 const LOOP = {

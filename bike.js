@@ -1,8 +1,8 @@
 // 자전거: 제작대에서 만들어 땅 위를 달린다. 몽실이는 앞 바구니에 탄다. 앞이 -z, 바퀴가 닿는 땅이 y=0
-import { seaEdge } from './shared.js?v=215';
+import { seaEdge } from './shared.js?v=216';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=215';
-import { bus } from './bus.js?v=215';
+import { MULTI, store } from './save.js?v=216';
+import { bus } from './bus.js?v=216';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:bike:v1', RIM = 0.36, AXLE = 0.58, V = 7.8, FAST = 11.4, REACH = 2.6, LIFT = 0.24;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
@@ -43,12 +43,12 @@ export function createBike(g) {
   const near = () => here && !S.on && Math.hypot(S.x - player.x, S.z - player.z) < REACH && Math.abs(g.groundAt(S.x, S.z) - player.y) < 1.4;
   const land = (x, z) => g.groundAt(x, z) > g.waterY - 0.3;
   function board(fromBag) {
-    if (S.on || g.tied() || !g.may('boat')) return false; if (fromBag) { if (!land(player.x, player.z)) { toast('물 밖에서 탈 수 있어요'); return false; } if (!here && !g.take('bike')) return false; S.dir = player.yaw; } // 다른 곳에 세워 둔 것이 있으면 그것과 바꿔 탄다(가방 속 대수는 그대로)
+    if (S.on || g.tied() || !g.may('boat')) return false; if (g.high()) { toast('땅에 내려간 뒤에 탈 수 있어요'); return false; } if (fromBag) { if (!land(player.x, player.z)) { toast('물 밖에서 탈 수 있어요'); return false; } if (!here && !g.take('bike')) return false; S.dir = player.yaw; } // 다른 곳에 세워 둔 것이 있으면 그것과 바꿔 탄다(가방 속 대수는 그대로)
     else if (!near()) return false; else { player.x = S.x; player.z = S.z; player.y = g.groundAt(S.x, S.z); }
     here = true; S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; save(); g.boarded(true); post({ a: 'on' }); sound.bike('mount'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🚲 ${m.name} 바구니에 쏙! WASD로 달리고 Shift로 쌩쌩, 스페이스로 따르릉` : '🚲 WASD로 달려요 · Shift 더 빨리 · 스페이스 따르릉', 4600); return true;
   }
   /** 경주에 나갈 때 빌려 타기. 세워 둔 내 자전거는 그 자리에 그대로 있다 */
-  function lend() { if (S.on) return true; if (g.tied() || !g.may('boat') || !land(player.x, player.z)) return false; if (g.count('bike') || near()) return near() ? board() : board(true); lent = { here, x: S.x, z: S.z, dir: S.dir }; S.dir = player.yaw; here = S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; g.boarded(true); if (lent.here) post({ a: 'pack' }); post({ a: 'on' }); sound.bike('mount'); return true; }
+  function lend() { if (S.on) return true; if (g.tied() || g.high() || !g.may('boat') || !land(player.x, player.z)) return false; if (g.count('bike') || near()) return near() ? board() : board(true); lent = { here, x: S.x, z: S.z, dir: S.dir }; S.dir = player.yaw; here = S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; g.boarded(true); if (lent.here) post({ a: 'pack' }); post({ a: 'on' }); sound.bike('mount'); return true; }
   function giveBack() { const q = lent; lent = null; here = q.here; S.x = q.x; S.z = q.z; S.dir = q.dir; post({ a: 'pack' }); if (here) post({ a: 'set', x: +S.x.toFixed(2), z: +S.z.toFixed(2), d: +turnTo(0, S.dir).toFixed(3) }); }
   /** 내려서 그 자리에 세워 둔다 */
   function leave(quiet) { if (!S.on) return false; held = false; if (lent) { S.on = false; v = 0; sound.bikeRoll(0); giveBack(); g.boarded(false); if (!quiet) { sound.bike('stand'); toast('🚲 빌린 자전거를 돌려줬어요'); const m = g.pal(); if (m) m.move(player); } return true; } S.on = false; if (v > 4) sound.bike('brake'); v = 0; sound.bikeRoll(0); save(); post({ a: 'set', x: +S.x.toFixed(2), z: +S.z.toFixed(2), d: +turnTo(0, S.dir).toFixed(3) }); g.boarded(false); if (quiet) return true;
@@ -66,7 +66,7 @@ export function createBike(g) {
   }
   const api = {
     /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
-    opts: () => (g.count('bike') && !S.on && !g.tied() && land(player.x, player.z) ? [['🚲', '자전거 타기', () => board(true)]] : []), menu: () => ({ title: '🚲 내 자전거', note: '', opts: [['🚲', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (lent?.here ? [{ icon: '🚲', x: lent.x, z: lent.z }] : here && !S.on ? [{ icon: '🚲', x: S.x, z: S.z }] : []),
+    opts: () => (g.count('bike') && !S.on && !g.tied() && !g.high() && land(player.x, player.z) ? [['🚲', '자전거 타기', () => board(true)]] : []), menu: () => ({ title: '🚲 내 자전거', note: '', opts: [['🚲', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (lent?.here ? [{ icon: '🚲', x: lent.x, z: lent.z }] : here && !S.on ? [{ icon: '🚲', x: S.x, z: S.z }] : []),
     basket: () => { const q = mine?.root.position, y = q ? q.y : player.y, s = Math.sin(S.dir), c = Math.cos(S.dir), up = mine ? Math.sin(mine.root.rotation.x) * 0.64 : 0; return { x: player.x - s * 0.64, y: y + 0.76 + up, z: player.z - c * 0.64 }; },
     crew: {
       host() { if (!here) return; post({ a: 'set', x: +S.x.toFixed(2), z: +S.z.toFixed(2), d: +turnTo(0, S.dir).toFixed(3) }); if (S.on) post({ a: 'on' }); },

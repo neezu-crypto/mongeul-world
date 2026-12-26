@@ -1,6 +1,6 @@
 // 충돌: 사람·몽실이·놓은 물건과 부딪쳐 밀리고 비틀거리는 몸, 그리고 충돌 세기에 맞춘 화면 진동. 셈은 laws.js, 여기는 몸과 화면만 맡는다
-import { ELASTIC, MASS, SHOVE, crash, reacts, shakeOf } from './laws.js?v=215';
-import { settings } from './pause.js?v=215';
+import { ELASTIC, MASS, SHOVE, crash, reacts, shakeOf } from './laws.js?v=216';
+import { settings } from './pause.js?v=216';
 
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), REST = 1500, FALL = 1, REEL = 0.45;
 export function createCrash(g) {

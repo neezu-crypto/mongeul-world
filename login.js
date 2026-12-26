@@ -1,5 +1,5 @@
 // 함께하기 로그인: 시리즈 공통 로그인 창(series-login.js, series-kit 원본의 사본 — 직접 고치지 말 것)을 붙인다.
-import { SERVER } from './where.js?v=215';
+import { SERVER } from './where.js?v=216';
 const SDK = 'https://www.gstatic.com/firebasejs/12.16.0/';
 const CONFIG = { apiKey: 'AIzaSyAZcjQPHphENs-Bb7IfdL2qTtOMhJrRP54', authDomain: 'soop-stock-market.firebaseapp.com', databaseURL: 'https://soop-stock-market-default-rtdb.firebaseio.com', projectId: 'soop-stock-market', appId: '1:997788925900:web:cdddfe20075aa199a3a769' };
 let kit = null;
@@ -14,9 +14,9 @@ export const testServer = () => fetch(`${SERVER}/config.json`, { cache: 'no-stor
 /** 로그인 창을 준비한다. 화면을 누른 뒤 팝업이 막히지 않게 미리 불러 둔다 */
 export function prepare() {
   return kit ||= (async () => {
-    const [{ initializeApp }, A, { getFunctions, httpsCallable }, { createSeriesLogin }] = await Promise.all([import(`${SDK}firebase-app.js`), import(`${SDK}firebase-auth.js`), import(`${SDK}firebase-functions.js`), import('./series-login.js?v=215')]);
+    const [{ initializeApp }, A, { getFunctions, httpsCallable }, { createSeriesLogin }] = await Promise.all([import(`${SDK}firebase-app.js`), import(`${SDK}firebase-auth.js`), import(`${SDK}firebase-functions.js`), import('./series-login.js?v=216')]);
     const app = initializeApp(CONFIG), auth = A.getAuth(app); if (!window.Kakao) { const s = document.createElement('script'); s.src = 'https://developers.kakao.com/sdk/js/kakao.js'; s.async = true; document.head.append(s); }
-    const login = createSeriesLogin({ auth, functions: getFunctions(app, 'us-central1'), source: 'mongeul-world', soopSearchScript: './soop-verify-search.js?v=215', title: '몽글월드 로그인', sdk: { ...A, httpsCallable } });
+    const login = createSeriesLogin({ auth, functions: getFunctions(app, 'us-central1'), source: 'mongeul-world', soopSearchScript: './soop-verify-search.js?v=216', title: '몽글월드 로그인', sdk: { ...A, httpsCallable } });
     for (const k of ['keydown', 'keyup', 'mousedown', 'pointerdown', 'wheel']) login.dialog.addEventListener(k, (e) => e.stopPropagation()); await auth.authStateReady();
     return { ready: () => !!auth.currentUser && !auth.currentUser.isAnonymous, any: () => !!auth.currentUser, /* 익명 번호를 그대로 쓰는 인증 스트리머까지 서버에 물어 확인 */ known: () => login.isLoggedIn(), uid: () => (auth.currentUser?.isAnonymous ? '' : auth.currentUser?.uid || ''), require: (fn) => login.require(fn), open: (then) => login.open({ then }), token: () => auth.currentUser?.getIdToken(), out: () => A.signOut(auth) };
   })().catch((e) => { kit = null; throw e; });

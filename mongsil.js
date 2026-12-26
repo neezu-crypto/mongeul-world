@@ -1,11 +1,11 @@
 // 야생 몽실이: 사는 곳마다 다른 여덟 마리. 천천히 다가가면 마음을 열고, 친구가 되면 함께 걷는다.
 //  그림은 다마고치 몽실이 원본(vendor/mongsil.svg)의 부위를 바꿔 만든다. 굶거나 떠나거나 미움받는 일은 없다.
-import { FLOAT } from './laws.js?v=215';
-import { bus } from './bus.js?v=215';
-import { MONGS, MPOSE } from './shared.js?v=215';
-import { season, santa } from './season.js?v=215';
+import { FLOAT } from './laws.js?v=216';
+import { bus } from './bus.js?v=216';
+import { MONGS, MPOSE } from './shared.js?v=216';
+import { season, santa } from './season.js?v=216';
 import * as THREE from './vendor/three.module.min.js';
-import { BLOOMS, FAVORITE, PETAL, blossom, seedOf } from './garden.js?v=215';
+import { BLOOMS, FAVORITE, PETAL, blossom, seedOf } from './garden.js?v=216';
 const KEY = 'fow:mongsil:v1', FRIEND = 6, MAX = 10;
 const COLORS = { cream: ['#FCECD4', '#FCB5B5'], pink: ['#FFD9DF', '#F7A3B1'], mint: ['#D3F0E1', '#FCB5B5'], lavender: ['#E4DBFB', '#FCB5B5'] };
 export const WILD = [

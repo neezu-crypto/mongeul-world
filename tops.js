@@ -1,6 +1,6 @@
 // 윗면: 물건의 실제 모양에서 높이를 읽어, 위에서 내려온 사람이 설 곳과 미끄러질 곳을 정한다. 땅에서 걸을 때는 하는 일이 없다
 import * as THREE from './vendor/three.module.min.js';
-import { NARROW, STEP } from './laws.js?v=215';
+import { NARROW, STEP } from './laws.js?v=216';
 const CELL = 0.25, STEEP = 0.84 /* 40도 */, KEEP = 20000;
 
 /** 모양을 위에서 내려다본 높이 지도. low 아래의 것(울타리, 디딤돌)은 뺀다 */

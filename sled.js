@@ -1,9 +1,9 @@
 // 썰매: 제작대에서 만들어 눈섬 언덕을 미끄러져 내려온다. 몽실이는 앞자리에 탄다. 앞이 -z, 눈에 닿는 날이 y=0
 import * as THREE from './vendor/three.module.min.js';
-import { SNOW, coldAt, seaEdge } from './shared.js?v=215';
-import { MULTI, store } from './save.js?v=215';
-import { season } from './season.js?v=215';
-import { bus } from './bus.js?v=215';
+import { SNOW, coldAt, seaEdge } from './shared.js?v=216';
+import { MULTI, store } from './save.js?v=216';
+import { season } from './season.js?v=216';
+import { bus } from './bus.js?v=216';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:sled:v1', PUSH = 6.8, TOP = 26.8, REACH = 2.4, LIFT = 0.3, H = 1 / 120, HILL = SNOW.hill, FROM = HILL.z + 2, TO = HILL.z + HILL.len;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
@@ -32,7 +32,7 @@ export function createSled(g) {
   const near = () => here && !S.on && Math.hypot(S.x - player.x, S.z - player.z) < REACH && Math.abs(g.groundAt(S.x, S.z) - player.y) < 1.4, snowy = (x, z) => coldAt(x, z) > 0.5 && g.groundAt(x, z) > g.waterY + 0.2;
   const spot = () => ({ x: +S.x.toFixed(2), z: +S.z.toFixed(2), d: +turnTo(0, S.dir).toFixed(3) });
   function board(fromBag) {
-    if (S.on || g.tied() || !g.may('boat')) return false; if (fromBag) { if (!snowy(player.x, player.z)) { toast('썰매는 눈섬의 눈밭에서 탈 수 있어요'); return false; } if (!here && !g.take('sled')) return false; S.dir = player.yaw; } else if (!near()) return false; else { player.x = S.x; player.z = S.z; player.y = g.groundAt(S.x, S.z); }
+    if (S.on || g.tied() || !g.may('boat')) return false; if (g.high()) { toast('땅에 내려간 뒤에 탈 수 있어요'); return false; } if (fromBag) { if (!snowy(player.x, player.z)) { toast('썰매는 눈섬의 눈밭에서 탈 수 있어요'); return false; } if (!here && !g.take('sled')) return false; S.dir = player.yaw; } else if (!near()) return false; else { player.x = S.x; player.z = S.z; player.y = g.groundAt(S.x, S.z); }
     here = true; S.on = true; S.x = player.x; S.z = wasZ = player.z; v = 0; lx = null; run = null; save(); g.boarded(true); post({ a: 'on' }); sound.sled('mount'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🛷 ${m.name}도 앞자리에 탔어요! 언덕 위에서 W로 밀어 출발해요` : '🛷 언덕 위에서 W로 밀어 출발해요 · A·D 방향 · S 멈추기', 4600); return true;
   }
   function leave(quiet) { if (!S.on) return false; S.on = false; v = 0; run = null; sound.sledRoll(0); save(); post({ a: 'set', ...spot() }); g.boarded(false); if (quiet) return true;
@@ -53,7 +53,7 @@ export function createSled(g) {
   function race(t) { const z = player.z, side = Math.abs(player.x - HILL.x); if (wasZ < FROM && z >= FROM && side < 3.7) { run = t; toast('🏁 출발! 아래 깃발까지 달려요', 1800); sound.ui?.('tick'); } if (run !== null && (side > 9 || z < FROM - 2)) run = null; if (run !== null && wasZ < TO && z >= TO) { const s = t - run - (z - TO) / Math.max(1, v); run = null; if (side < 3.9) { const first = !S.best, best = first || s < S.best; if (best) { S.best = s; save(); } sound.chime(best); toast(best && !first ? `🛷 ${s.toFixed(1)}초! 내 최고 기록이에요` : `🛷 ${s.toFixed(1)}초에 내려왔어요${first ? '' : ` · 내 최고 ${S.best.toFixed(1)}초`}`, 4200); g.cheer(); } } wasZ = z; }
   const api = {
     /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, leave, pack, ring, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
-    opts: () => (g.count('sled') && !S.on && !g.tied() && snowy(player.x, player.z) ? [['🛷', '썰매 타기', () => board(true)]] : []), menu: () => ({ title: '🛷 내 썰매', note: S.best ? `내 최고 기록 ${S.best.toFixed(1)}초` : '', opts: [['🛷', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (here && !S.on ? [{ icon: '🛷', x: S.x, z: S.z }] : []),
+    opts: () => (g.count('sled') && !S.on && !g.tied() && !g.high() && snowy(player.x, player.z) ? [['🛷', '썰매 타기', () => board(true)]] : []), menu: () => ({ title: '🛷 내 썰매', note: S.best ? `내 최고 기록 ${S.best.toFixed(1)}초` : '', opts: [['🛷', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (here && !S.on ? [{ icon: '🛷', x: S.x, z: S.z }] : []),
     basket: () => { const q = mine?.root; return { x: player.x - Math.sin(S.dir) * 0.52, y: (q ? q.position.y + Math.sin(q.rotation.x) * 0.52 : player.y) + 0.34, z: player.z - Math.cos(S.dir) * 0.52 }; },
     crew: {
       host() { if (!here) return; post({ a: 'set', ...spot() }); if (S.on) post({ a: 'on' }); },

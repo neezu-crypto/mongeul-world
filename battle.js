@@ -1,12 +1,12 @@
 // 해상전투의 화면: 게임장, 대포배 두 척, 물대포 조준과 물줄기, 물 높이와 결과. 규칙과 판정은 seafight.js와 서버
 //  배의 자리는 서버가 정한다. 여기서는 같은 움직임(move)을 이어 돌리고, 소식이 올 때마다 어긋난 만큼 천천히 맞춘다
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=215';
-import { AHEAD, bus } from './bus.js?v=215';
-import { LINER, ROWER, bump, hull } from './hull.js?v=215';
-import { bridgeY, onDock, seaEdge } from './shared.js?v=215';
-import { skin } from './ship.js?v=215';
-import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=215';
+import { MULTI } from './save.js?v=216';
+import { AHEAD, bus } from './bus.js?v=216';
+import { LINER, ROWER, bump, hull } from './hull.js?v=216';
+import { bridgeY, onDock, seaEdge } from './shared.js?v=216';
+import { skin } from './ship.js?v=216';
+import { SEA, aimed, arcY, deckOf, flight, move, onBoard, hullOf, shoreOf, wideAt } from './seafight.js?v=216';
 const PI = Math.PI, TAU = PI * 2, DECK = 0.95, KEEL = 0.8, HZ = SEA.POSTS[0][1] - 0.55, { L, W, POSTS, TEAMS } = SEA, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r2 = (v) => +v.toFixed(2), COLOR = [0xef8f7d, 0x6fb3d9], CSS = ['#e07a68', '#4f9ac4'], NAMES = ['☸️ 운전대', '💦 왼쪽 물대포', '💦 오른쪽 물대포', '🪣 물 퍼내기', '🪣 물 퍼내기'], DROPS = 420, RN = 60;
 const NONE = [];
 export function createBattle(g) {

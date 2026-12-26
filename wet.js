@@ -1,5 +1,5 @@
 // 젖음: 물이 튄 자리의 천막·집·배·모닥불·사람이 재질대로 젖고 마른다. 오가는 소식 없이 각자 셈한다
-import { OUT, RELIT, SHAKE, WETS, damp, soaks } from './laws.js?v=215';
+import { OUT, RELIT, SHAKE, WETS, damp, soaks } from './laws.js?v=216';
 export const SPOTS = 10, WIDE = 3.2;
 export function createWet(g) {
   const { player, sound, calm, toast, spots } = g, list = [], me = { w: 0, wait: 0, drip: 0 }, pal = { w: 0, wait: 0, drip: 0 }; let land = 0;

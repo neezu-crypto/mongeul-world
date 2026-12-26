@@ -1,5 +1,5 @@
 // 세상의 공식: 떨어짐 · 턱 · 바람 · 튕김 · 물보라. 장소 이름은 넣지 않는다. 화면을 모르는 순수 셈이라 화면과 서버가 함께 쓴다
-import { warmAt } from './glider.js?v=215';
+import { warmAt } from './glider.js?v=216';
 export const G = 13, H = 1 / 120, RAIL = 0.92 /* 난간 */, STEP = 0.35 /* 그냥 디디고 오르는 높이 */;
 export const SOFT = 0.4 /* 이보다 튕기면 우산이 필요 없다 */, SINK = 1.8 /* 우산이 가라앉는 빠르기 */, DRIFT = 4.5 /* 우산으로 옆으로 가는 빠르기 */, FOLD = 8 /* 접고 내려가는 빠르기 */, DIVE = 14 /* 깊은 물로 뛰어드는 빠르기 */, NEAR = 3.6 /* 땅에서 이만큼 남으면 저절로 펴진다 */;
 const SAFE = 8.8 /* 3m에서 떨어진 빠르기 */, LAG = 0.45, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

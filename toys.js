@@ -1,7 +1,7 @@
 // 물수제비와 풍등. 물가에서 돌멩이를 던지고, 밤하늘에 등불을 띄운다.
-import { bus } from './bus.js?v=215';
-import { store } from './save.js?v=215';
-import { picture } from './woodart.js?v=215';
+import { bus } from './bus.js?v=216';
+import { store } from './save.js?v=216';
+import { picture } from './woodart.js?v=216';
 const KEY = 'fow:toys:v1', cl = (v) => Math.min(1, Math.max(0, v)), R = (a, b) => a + Math.random() * (b - a);
 const WISH = ['오늘의 고마움을 실어 보내요', '멀리 있는 친구에게도 보일까요', '내일도 느긋한 하루이기를', '마음속 걱정은 두고 가요', '작은 소원 하나, 하늘에 맡겨요', '모두 푹 자는 밤이기를'];
 
