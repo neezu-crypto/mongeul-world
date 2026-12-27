@@ -71,7 +71,7 @@ function el(html) { const t = document.createElement('template'); t.innerHTML = 
 
 export function createSeriesLogin({
   auth, functions, source, kakaoAppKey = 'ed4f01d6903ca41d5dc0ab32b6ae143c',
-  verifySearchFunction = 'streamerFanPageVerifySearch', soopSearchScript = './soop-verify-search.js?v=21361118-svs1',
+  verifySearchFunction = 'streamerFanPageVerifySearch', soopSearchScript = './soop-verify-search.js?v=20261118-svs1',
   title = '계정 로그인', intro = 'Google·카카오 계정이나 스트리머 인증으로 로그인해요. 시리즈 전체에서 같은 계정을 써요.',
   onChange = () => {},
   beforeSwitch = null, // 다른 계정으로 전환하기 직전에 할 일(예: 지금 계정의 접속 표시 정리)
@@ -369,6 +369,9 @@ export function createSeriesLogin({
     window.Kakao.Auth.login({
       success: async (kakaoAuth) => {
         try {
+          // 서버는 로그인된 계정(익명도 됨)에만 카카오를 연결한다. 미리 익명 로그인을 하지 않는 서비스를 위해 여기서 만든다.
+          await auth.authStateReady();
+          if (!auth.currentUser) await (L || await lib).signInAnonymously(auth);
           const result = await linkKakaoAccount({ kakaoAccessToken: kakaoAuth.access_token });
           if (result.data?.action === 'switch') {
             busy(false);
