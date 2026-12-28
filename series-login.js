@@ -69,6 +69,9 @@ const CSS = `
 
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 
+// SOOP 심사 신청서에 적은 서비스. 여기에 없는 서비스는 스위치가 켜져도 쪽지 인증만 보인다(SOOP 확인을 받은 뒤 더한다).
+const SOOP_SOURCES = ['streamer-fanpage', 'game-series-shop', 'stock-market', 'streamer-betting-market', 'life-game', 'streamer-gallery', 'streamer-messenger', 'onyu-vn'];
+
 export function createSeriesLogin({
   auth, functions, source, kakaoAppKey = 'ed4f01d6903ca41d5dc0ab32b6ae143c',
   verifySearchFunction = 'streamerFanPageVerifySearch', soopSearchScript = './soop-verify-search.js?v=20261118-svs1',
@@ -207,6 +210,7 @@ export function createSeriesLogin({
   let soopAvailable = false;
   function refreshSoopOption() {
     showLoginPart();
+    if (!SOOP_SOURCES.includes(source)) soopConfigPromise = Promise.resolve(false);
     if (!soopConfigPromise) {
       soopConfigPromise = fetch(SOOP_CONFIG_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
         .then(async (c) => {
