@@ -1,7 +1,7 @@
 // 접속자 집계(보내는 쪽). 하루에 한 브라우저가 한 항목을 한 번만 센다.
 //  이름·계정·위치는 보내지 않고, 구분하는 번호도 만들지 않는다. 언제 왔고 오늘 무엇을 세었는지는 이 브라우저에만 적는다.
-import { KEYS, MINUTES, dayOf } from './counts.js?v=222';
-import { SERVER } from './where.js?v=222';
+import { KEYS, MINUTES, dayOf } from './counts.js?v=223';
+import { SERVER } from './where.js?v=223';
 const KEY = 'fow:count:v1', q = new URL(location.href).searchParams;
 const off = () => { try { return !SERVER || !navigator.sendBeacon || navigator.globalPrivacyControl === true || q.get('film') === '1' || localStorage.getItem('fow:count-off') === '1'; } catch (_) { return true; } }; // 저장이 막힌 브라우저는 열 때마다 새로 온 것이 되므로 세지 않는다
 const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && /^\d{4}-\d\d-\d\d$/.test(s.d) && Array.isArray(s.s)) return { d: s.d, s: s.s.filter((k) => KEYS.includes(k)), t: +s.t > 0 ? +s.t : 0 }; } catch (_) { /* 처음 */ } return null; };
