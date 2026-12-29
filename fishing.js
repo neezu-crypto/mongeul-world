@@ -1,6 +1,6 @@
 // 낚시: 낚시터(나무 데크), 물고기·유리병 편지, 기다리고 들어 올리는 흐름
 //  서두르게 하지 않는다. 놓쳐도 잃는 것이 없고, 같은 자리에서 다시 기다리면 된다.
-import { SNOW, onLake } from './shared.js?v=223';
+import { SNOW, onLake } from './shared.js?v=224';
 import * as THREE from './vendor/three.module.min.js';
 
 // when: 나오는 때(dawn·day·dusk·night), w: 나올 비중, cm: 크기 범위, hint: 도감에서 아직 못 만났을 때 보이는 말
@@ -196,13 +196,13 @@ export function createFishing(g) {
   function settle(keep, again = true) {
     if (!F || F.phase !== 'show') return;
     let kept = false;
-    if (F.type !== 'letter') { kept = keep && g.keep(F.type); if (keep && !kept) g.toast('가방이 가득해서 물로 돌려보냈어요', 3000); else if (!keep) g.toast('잘 가, 또 만나자', 2400); }
+    if (F.type !== 'letter') { kept = keep && g.keep(F.type); if (kept) g.sound.ui('bag'); if (keep && !kept) g.toast('가방이 가득해서 물로 돌려보냈어요', 3000); else if (!keep) g.toast('잘 가, 또 만나자', 2400); }
     g.card(null);
     if (!kept && F.type !== 'letter') { F.phase = 'free'; F.t = 0; F.again = again; } else if (again) cast(); else stop();
   }
   function stop() {
     if (!F) return; const phase = F.phase;
-    if (phase === 'show') { const type = F.type; if (type !== 'letter' && g.keep(type)) g.toast(`${FISH[type].name}, 가방에 넣어 뒀어요`); g.card(null); }
+    if (phase === 'show') { const type = F.type; if (type !== 'letter' && g.keep(type)) g.sound.ui('bag'), g.toast(`${FISH[type].name}, 가방에 넣어 뒀어요`); g.card(null); }
     F = null; for (const m of [bob, catchMesh, rod, line, shadow]) m.visible = false;
   }
   function press() { // E

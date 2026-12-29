@@ -1,11 +1,11 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { LINER, depth, hull } from './hull.js?v=223';
-import { MULTI, store } from './save.js?v=223';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=223';
-import { createFilm } from './film.js?v=223';
-import { BRACE, ELASTIC, MASS, calmDown, crash, flung, rebound, shove, speedOf } from './laws.js?v=223'; import { bump } from './hull.js?v=223'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=223';
+import { LINER, depth, hull } from './hull.js?v=224';
+import { MULTI, store } from './save.js?v=224';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=224';
+import { createFilm } from './film.js?v=224';
+import { BRACE, ELASTIC, MASS, calmDown, crash, flung, rebound, shove, speedOf } from './laws.js?v=224'; import { bump } from './hull.js?v=224'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=224';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
@@ -219,7 +219,7 @@ export function createShip(g) {
       const [d, e] = crash(u, ELASTIC.hull, MASS.big, o.m), rx = cl(o.x - S.x, -L, L), rz = cl(o.z - S.z, -L, L); shove(S, m[0] * d, m[1] * d, rx, rz, L, MIN, TOP); o.hit?.(-m[0] * e, -m[1] * e); felt(m[0] * d, m[1] * d); if (auto) reel = Math.max(reel, 1.5);
     }
   }
-  let pace = 0, gear = 1; const cruise = () => GEARS[gear][2], sprint = () => Math.min(TOP, cruise() * 1.6), setGear = (k) => { if (!helm || !GEARS[k]) return; gear = k; const [i, n, v] = GEARS[k]; toast(`${i} 최대 속도: ${n} (초당 ${v}m)`, 2600); };
+  let pace = 0, gear = 1; const cruise = () => GEARS[gear][2], sprint = () => Math.min(TOP, cruise() * 1.6), setGear = (k) => { if (!helm || !GEARS[k]) return; gear = k; sound.gear(k); const [i, n, v] = GEARS[k]; toast(`${i} 최대 속도: ${n} (초당 ${v}m)`, 2600); };
   /** 한 장면의 키 대신: [앞뒤, 좌우] */
   function pilot(dt) {
     const A = auto, P = A.pts, end = P.length - 1, far = (i) => Math.hypot(P[i][0] - S.x, P[i][1] - S.z), near = Math.min(CRUISE, cruise()); pace = near;

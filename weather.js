@@ -1,8 +1,8 @@
-import { coldAt, seaEdge } from './shared.js?v=223';
+import { coldAt, seaEdge } from './shared.js?v=224';
 // 날씨: 가끔 비가 지나가고, 물웅덩이가 고이고, 낮에 그치면 무지개가 뜬다.
-import { store, load } from './save.js?v=223';
-import { createSnow } from './snow.js?v=223';
-import { picture } from './woodart.js?v=223';
+import { store, load } from './save.js?v=224';
+import { createSnow } from './snow.js?v=224';
+import { picture } from './woodart.js?v=224';
 const KEY = 'fow:weather:v1', RAMP = 14, BOW = 170, DRY = 260, CELL = 7, SPAN = 4;
 const cl = (v) => Math.min(1, Math.max(0, v)), R = (a, b) => a + Math.random() * (b - a), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -44,10 +44,10 @@ export function createWeather(g) {
     clearDew(); for (let i = 0; i < 300 && dews.length < DEW; i += 1) { const a = R(0, 6.283), d = R(5, 46), x = player.x + Math.cos(a) * d, z = player.z + Math.sin(a) * d; if (seaEdge(x, z) < 12 || g.heightAt(x, z) < g.waterY + 0.3 || g.blocked(x, z)) continue; const p = { type: 'dew', once: true, mesh: dewMesh, index: dews.length, x, z, y: g.heightAt(x, z), s: 0.42, aspect: 1, takenAt: 0, onTake() { const k = g.pickups.indexOf(p); if (k >= 0) g.pickups.splice(k, 1); } }; dews.push(p); g.pickups.push(p); g.setVisible(p, true); } dewMesh.count = dews.length;
   }
 
-  function snowfall() { S.phase = 'snow'; S.left = R(170, 250); S.snows += 1; toast('❄️ 소복소복… 눈이 내려요', 4000); g.onSnow(); save(); }
-  function white() { S.phase = 'white'; S.left = R(240, 330); toast('눈이 그쳤어요. 온 세상이 하얘요', 4200); save(); }
-  function begin() { S.phase = 'rain'; S.left = R(150, 230); S.rains += 1; toast('톡, 톡… 비가 내려요', 3600); save(); }
-  function end() { S.phase = 'after'; S.left = BOW + 30; found = false; seen = 0; dewAt = 1; g.watered(); const h = g.hour(), day = h > 6.6 && h < 17.2; S.sun = day; toast(day ? '비가 그쳤어요. 하늘에 무지개가 떴어요' : '비가 그쳤어요. 풀잎마다 이슬이 맺혔어요', 4600); g.refill(); save(); }
+  function snowfall() { S.phase = 'snow'; S.left = R(170, 250); S.snows += 1; toast('❄️ 소복소복… 눈이 내려요', 4000); sound.weather('snow'); g.onSnow(); save(); }
+  function white() { S.phase = 'white'; S.left = R(240, 330); toast('눈이 그쳤어요. 온 세상이 하얘요', 4200); sound.weather('white'); save(); }
+  function begin() { S.phase = 'rain'; S.left = R(150, 230); S.rains += 1; toast('톡, 톡… 비가 내려요', 3600); sound.weather('rain'); save(); }
+  function end() { S.phase = 'after'; S.left = BOW + 30; found = false; seen = 0; dewAt = 1; g.watered(); const h = g.hour(), day = h > 6.6 && h < 17.2; S.sun = day; if (day) sound.weather('bow'); toast(day ? '비가 그쳤어요. 하늘에 무지개가 떴어요' : '비가 그쳤어요. 풀잎마다 이슬이 맺혔어요', 4600); g.refill(); save(); }
   /** 함께하기: 서버의 날씨를 따른다. 처음에는 조용히 맞추고, 바뀔 때만 이야기한다 */
   let led = false, lag = [0, 0, 0]; function follow(m) {
     if (led && m.p !== S.phase) { if (m.p === 'rain') begin(); else if (m.p === 'snow') snowfall(); else if (m.p === 'white') white(); else if (m.p === 'after' && S.phase === 'rain') end(); else if (m.p === 'clear' && (S.phase === 'snow' || S.phase === 'white' && S.left > 6)) toast('구름이 걷히고 있어요. 쌓인 눈이 천천히 녹아요', 4200); } const fresh = !led; if (fresh) found = false; led = true; S.phase = m.p; S.left = m.l + 1; S.sun = m.s;

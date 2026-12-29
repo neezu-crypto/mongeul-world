@@ -1,8 +1,8 @@
-import { seaClamp } from './shared.js?v=223';
+import { seaClamp } from './shared.js?v=224';
 // 고스트모드: 운영자가 모습을 숨기고 벽과 바다를 지나 날아다니며 둘러본다. 누가 켤 수 있는지는 서버가 정한다.
 //  서버는 고스트에게 자리도 번호도 주지 않으므로 다른 사람 화면에는 아무것도 가지 않는다. 여기서는 내 카메라만 움직인다.
 const SLOW = 11, FAST = 38, TOP = 170;
-export function createGhost({ player, keys, floor, water, land, toast }) {
+export function createGhost({ player, keys, floor, water, land, toast, sound }) {
   let on = false, from = null, at = null, vx = 0, vy = 0, vz = 0;
   const down = (...c) => (c.some((k) => keys.has(k)) ? 1 : 0);
   return {
@@ -13,7 +13,7 @@ export function createGhost({ player, keys, floor, water, land, toast }) {
     put(x, y, z) { at = { x, y, z }; player.x = x; player.y = y; player.z = z; vx = vy = vz = 0; },
     /** 서버가 받아 준 뒤에 부른다 */
     set(v) {
-      if (v === on) return; on = v; vx = vy = vz = 0; keys.clear();
+      if (v === on) return; on = v; sound?.fade(on); vx = vy = vz = 0; keys.clear();
       if (on) { from = { x: player.x, z: player.z, yaw: player.yaw }; player.y += 1.5; player.vy = 0; at = { x: player.x, y: player.y, z: player.z }; toast('👻 고스트모드예요. 다른 사람에게 보이지 않아요', 5000); return; }
       const p = land(player.x, player.z) || [from.x, from.z]; player.x = p[0]; player.z = p[1]; player.y = floor(...p); player.vy = 0; player.onGround = true; from = null; toast('고스트모드를 끝냈어요. 이제 모습이 보여요', 4200);
     },

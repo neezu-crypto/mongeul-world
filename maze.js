@@ -1,10 +1,10 @@
 // 정원 미로: 대저택 뒤뜰의 산울타리 미로. 온 세상에 하나뿐이고 길은 늘 같다(MAZE_SEED). 남쪽이 입구, 북쪽이 출구, 가운데에 몽실이 나무가 있다.
 //  좌표는 미로 가운데가 (0, 0), +z가 남쪽(대저택 쪽). 울타리와 바닥은 땅의 높낮이를 따라간다
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=223';
-import { SITE as MANOR_AT } from './manor.js?v=223';
-import { MAZE } from './shared.js?v=223';
-import { load, MULTI } from './save.js?v=223';
+import { slab, arch } from './housekit.js?v=224';
+import { SITE as MANOR_AT } from './manor.js?v=224';
+import { MAZE } from './shared.js?v=224';
+import { load, MULTI } from './save.js?v=224';
 const PI = Math.PI, COLS = 11, ROWS = 9, P = 2.4 /* 한 칸 */, T = 0.44 /* 울타리 반 두께 */, TALL = 2.5, W = COLS * P / 2, D = ROWS * P / 2, IN = 2, OUT = 8, MAZE_SEED = 1, FLOOR = 0.1;
 const SITES = [[MAZE.x, MAZE.z], [-212, 131]]; // 둘째 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
 export const SITE = (() => {
@@ -122,8 +122,8 @@ export function createMaze(g) {
       for (const m of signs) m.color.copy(tint); if (Math.hypot(player.x - X, player.z - Z) > far) { uCut.value = -1; from = side = null; return; }
       const e = camera.matrixWorldInverse.elements, y = player.y + 1; uCut.value = -(e[2] * player.x + e[6] * y + e[10] * player.z + e[14]) - 0.36;
       const inside = within(player.x, player.z), [c, r] = cell();
-      if (inside && !side) { side = c === IN && r === ROWS - 1 ? 'in' : c === OUT && r === 0 ? 'out' : 'mid'; if (side !== 'mid') { from = side; began = t; yardSeen = false; g.toast(side === 'in' ? '🌿 정원 미로에 들어왔어요. 출구를 찾아봐요' : '🌿 출구로 들어왔어요. 거꾸로 입구를 찾아봐요', 3800); } }
-      else if (inside && from && !yardSeen && Math.hypot(player.x - X, player.z - Z) < 3.2) { yardSeen = true; g.toast('🧸 미로 한가운데, 몽실이 나무예요', 3200); }
+      if (inside && !side) { side = c === IN && r === ROWS - 1 ? 'in' : c === OUT && r === 0 ? 'out' : 'mid'; if (side !== 'mid') { from = side; began = t; yardSeen = false; g.toast(side === 'in' ? '🌿 정원 미로에 들어왔어요. 출구를 찾아봐요' : '🌿 출구로 들어왔어요. 거꾸로 입구를 찾아봐요', 3800); g.sound.stamp?.('near'); } }
+      else if (inside && from && !yardSeen && Math.hypot(player.x - X, player.z - Z) < 3.2) { yardSeen = true; g.toast('🧸 미로 한가운데, 몽실이 나무예요', 3200); g.sound.chime?.(false); }
       else if (!inside && side) { const went = player.z > Z ? 'in' : 'out'; if (from && went !== from) { const s = Math.max(1, Math.round(t - began)), m = Math.floor(s / 60); g.toast(`🎉 미로를 빠져나왔어요! ${m ? `${m}분 ` : ''}${s % 60}초 걸렸어요`, 5200); g.sound.sky?.('first'); } from = side = null; }
     },
   };

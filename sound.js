@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=223'; import * as nat from './natsound.js?v=223'; import { createRoofRain } from './roofrain.js?v=223';
+import * as rec from './cooksound.js?v=224'; import * as nat from './natsound.js?v=224'; import { createRoofRain } from './roofrain.js?v=224';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, deckAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -186,7 +186,7 @@ export function update({ night, shore, trees, fire, t, lake = 0, low = 1, cold =
   if (mode === 0 && now > nextBar - 0.3) { const at = Math.max(now + 0.1, nextBar || now + 2); nextBar = at + playBar(at, night); }
 }
 /** 발소리. ground: 'wood' 낚시터 발판·다리, 'floor' 집 마루, 'dirt' 흙길, 'stone' 화산 돌밭, 'sand' 모래사장, 없으면 풀밭 */
-export function footstep(wetFoot, snowy, ground) { if (ctx && mode !== 2) { if (ground === 'wood' || ground === 'floor') { const at = ctx.currentTime, deck = ground === 'wood', f = deck ? R(150, 185) : R(112, 136); tone(f, at, deck ? 0.15 : 0.1, deck ? 0.15 : 0.12, { type: 'triangle', to: f * 0.62, attack: 0.003, send: deck ? 0.16 : 0.06 }); puff(at, 0.06, deck ? 0.15 : 0.12, deck ? 900 : 620); if (Math.random() < 0.07 && !nat.shot('board', nature)) creak(at + 0.04, 0.24, 0.012); return; } if (snowy && !wetFoot) { if (nat.shot('snow', nature)) return; puff(ctx.currentTime, 0.11, 0.12, R(1500, 2100), 'bandpass'); puff(ctx.currentTime + 0.05, 0.12, 0.09, R(900, 1200), 'bandpass'); return; } if (ground === 'dirt' && !wetFoot) { if (nat.shot('dirt', nature)) return; puff(ctx.currentTime, 0.1, 0.17, R(300, 420)); puff(ctx.currentTime + 0.025, 0.07, 0.05, R(1900, 2600), 'bandpass'); return; } if (nat.shot(wetFoot ? 'puddle' : ground === 'stone' || ground === 'sand' ? ground : 'grass', nature)) return; puff(ctx.currentTime, wetFoot ? 0.24 : 0.13, wetFoot ? 0.20 : 0.16, wetFoot ? 900 : R(420, 620)); } }
+export function footstep(wetFoot, snowy, ground) { if (ctx && mode !== 2) { if (ground === 'wood' || ground === 'floor') { const at = ctx.currentTime, deck = ground === 'wood', f = deck ? R(150, 185) : R(112, 136); tone(f, at, deck ? 0.15 : 0.1, deck ? 0.15 : 0.12, { type: 'triangle', to: f * 0.62, attack: 0.003, send: deck ? 0.16 : 0.06 }); puff(at, 0.06, deck ? 0.15 : 0.12, deck ? 900 : 620); if (Math.random() < 0.07 && !nat.shot('board', nature)) creak(at + 0.04, 0.24, 0.012); return; } if (snowy && !wetFoot) { if (nat.shot('snow', nature)) return; puff(ctx.currentTime, 0.11, 0.12, R(1500, 2100), 'bandpass'); puff(ctx.currentTime + 0.05, 0.12, 0.09, R(900, 1200), 'bandpass'); return; } if (ground === 'tile') { if (!nat.shot('stone', nature, 1.3, { rate: R(1.28, 1.42) })) puff(ctx.currentTime, 0.06, 0.1, R(1500, 1900), 'bandpass'); tone(R(215, 255), ctx.currentTime, 0.09, 0.06, { type: 'triangle', to: 150, attack: 0.002, send: 0.1 }); return; } if (ground === 'cloth') { puff(ctx.currentTime, 0.14, 0.15, R(520, 700)); puff(ctx.currentTime + 0.03, 0.1, 0.045, R(1900, 2500), 'bandpass'); return; } if (ground === 'dirt' && !wetFoot) { if (nat.shot('dirt', nature)) return; puff(ctx.currentTime, 0.1, 0.17, R(300, 420)); puff(ctx.currentTime + 0.025, 0.07, 0.05, R(1900, 2600), 'bandpass'); return; } if (nat.shot(wetFoot ? 'puddle' : ground === 'stone' || ground === 'sand' ? ground : 'grass', nature)) return; puff(ctx.currentTime, wetFoot ? 0.24 : 0.13, wetFoot ? 0.20 : 0.16, wetFoot ? 900 : R(420, 620)); } }
 /** 나무가 느리게 삐걱: 낮은 음이 떨리며 올라갔다 내려온다 */
 function creak(at, dur, vol, f = R(210, 250)) { const n = Math.round(dur / 0.045); for (let i = 0; i < n; i += 1) { const k = i / n; tone(f * (1 + 0.42 * Math.sin(k * 2.6)) * R(0.97, 1.03), at + i * 0.045, 0.06, vol * (0.45 + 0.55 * Math.sin(k * 3.1)), { type: 'triangle', attack: 0.008, send: 0.1 }); } }
 /** 집 문: 손잡이 딸깍, 삐걱 열리고, 툭 닫힌다 */
@@ -316,6 +316,24 @@ export function parkour(kind, rock = false, v = 1) {
   else if (kind === 'kick') { tone(150, at, 0.09, 0.14 * v, { to: 70, attack: 0.003 }); puff(at, 0.08, 0.2 * v, 780); puff(at + 0.05, 0.22, 0.1 * v, 1250, 'bandpass'); }
   else if (kind === 'roll') { for (const [d, k] of [[0, 1], [0.13, 0.7], [0.27, 0.55]]) puff(at + d, 0.16, 0.15 * k * v, 520 + d * 700); rec('grass', 1, { rate: 0.8, delay: 0.05 }); tone(96, at, 0.12, 0.12 * v, { to: 60, attack: 0.004 }); }
 }
+/** 가파른 지붕을 미끄러져 내리는 소리. v: 미끄러지는 빠르기, 매 장면 */
+let scrapeAt = 0;
+export function scrape(v, kind = '') { if (!ctx || mode === 2 || v < 0.6) return; const at = ctx.currentTime, u = Math.min(1, v / 5); if (at < scrapeAt) return; scrapeAt = at + 0.13; puff(at, 0.2, 0.04 + 0.08 * u, (kind === 'cloth' ? 700 : kind === 'snow' ? 1700 : 1150) * R(0.9, 1.12), 'bandpass'); if (kind === 'tile' && Math.random() < 0.3) nat.shot('stone', nature, 0.35 * u, { rate: R(1.3, 1.5) }); }
+/** 가방이 가득 찼거나 지금은 할 수 없을 때: 나지막이 두 번 톡톡 */
+let noAt = -1e9;
+export function nope() { if (!ctx || mode === 2 || performance.now() - noAt < 700) return; noAt = uiAt = performance.now(); const at = ctx.currentTime; for (const [d, f] of [[0, 330], [0.1, 262]]) tone(f, at + d, 0.13, 0.065, { type: 'triangle', to: f * 0.86, attack: 0.003, send: 0.08 }); }
+/** 최대 속도 손잡이: 걸쇠가 딸깍, 빠를수록 높은 음. n 몇 단(0~3) */
+export function gear(n = 0) { if (!ctx || mode === 2) return; const at = ctx.currentTime, f = [294, 349, 440, 523][n] || 294; nat.shot('latch', nature, 0.5, { rate: 1.15 + n * 0.08 }); puff(at, 0.04, 0.1, 2100, 'bandpass'); tone(f, at + 0.06, 0.2, 0.055, { type: 'triangle', attack: 0.004, send: 0.2 }); }
+/** 하늘이 바뀌는 순간. snow 첫눈송이 · white 눈이 그침 · bow 무지개 · rain 첫 빗방울 */
+export function weather(kind) {
+  if (!ctx || mode === 2) return; const at = ctx.currentTime, glint = (m, d, v, long = 1.8, pan = 0) => tone(hz(m), at + d, long, v, { attack: 0.02, pan, send: 0.9 });
+  if (kind === 'snow') [96, 91, 88, 84].forEach((m, i) => glint(m, i * 0.34, 0.02, 2.2, i % 2 ? 0.35 : -0.35));
+  else if (kind === 'white') { glint(77, 0, 0.026, 2.6); glint(84, 0.3, 0.022, 2.6); }
+  else if (kind === 'bow') [65, 69, 72, 77, 81, 84, 89].forEach((m, i) => glint(m, i * 0.16, 0.03, 2.1, -0.6 + i * 0.2));
+  else if (kind === 'rain') for (const [d, f] of [[0, 1250], [0.32, 980], [0.5, 1420]]) tone(f, at + d, 0.1, 0.035, { to: f * 1.5, attack: 0.003, send: 0.4, pan: R(-0.5, 0.5) });
+}
+/** 고스트모드: 스르륵 옅어졌다가 되돌아온다 */
+export function fade(on) { if (!ctx || mode === 2) return; const at = ctx.currentTime; puff(at, 0.6, 0.06, on ? 1500 : 900, 'bandpass'); for (const k of [1, 1.5]) tone((on ? 440 : 660) * k, at, 0.7, 0.03 / k, { to: (on ? 880 : 440) * k, attack: 0.08, send: 0.8 }); }
 /** 부딪치는 소리. hull 배 · basket 바구니 · body 몸 · thing 놓은 물건 · wheel 자전거와 썰매. k 0~1 세기 */
 export function thud(kind, k = 0.5) {
   if (!ctx || mode === 2) return; const at = ctx.currentTime, rec = (id, v, o) => nat.shot(id, nature, v, o);

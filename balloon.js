@@ -1,10 +1,10 @@
 // 열기구: 북쪽 풀밭 한가운데에 하나. 여섯 명까지 탄다. 누구나 밧줄에 묶인 채 오르내릴 수 있고, 권한이 있는 사람은 밧줄을 풀고 몰 수 있다.
 //  조종하는 사람이 없을 때는 '언제 어디서 출발했는가'만 알면 누구나 같은 자리를 계산한다(shared.js airPos). 조종할 때만 자리와 속도를 보낸다
 import * as THREE from './vendor/three.module.min.js';
-import { PADS, VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=223';
-import { load, MULTI } from './save.js?v=223';
-import { AHEAD, bus } from './bus.js?v=223';
-import { BRACE, ELASTIC, MASS, crash, flung } from './laws.js?v=223';
+import { PADS, VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=224';
+import { load, MULTI } from './save.js?v=224';
+import { AHEAD, bus } from './bus.js?v=224';
+import { BRACE, ELASTIC, MASS, crash, flung } from './laws.js?v=224';
 const PI = Math.PI, TAU = PI * 2, FLOOR = 0.34, BX = 1.6, BZ = 1.25, MOUTH = 4.5, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SEATS = [[-0.95, -0.62], [0.95, -0.62], [0, -0.62], [-0.95, 0.62], [0.95, 0.62], [0, 0.62]];
 const SITES = [[AIR.x, AIR.z], [6, -166], [-3, -228]]; // 뒤의 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
@@ -70,7 +70,7 @@ export function createBalloon(g) {
     const k = calm ? 0 : cl((P.h - 0.5) / 12); pose.x = P.x + Math.sin(t * 0.31) * 0.45 * k; pose.z = P.z + Math.sin(t * 0.23 + 1) * 0.45 * k; pose.y = Y + P.h + Math.sin(t * 0.6) * 0.09 * k;
   }
   /** 조종: 바람을 타듯 천천히 속도가 붙는다. 앞에 무엇이 있어도 스스로 피하지 않는다. 풍선은 스치고 바구니만 부딪친다 */
-  let gear = 1; const setGear = (k) => { if (!helm || !AIR.GEARS[k]) return; gear = k; const [i, n, v] = AIR.GEARS[k]; toast(`${i} 최대 속도: ${n} (초당 ${v}m)`, 2600); };
+  let gear = 1; const setGear = (k) => { if (!helm || !AIR.GEARS[k]) return; gear = k; sound.gear(k); const [i, n, v] = AIR.GEARS[k]; toast(`${i} 최대 속도: ${n} (초당 ${v}m)`, 2600); };
   let bangAt = -1e9, thrownAt = -1e9;
   /** 바구니의 빠르기가 갑자기 바뀌었다 */
   function felt(dx, dz, dy = 0) { const v = Math.hypot(dx, dz, dy), n = performance.now(); if (v < 0.5) return; if (v > 1 && n - bangAt > 260) { bangAt = n; if (on) sound.thud('basket', cl(v / 10)); else bus.hear(P.x, P.z, () => sound.thud('basket', cl(v / 10)), 70); } const h = Math.hypot(dx, dz); if (MULTI && helm && h >= 3) g.post({ a: 'jolt', l: [r2(dx), r2(dz)] }); jar(dx, dz, v); }
@@ -125,9 +125,9 @@ export function createBalloon(g) {
   const say = (k) => { if (on) toast(k === 'up' ? '🎈 두둥실 떠올라요. 천천히 둘러보세요' : homeAt() ? '🎈 천천히 내려가요' : '🎈 바람을 타고 제자리로 돌아가요', 3600); };
   /** 조종간 잡기와 놓기. 하늘에서 놓으면 제자리로 돌아간다 */
   function take() { if (!on || helm || !g.can()) return; if (MULTI) post2({ a: 'helm' }); else grab(); }
-  function grab() { helm = true; by = MULTI ? me : 0; vel = [0, 0, 0]; lv = [0, 0]; last = null; arrived = true; g.boarded(); toast('🎈 WASD 이동 · Space 위로 · Shift 아래로 · 1~4 최대 속도', 6500); }
+  function grab() { helm = true; by = MULTI ? me : 0; vel = [0, 0, 0]; lv = [0, 0]; last = null; arrived = true; g.boarded(); sound.gear(0); toast('🎈 WASD 이동 · Space 위로 · Shift 아래로 · 1~4 최대 속도', 6500); }
   const cNow = () => [r2(P.x), r2(P.z), r2(P.h), ...vel.map(r2), ...sat()], sat = () => (low() && onRoof() ? [1] : []); // 지붕에 앉아 있으면 1을 덧붙인다
-  function free(quiet) { if (!helm) return; const l = low(); if (MULTI) post2({ a: 'free', c: cNow(), ...(l && onRoof() ? { r: 1 } : {}) }); helm = false; by = -1; go(l && !homeAt() ? 'stay' : 'home'); g.boarded(); if (!quiet) toast(l ? '조종간을 놓았어요' : '🎈 조종간을 놓았어요. 제자리로 돌아가요', 3600); }
+  function free(quiet) { if (!helm) return; const l = low(); if (MULTI) post2({ a: 'free', c: cNow(), ...(l && onRoof() ? { r: 1 } : {}) }); helm = false; by = -1; go(l && !homeAt() ? 'stay' : 'home'); g.boarded(); if (!quiet) sound.wood('place'); if (!quiet) toast(l ? '조종간을 놓았어요' : '🎈 조종간을 놓았어요. 제자리로 돌아가요', 3600); }
   /** 새로 고쳤을 때 이어 갈 것 [함께하기, 탔는가, 조종 중, x, z, h, 하던 일] */
   const GO = ['stay', 'up', 'home'], mark = () => (S.go === 'come' && !MULTI ? [0, 0, 0, r2(S.x + OFF[0]), r2(S.z + OFF[1]), r2(S.h), 0, gear] /* 오는 도중에 새로 고치면 도착해 있다 */ : on || (!MULTI && !homeAt()) ? [MULTI ? 1 : 0, on ? 1 : 0, helm ? 1 : 0, r2(P.x), r2(P.z), r2(P.h), helm ? 0 : GO.indexOf(S.go), gear] : undefined);
   function resume(q) { if (!Array.isArray(q) || q.length < 7 || q.length > 8 || !q.every(Number.isFinite) || !!q[0] !== MULTI) return; if (AIR.GEARS[q[7]]) gear = q[7]; if (MULTI) { if (q[1]) { ride = q; wantHelm = !!q[2]; } return; } P = { x: seaClamp(q[3]), z: seaClamp(q[4]), h: cl(q[5], -4, AIR.MAX) }; go(q[1] && !q[2] ? GO[q[6]] || 'home' : 'stay'); arrived = S.go === 'stay'; seen = -1; advance(0); if (q[1]) { wantHelm = !!q[2]; aboard(2, true); } }
@@ -149,10 +149,10 @@ export function createBalloon(g) {
     if (helm) { offRim(); drive(dt, t, mx, mz, lift); } else if (rim) rimStep(dt, wx, wz); else [D.x, D.z] = inBasket(D.x + wx * 0.5 * dt, D.z + wz * 0.5 * dt); advance(t);
     if (dt > 0) { const k = 1 - Math.exp(-dt / 0.05); lv[0] += ((D.x - pd[0]) / dt - lv[0]) * k; lv[1] += ((D.z - pd[1]) / dt - lv[1]) * k; pd = [D.x, D.z]; const dx = D.x - pal.x, dz = D.z - pal.z, d = Math.hypot(dx, dz); if (d > 0.75) { const q = (d - 0.75) / d * (1 - Math.exp(-dt * 6)); [pal.x, pal.z] = inBasket(pal.x + dx * q, pal.z + dz * q); } } sit();
   }
-  const V = new THREE.Vector3(); let ghost = false;
+  const V = new THREE.Vector3(); let ghost = false, blown = false;
   function fade(k) { if (ghost === k) return; ghost = k; for (const q of [bag, skirt]) for (const m of q.children) m.material = kit.mat(m.userData.t, k); }
   function update(t, dt) {
-    advance(t); drift(); const H = P.h, cam = g.camera.position, show = Math.hypot(P.x - cam.x, P.z - cam.z) < g.far() + 14, campOn = Math.hypot(X - cam.x, Z - cam.z) < g.far() + 14, end = by < 0 && want()[3]; root.visible = shade.visible = show && !(mist && performance.now() - mist.at < HIDE * 1000); for (const q of [camp, post]) q.visible = campOn; board1.material.color.copy(g.tint());
+    advance(t); drift(); if (on && P.h > 5) { blown = true; sound.glideRoll(0.8 + cl(P.h / AIR.top) * 2.6 + Math.hypot(vel[0], vel[1]) * 0.35); } else if (blown) { blown = false; sound.glideRoll(0); } /* 높이 오를수록 바람 소리 */ const H = P.h, cam = g.camera.position, show = Math.hypot(P.x - cam.x, P.z - cam.z) < g.far() + 14, campOn = Math.hypot(X - cam.x, Z - cam.z) < g.far() + 14, end = by < 0 && want()[3]; root.visible = shade.visible = show && !(mist && performance.now() - mist.at < HIDE * 1000); for (const q of [camp, post]) q.visible = campOn; board1.material.color.copy(g.tint());
     //  떠오르는 동안은 자주, 떠 있을 때는 가끔 불을 지핀다
     rising = vel[2] > 0.5 ? 1 : 0; if (!show) rising = 0; const air = !end || S.go === 'up'; burn = Math.max(0, burn - dt / 1.1); if (air && vel[2] > -0.6 && (H - (homeAt() ? 0 : flat(P.x, P.z)) > 0.6 || rising) && t > nextBurn) { nextBurn = t + (rising ? 2.4 : 8 + (t % 1) * 4); burn = 1; if (on) sound.air('burn'); else bus.hear(P.x, P.z, () => sound.air('burn'), 60); } else if (rising && nextBurn - t > 2.4) nextBurn = t;
     if (!arrived && end) { arrived = true; if (S.go === 'up') { if (on) toast('☁️ 구름 바로 아래까지 올라왔어요', 4200); } else if (S.go === 'come') { S = { ...S, go: 'stay' }; bus.hear(P.x, P.z, () => sound.air('land'), 60); if (g.pads.near(player.x, player.z, 14)) toast('🎈 열기구가 도착했어요', 3200); } else if (S.go === 'home') { if (on) { sound.air('land'); toast('🎈 땅에 사뿐히 내려왔어요', 3200); } else bus.hear(P.x, P.z, () => sound.air('land'), 40); } }
