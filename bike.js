@@ -1,10 +1,10 @@
 // 자전거: 제작대에서 만들어 땅 위를 달린다. 몽실이는 앞 바구니에 탄다. 앞이 -z, 바퀴가 닿는 땅이 y=0
-import { seaEdge } from './shared.js?v=221';
+import { seaEdge } from './shared.js?v=222';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=221';
-import { bus } from './bus.js?v=221';
+import { MULTI, store } from './save.js?v=222';
+import { bus } from './bus.js?v=222';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:bike:v1', RIM = 0.36, AXLE = 0.58, V = 7.8, FAST = 11.4, REACH = 2.6, LIFT = 0.24;
-const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
 export function createBike(g) {
   const { scene, player, kit, calm, toast, sound } = g, S = { on: false, x: 0, z: 0, dir: 0 }, fleet = new Map(), post = (o) => (MULTI ? g.post(o) : true);
@@ -29,13 +29,14 @@ export function createBike(g) {
       const z = -AXLE + 0.4; for (const s of [-1, 1]) { b.log(0, [s * 0.075, RIM, z], [s * 0.06, 0.8, 0.02], 0.024, { n: 6, color: RED }); b.log(0, [0, 0.98, 0.04], [s * 0.3, 1.02, 0.12], 0.024, { n: 6, color: WOOD }); b.log(0, [s * 0.27, 1.015, 0.11], [s * 0.39, 1.035, 0.17], 0.036, { n: 7, color: 0x86c9bd }); } b.log(0, [0, 0.74, 0.02], [0, 1.0, 0.05], 0.034, { n: 7, color: RED });
       for (const [w, h, d, x, y, zz] of [[0.44, 0.03, 0.32, 0, 0.72, -0.24], [0.46, 0.2, 0.03, 0, 0.83, -0.4], [0.46, 0.2, 0.03, 0, 0.83, -0.08], [0.03, 0.2, 0.32, 0.22, 0.83, -0.24], [0.03, 0.2, 0.32, -0.22, 0.83, -0.24]]) b.box(0, 'plank', [w, h, d], { at: [x, y, zz], color: 0xf0cf9e, t: 2.4 });
       b.put(0, 'plain', new THREE.SphereGeometry(0.045, 8, 6), { at: [0.17, 1.05, 0.05], color: 0xf3d679 });
-    })); front.position.set(0, RIM, -AXLE + 0.4); fork.add(front); rear.position.set(0, RIM, AXLE); feet.position.set(0, 0.36, 0.1); lean.add(fork, rear, feet); root.add(lean); root.rotation.order = 'YXZ'; root.visible = false; scene.add(root); return { root, lean, fork, rear, front, feet, spin: 0, tilt: 0, steer: 0 };
+    })); front.position.set(0, RIM, -AXLE + 0.4); fork.add(front); rear.position.set(0, RIM, AXLE); feet.position.set(0, 0.36, 0.1); lean.add(fork, rear, feet); root.add(lean); root.rotation.order = 'YXZ'; root.visible = false; scene.add(root); return { root, lean, fork, rear, front, feet, spin: 0, tilt: 0, steer: 0, nose: 0 };
   }
   let mine = null; const N = 12, shade = new THREE.InstancedMesh(g.flat, g.shadeMat, N); shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; scene.add(shade); let shades = 0;
   /** 한 대를 땅에 맞춰 그린다. sp: 앞으로 가는 빠르기, w: 도는 빠르기 */
-  function pose(M, x, y, z, dir, on, sp, w, dt) {
+  function pose(M, x, y, z, dir, on, sp, w, dt, vy = 0) {
     const c = g.camera.position, far = g.far() + 4; M.root.visible = Math.hypot(x - c.x, z - c.z) < far; if (!M.root.visible) return; const s = Math.sin(dir), k = Math.cos(dir), a = floorAt(x - s * AXLE, z - k * AXLE, y), b = floorAt(x + s * AXLE, z + k * AXLE, y), e = 1 - Math.exp(-dt * 9);
-    M.root.position.set(x, Math.abs(y - (a + b) / 2) < 0.4 ? (a + b) / 2 : y, z); M.root.rotation.y = dir; M.root.rotation.x = Math.abs(a - b) < 1.4 ? Math.atan2(a - b, AXLE * 2) : 0; M.spin -= sp * dt / RIM; M.front.rotation.x = M.rear.rotation.x = M.spin; if (sp > 0.6 && !M.free) M.feet.rotation.x = M.spin * 0.45;
+    const mid = (a + b) / 2, d = y - mid, up = d < 0 ? (d > -0.4 ? 0 : 1) : ss(0.14, 0.5, d), lay = Math.abs(a - b) < 1.4 ? Math.atan2(a - b, AXLE * 2) : 0; M.air = up > 0.02 ? 0.3 : Math.max(0, (M.air || 0) - dt); /* 폴짝 뛰면 앞바퀴를 살짝 들었다가 내려앉는다 */
+    const nose = lay * (1 - up) + cl(vy * 0.035, -0.16, 0.2) * up * (calm ? 0.4 : 1); M.nose = M.air > 0 ? M.nose + (nose - M.nose) * (1 - Math.exp(-dt * 15)) : nose; M.root.position.set(x, mid + d * up, z); M.root.rotation.y = dir; M.root.rotation.x = M.nose; M.spin -= sp * dt / RIM; M.front.rotation.x = M.rear.rotation.x = M.spin; if (sp > 0.6 && !M.free) M.feet.rotation.x = M.spin * 0.45;
     M.tilt += ((on ? cl(w * Math.min(1, sp / 7) * 0.16, -0.24, 0.24) * (calm ? 0.4 : 1) : 0.13) - M.tilt) * e; M.steer += ((on ? cl(w * 0.22, -0.5, 0.5) : 0.42) - M.steer) * e; M.lean.rotation.z = M.tilt; M.fork.rotation.y = M.steer; if (shades < N) { shade.setMatrixAt(shades, g.layFlat(x, z, 0.8, M.root.position.y)); shades += 1; }
   }
 
@@ -49,7 +50,7 @@ export function createBike(g) {
   function board(fromBag) {
     if (S.on || g.tied() || !g.may('boat')) return false; if (fromBag) { if (!g.high() && !land(player.x, player.z)) { toast('물 밖에서 탈 수 있어요'); return false; } if (!here && !g.take('bike')) return false; S.dir = player.yaw; } // 다른 곳에 세워 둔 것이 있으면 그것과 바꿔 탄다(가방 속 대수는 그대로)
     else if (!near()) return false; else { player.x = S.x; player.z = S.z; player.y = g.groundAt(S.x, S.z); }
-    here = true; S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; save(); g.boarded(true); post({ a: 'on' }); sound.bike('mount'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🚲 ${m.name} 바구니에 쏙! WASD로 달리고 Shift로 쌩쌩, 스페이스로 따르릉` : '🚲 WASD로 달려요 · Shift 더 빨리 · 스페이스 따르릉', 4600); return true;
+    here = true; S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; save(); g.boarded(true); post({ a: 'on' }); sound.bike('mount'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🚲 ${m.name} 바구니에 쏙! WASD로 달리고 Shift로 쌩쌩, 스페이스로 폴짝, R로 따르릉` : '🚲 WASD로 달려요 · Shift 더 빨리 · 스페이스 폴짝 · R 따르릉', 4600); return true;
   }
   /** 경주에 나갈 때 빌려 타기. 세워 둔 내 자전거는 그 자리에 그대로 있다 */
   function lend() { if (S.on) return true; if (g.tied() || g.high() || !g.may('boat') || !land(player.x, player.z)) return false; if (g.count('bike') || near()) return near() ? board() : board(true); lent = { here, x: S.x, z: S.z, dir: S.dir }; S.dir = player.yaw; here = S.on = true; S.x = player.x; S.z = player.z; v = 0; lx = null; g.boarded(true); if (lent.here) post({ a: 'pack' }); post({ a: 'on' }); sound.bike('mount'); return true; }
@@ -65,6 +66,9 @@ export function createBike(g) {
   function pack() { if (!near()) return false; if (!g.canHold('bike')) { toast('가방에 빈 칸이 하나 필요해요'); return false; } g.hold('bike', false); here = false; save(); post({ a: 'pack' }); sound.wood('place'); toast('🚲 자전거를 접어 가방에 넣었어요'); return true; }
   function ring() { if (!S.on || clock - ringAt < 0.6) return; ringAt = clock; sound.bike('bell'); post({ a: 'ring' }); const m = g.pal(); if (m) m.act('happy', 0.8); }
 
+  /** 폴짝: 빠를수록 조금 더 높이. 뛰어오르는 빠르기를 돌려준다. 출발을 기다릴 때는 뛰지 않는다 */
+  function hop() { if (!S.on || held) return 0; sound.jump('up'); const m = g.pal(); if (m) m.act('happy', 0.5); return 4.5 + 1.1 * cl(v / FAST); }
+
   // ───────── 달리기 ─────────
   const out = { vx: 0, vz: 0, w: 0 };
   function step(dt, mx, mz, on, fast) {
@@ -74,7 +78,7 @@ export function createBike(g) {
     v += (want - v) * (1 - Math.exp(-dt * ease)); if (!on && v < 0.35) v = 0; S.dir += w * dt; out.w = w; out.pedal = on && want > v * 0.8; out.vx = -Math.sin(S.dir) * v; out.vz = -Math.cos(S.dir) * v; return out;
   }
   const api = {
-    /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
+    /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, hop, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
     opts: () => (g.count('bike') && !S.on && !g.tied() && (g.high() || land(player.x, player.z)) ? [['🚲', '자전거 타기', () => board(true)]] : []), menu: () => ({ title: '🚲 내 자전거', note: '', opts: [['🚲', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (lent?.here ? [{ icon: '🚲', x: lent.x, z: lent.z }] : here && !S.on ? [{ icon: '🚲', x: S.x, z: S.z }] : []),
     basket: () => { const q = mine?.root.position, y = q ? q.y : player.y, s = Math.sin(S.dir), c = Math.cos(S.dir), up = mine ? Math.sin(mine.root.rotation.x) * 0.64 : 0; return { x: player.x - s * 0.64, y: y + 0.76 + up, z: player.z - c * 0.64 }; },
     crew: {
@@ -89,7 +93,7 @@ export function createBike(g) {
     update(t, dt) {
       clock = t; shades = 0; if (S.on && g.aside()) leave(true); if (S.on) { S.x = player.x; S.z = player.z; if (t > saveAt) { saveAt = t + 4; save(); }
         if (t > soilAt) { soilAt = t + 0.15; soil = g.ground(); } sound.bikeRoll(v, soil); if (!player.onGround) sound.bikeRoll(0); if (soil === 'wood' && player.onGround) { bump += v * dt; if (bump > 1.5) { bump = 0; sound.bike('rattle'); } } roll += v * dt; if (roll > (out.pedal ? 2.6 : 0.42)) { roll = 0; if (v > 1) sound.bike(out.pedal ? 'pedal' : 'tick'); } }
-      if (here) { mine ||= build(); mine.free = !out.pedal; pose(mine, S.x, S.on ? player.y : g.groundAt(S.x, S.z), S.z, S.dir, S.on, S.on ? v : 0, S.on ? out.w : 0, dt); } else if (mine) mine.root.visible = false;
+      if (here) { mine ||= build(); mine.free = !out.pedal; pose(mine, S.x, S.on ? player.y : g.groundAt(S.x, S.z), S.z, S.dir, S.on, S.on ? v : 0, S.on ? out.w : 0, dt, S.on && !player.onGround ? player.vy : 0); } else if (mine) mine.root.visible = false;
       for (const b of fleet.values()) { const q = g.folk(b.id); if (!q || q.far) { b.M.root.visible = false; continue; } let sp = 0, w = 0; if (b.on && q.x !== undefined) { if (q.hid) { b.M.root.visible = false; continue; } const x = b.x, z = b.z, d = turnTo(b.dir, q.h + PI), near2 = Math.hypot(q.x - x, q.z - z) < 4; b.x = q.x; b.z = q.z; const r = near2 ? d * (1 - Math.exp(-dt * 10)) : d; b.dir += r; if (dt > 0 && near2) { b.v += (Math.hypot(b.x - x, b.z - z) / dt - b.v) * (1 - Math.exp(-dt * 8)); b.w += (r / dt - b.w) * (1 - Math.exp(-dt * 8)); } sp = b.v; w = b.w; b.roll = (b.roll || 0) + sp * dt; if (b.roll > 2.6) { b.roll = 0; if (sp > 1 && Math.hypot(b.x - player.x, b.z - player.z) < 14) bus.hear(b.x, b.z, () => sound.bike('pedal'), 14); } }
         pose(b.M, b.x, b.on ? q.y - LIFT : g.groundAt(b.x, b.z), b.z, b.dir, b.on, sp, w, dt); }
       shade.count = shades; if (shades) shade.instanceMatrix.needsUpdate = true;

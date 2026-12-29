@@ -1,6 +1,5 @@
 // 배와 선착장의 부딪침. 화면을 모르는 순수 코드로, 서버와 화면이 같은 셈을 쓴다. 볼록한 테두리끼리 얼마나 겹쳤는지 재고 밀어낼 쪽을 찾는다
-import { DOCKS, SHIP } from './shared.js?v=221';
-import { moor } from './glider.js?v=221';
+import { DOCKS, SHIP } from './shared.js?v=222';
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** 대포배의 반 너비. 배 앞은 -z, 뱃머리로 갈수록 좁아진다 */
 export const wideAt = (z) => SHIP.W * (z < -1.8 ? Math.sqrt(Math.max(0, 1 - ((-1.8 - z) / (SHIP.L - 1.8)) ** 2)) : 1 - 0.1 * cl((z - 2) / 5.5));
@@ -21,7 +20,7 @@ export function bump(A, B, pad = B.pad) {
   }
   return [nx, nz, low];
 }
-/** 움직이지 않는 것: 선착장과 매어 둔 구조 보트 */
-export const FIXED = DOCKS.flatMap((d, k) => { const put = (u, s) => [d.x + d.dx * u - d.dz * s, d.z + d.dz * u + d.dx * s], m = moor(k), e = Array.from({ length: 12 }, (_, i) => [Math.sin(i * Math.PI / 6) * 1.6, Math.cos(i * Math.PI / 6) * 2.55]), [x, z] = put(d.len / 2 - 1, 0); return [{ x, z, r: d.len / 2 + 3, pad: 0.25, p: [put(-2, -1.35), put(d.len, -1.35), put(d.len, 1.35), put(-2, 1.35)] }, hull(m.x, m.z, m.d, { p: e, r: 2.6 }, 0.2)]; });
+/** 움직이지 않는 것: 선착장. 구조 보트는 부를 때만 나타나므로 막지 않는다 */
+export const FIXED = DOCKS.flatMap((d) => { const put = (u, s) => [d.x + d.dx * u - d.dz * s, d.z + d.dz * u + d.dx * s], [x, z] = put(d.len / 2 - 1, 0); return [{ x, z, r: d.len / 2 + 3, pad: 0.25, p: [put(-2, -1.35), put(d.len, -1.35), put(d.len, 1.35), put(-2, 1.35)] }]; });
 /** 겹친 깊이들 가운데 가장 큰 것 */
 export const depth = (A, list, pad = 0) => list.reduce((m, o) => Math.max(m, bump(A, o, pad)?.[2] || 0), 0);

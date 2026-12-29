@@ -1,8 +1,8 @@
 // 자전거 경주의 화면: 출발문과 도착문, 지나갈 깃발, 시간과 순위. 규칙은 racing.js
 import * as THREE from './vendor/three.module.min.js';
-import { RACE } from './shared.js?v=221';
-import { MULTI, store } from './save.js?v=221';
-import { createRacing } from './racing.js?v=221';
+import { RACE } from './shared.js?v=222';
+import { MULTI, store } from './save.js?v=222';
+import { createRacing } from './racing.js?v=222'; import { createRaceline } from './raceline.js?v=222';
 const KEY = 'fow:race:v1', PI = Math.PI, CP = RACE.cps, LAST = CP.length;
 export const lap = (ms) => { const s = Math.floor(ms / 100) / 10, m = Math.floor(s / 60); return m ? `${m}분 ${(s - m * 60).toFixed(1)}초` : `${s.toFixed(1)}초`; };
 export function createRace(g) {
@@ -28,8 +28,9 @@ export function createRace(g) {
   settle(); let look = 0;
   //  지나갈 자리: 길 양옆의 깃발 한 쌍과 바닥의 둥근 빛
   const poles = kit.piece((b) => { for (const u of [-1, 1]) { b.log(0, [u * 2.7, -0.8, 0], [u * 2.7, 2.5, 0], 0.055, { n: 7, color: 0xfff6e2 }); b.box(0, 'plain', [0.8, 0.5, 0.04], { at: [u * 3.12, 2.2, 0], color: u < 0 ? 0xef8f7d : 0xf6cf6a }); } }), glow = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.45, 40), new THREE.MeshBasicMaterial({ color: 0xffdf8a, transparent: true, opacity: 0.6, depthWrite: false })); glow.rotation.x = -PI / 2; poles.visible = glow.visible = false; scene.add(poles, glow);
+  const line = createRaceline({ scene, calm, tint: g.tint, far: g.far, waterY: g.waterY, floor: g.floor, homes: g.homes });
   function aim(i) {
-    const c = CP[i]; poles.visible = glow.visible = !!c && i < LAST - 1; g.marks.got('race', null); if (!c) return; const a = CP[i - 1] || [RACE.x, RACE.z], b = CP[i + 1] || c, y = heightAt(c[0], c[1]); poles.position.set(c[0], y, c[1]); poles.rotation.y = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); glow.position.set(c[0], y + 0.14, c[1]); g.marks.got('race', c, i === LAST - 1 ? '도착' : `${i + 1} / ${LAST}`);
+    line.aim(i); const c = CP[i]; poles.visible = glow.visible = !!c && i < LAST - 1; g.marks.got('race', null); if (!c) return; const a = CP[i - 1] || [RACE.x, RACE.z], b = CP[i + 1] || c, y = heightAt(c[0], c[1]); poles.position.set(c[0], y, c[1]); poles.rotation.y = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); glow.position.set(c[0], y + 0.14, c[1]); g.marks.got('race', c, i === LAST - 1 ? '도착' : `${i + 1} / ${LAST}`);
   }
 
   // ───────── 화면 글 ─────────
@@ -66,13 +67,13 @@ export function createRace(g) {
   const quit = () => (core ? core.drop('me') : post('quit')), go = () => (core ? core.go('me') : post('go'));
   const menu = () => ({ title: '🚲 자전거 경주', note: `벚꽃 골짜기와 깊은 숲을 지나 바람 언덕까지${best ? ` · 내 최고 기록 ${lap(best)}` : ''}${g.bike().on || g.bike().own ? '' : ' · 자전거는 빌려 드려요'}`, opts: [['🏁', st === 'wait' ? `함께 달리기 (${l.length}명이 기다려요)` : MULTI ? '경주 열기' : '달리기', join]] });
   return {
-    menu, join, quit, go, hear, close, inWait, get on() { return on; }, get st() { return st; }, get best() { return best; }, get list() { return l; }, gates, at: { x: RACE.x, z: RACE.z },
+    menu, join, quit, go, hear, close, inWait, line, get on() { return on; }, get st() { return st; }, get best() { return best; }, get list() { return l; }, gates, at: { x: RACE.x, z: RACE.z },
     /** 함께하기가 끊겼을 때 */
     lost() { if (on || inWait()) toast('연결이 끊겨서 경주에서 빠졌어요', 3600); if (on) over(); st = 'free'; l = []; asked = 0; show(false); },
     update(dt, t) {
       core?.tick(); if ((look -= dt) < 0) { look = 1; settle(); } const c = g.camera.position, far = g.far() + 6; for (const q of gates) { if (q.obs) q.m.visible = Math.hypot(q.x - c.x, q.z - c.z) < far; q.mat.color.copy(g.tint()); }
       const b = g.bike(); if (on && !b.on && !b.own && n < LAST) quit(); if (b.lent && b.on && !on && !inWait() && lentAt && clock() > lentAt) { lentAt = 0; b.leave(); }
-      if (glow.visible) { const k = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 4); glow.material.opacity = 0.35 + k * 0.4; glow.scale.setScalar(1 + k * 0.08); }
+      if (on) line.update(dt, player.x, player.z); if (glow.visible) { const k = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 4); glow.material.opacity = 0.35 + k * 0.4; glow.scale.setScalar(1 + k * 0.08); }
       if (inWait()) { show(true); const s = Math.max(0, Math.ceil((left - (clock() - stamp)) / 1000)); say(MULTI ? `${s}초 뒤 출발` : '준비', MULTI ? `${l.length}명이 모였어요` : ''); }
       else if (on && st === 'ready') { show(true); const s = Math.ceil((left - (clock() - stamp)) / 1000); say(s > 0 ? `${Math.min(3, s)}` : '…', '', true); if (s < count && s > 0 && s <= 3) { count = s; sound.race('count'); } }
       else if (on) { show(true); const ms = doneAt && n === LAST ? doneAt : clock() - stamp; say(lap(ms), n === LAST ? '다른 사람을 기다려요' : `${n} / ${LAST}${got.size > 1 ? ` · ${rank()}등` : ''}`); }

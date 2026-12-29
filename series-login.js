@@ -69,8 +69,9 @@ const CSS = `
 
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 
-// SOOP 심사 신청서에 적은 서비스. 여기에 없는 서비스는 스위치가 켜져도 쪽지 인증만 보인다(SOOP 확인을 받은 뒤 더한다).
-const SOOP_SOURCES = ['streamer-fanpage', 'game-series-shop', 'stock-market', 'streamer-betting-market', 'life-game', 'streamer-gallery', 'streamer-messenger', 'onyu-vn'];
+// SOOP 통합 로그인을 쓰는 서비스. 여기에 없는 서비스는 스위치가 켜져도 쪽지 인증만 보인다.
+// 심사 신청서와 목적·사용 범위(로그인, 스트리머 본인 확인)가 같은 서비스만 더한다. mongeul-world는 2026-12-29 추가.
+const SOOP_SOURCES = ['streamer-fanpage', 'game-series-shop', 'stock-market', 'streamer-betting-market', 'life-game', 'streamer-gallery', 'streamer-messenger', 'onyu-vn', 'mongeul-world'];
 
 export function createSeriesLogin({
   auth, functions, source, kakaoAppKey = 'ed4f01d6903ca41d5dc0ab32b6ae143c',

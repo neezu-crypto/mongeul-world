@@ -1,11 +1,11 @@
 // 패러글라이딩: 화산섬 활공장에서 달려 뛰어내려 바람을 타고 난다. 물에 빠지면 구조대가 와서 물가에 내려 준다. 앞이 -z
 import * as THREE from './vendor/three.module.min.js';
-import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=221';
-import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=221';
-import { seaRoute } from './searoute.js?v=221';
-import { MULTI, store } from './save.js?v=221';
-import { bus } from './bus.js?v=221';
-import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=221';
+import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=222';
+import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=222';
+import { seaRoute } from './searoute.js?v=222';
+import { MULTI, store } from './save.js?v=222';
+import { bus } from './bus.js?v=222';
+import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=222';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:glide:v1', G = GLIDE, L = G.land, HANG = 5.1;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hear = (x, z, fn, far) => (bus.ears ? bus.hear(x, z, fn, far) : fn()), FX = -Math.sin(G.dir), FZ = -Math.cos(G.dir), MOORS = DOCKS.map((_, k) => moor(k));
@@ -38,7 +38,6 @@ export function createGlide(g) {
     b.log(0, [0.5, 0.3, 1.6], [0.5, 1.75, 1.6], 0.035, { n: 6, color: W }); b.box(0, 'plain', [0.03, 0.34, 0.5], { at: [0.5, 1.55, 1.88], color: 0xe2574f }); b.put(0, 'pane', new THREE.SphereGeometry(0.1, 10, 8), { at: [0.5, 1.83, 1.6] }); b.put(0, 'plain', new THREE.TorusGeometry(0.24, 0.075, 8, 16), { at: [0, 0.52, -0.25], color: W });
   }
   const tubeOf = () => { const m = kit.piece((b) => { for (let i = 0; i < 8; i += 1) b.put(0, 'plain', new THREE.TorusGeometry(0.52, 0.16, 9, 5, PI / 4).rotateX(PI / 2), { rot: [0, i * PI / 4, 0], color: i % 2 ? 0xfff4e2 : 0xff7f3f, line: false }); }); return m; };
-  const moored = MOORS.map((p) => { const m = kit.piece(boat); m.position.set(p.x, waterY, p.z); m.rotation.y = p.d; scene.add(m); return m; });
   // 활공장: 나무 바닥, 바람 자루, 팻말, 접어 둔 날개
   place((b) => {
     for (let i = 0; i < 11; i += 1) b.box(0, 'plank', [4.4, 0.09, 0.56], { at: [0, 0.03, 2.6 - i * 0.6], color: i % 2 ? 0xe0b182 : 0xd8a676 }); for (const s of [-1, 1]) { b.log(0, [s * 2.15, -2.6, -3.3], [s * 2.15, 0.02, -3.3], 0.13, { color: 0x8b6a58 }); for (const z of [2.5, 0.4]) b.log(0, [s * 2.2, -0.5, z], [s * 2.2, 0.95, z], 0.075, { n: 7, color: 0x8b6a58 }); b.log(0, [s * 2.2, 0.82, 2.5], [s * 2.2, 0.82, 0.4], 0.035, { n: 6, color: 0xf3e2c0 }); }
@@ -173,10 +172,8 @@ export function createGlide(g) {
       if (me) { const on = step === 'run' || step === 'fly'; if (on) { me.open = Math.min(1, me.open + dt / 1.1); wingAt(me, q.x, q.y, q.z, q.dir, q.w, ss(0, 1, me.open), dt, t); } else me.m.visible = false; }
       const show = step === 'run' || step === 'fly'; for (let i = 0; i < hoops.length; i += 1) { const m = hoops[i]; m.visible = show && i >= hoop && camFar(m.position.x, m.position.z) < R; if (m.visible) { const next = i === hoop; m.material.color.set(next ? 0xffd36e : 0xfff3d8); m.material.opacity = next ? 0.95 : 0.5; m.scale.setScalar(next && !calm ? 1 + Math.sin(t * 3) * 0.035 : 1); } }
       warm.visible = show && camFar(VOLC.x, VOLC.z) < R + 40; if (warm.visible) warm.material.uniforms.uPx.value = g.pixels();
-      const out = new Set(); if (sos && sos.k >= 0) out.add(sos.k);
-      for (const c of [...crewOf.values()]) { const f = g.folk(c.id); if (!f || (c.end && performance.now() > c.end)) { drop(c); continue; } if (c.view) { const o = c.view.draw((performance.now() - c.at) / 1000, dt, t); c.seat = o.r.step === 'come' ? null : o.seat; /* 기다리는 동안에는 헤엄치는 자리 그대로 */ const b = o.r.b; if (b) { for (let k = 0; k < MOORS.length; k += 1) if (Math.hypot(MOORS[k].x - b[0], MOORS[k].z - b[1]) < 60) out.add(k); } } if (f.far) { if (c.M) c.M.m.visible = false; if (c.leaf) c.leaf.visible = false; continue; } if (c.par) { if (c.on && f.x !== undefined) { c.leaf ||= leaf(); if (dt > 0) { c.vy = (c.vy || 0) + (((c.y ?? f.y) - f.y) / dt - (c.vy || 0)) * (1 - Math.exp(-dt * 7)); c.y = f.y; } const h = f.y - g.below(f.x, f.z, f.y).y, was = c.up || 0; c.up = cl(was + (c.vy < 4.6 && h > 0.3 ? dt : -dt) * 4); if (was < 0.5 && c.up >= 0.5) hear(f.x, f.z, () => sound.parasol('open'), 30); hold(c.leaf, f.x, f.y, f.z, c.up, t); } else if (c.leaf) c.leaf.visible = false; if (c.M) c.M.m.visible = false; continue; } if (c.leaf) c.leaf.visible = false;
+      for (const c of [...crewOf.values()]) { const f = g.folk(c.id); if (!f || (c.end && performance.now() > c.end)) { drop(c); continue; } if (c.view) { const o = c.view.draw((performance.now() - c.at) / 1000, dt, t); c.seat = o.r.step === 'come' ? null : o.seat; /* 기다리는 동안에는 헤엄치는 자리 그대로 */ } if (f.far) { if (c.M) c.M.m.visible = false; if (c.leaf) c.leaf.visible = false; continue; } if (c.par) { if (c.on && f.x !== undefined) { c.leaf ||= leaf(); if (dt > 0) { c.vy = (c.vy || 0) + (((c.y ?? f.y) - f.y) / dt - (c.vy || 0)) * (1 - Math.exp(-dt * 7)); c.y = f.y; } const h = f.y - g.below(f.x, f.z, f.y).y, was = c.up || 0; c.up = cl(was + (c.vy < 4.6 && h > 0.3 ? dt : -dt) * 4); if (was < 0.5 && c.up >= 0.5) hear(f.x, f.z, () => sound.parasol('open'), 30); hold(c.leaf, f.x, f.y, f.z, c.up, t); } else if (c.leaf) c.leaf.visible = false; if (c.M) c.M.m.visible = false; continue; } if (c.leaf) c.leaf.visible = false;
         if (c.on && f.x !== undefined) { c.M ||= canopy(HUES[c.id % HUES.length]); const d = turnTo(c.dir, f.h + PI), r = d * (1 - Math.exp(-dt * 8)); c.dir += r; if (dt > 0) c.w += (r / dt - c.w) * (1 - Math.exp(-dt * 5)); c.M.open = Math.min(1, c.M.open + dt); wingAt(c.M, f.x, f.y, f.z, c.dir, cl(c.w, -1, 1), ss(0, 1, c.M.open), dt, t); } else if (c.M) c.M.m.visible = false; }
-      moored.forEach((m, k) => { m.visible = !out.has(k) && camFar(MOORS[k].x, MOORS[k].z) < R; if (m.visible) { m.position.y = waterY + (calm ? 0 : Math.sin(t * 1.4 + k * 2) * 0.05); m.rotation.z = calm ? 0 : Math.sin(t * 1.1 + k) * 0.025; } });
     },
   };
 }

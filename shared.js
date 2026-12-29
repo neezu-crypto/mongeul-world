@@ -41,9 +41,15 @@ export const AIR = { x: -36, z: -242, y: 1.47, top: 65, speed: 2.2, seats: 6, V:
 /** 열기구 착륙장(pads.js). 이 위에는 집도 물건도 놓지 못한다 */
 export const PADS = [{ x: 39, z: 36, name: '쉼터 착륙장' }, { x: 168, z: 39, name: '벚꽃 골짜기 착륙장' }, { x: 213, z: 198, name: '단풍 언덕 착륙장' }, { x: 75, z: 252, name: '모래섬 착륙장' }, { x: -105, z: 216, name: '대저택 섬 착륙장' }, { x: -195, z: -96, name: '서쪽 섬 착륙장' }, { x: -298.9, z: -154.6, name: '화산섬 착륙장' }, { x: 178, z: -346, name: '눈섬 착륙장' }];
 export const onPad = (x, z, m = 0) => PADS.some((p) => Math.hypot(p.x - x, p.z - z) < 4.4 + m);
-/** 조종하는 사람이 없을 때 지금 있을 자리 [x, z, h]. go: 'stay' 그대로 · 'up' 떠오르기 · 'home' 제자리로. 출발한 자리와 때만 알면 누구나 같은 값이 나온다 */
+/** 부른 열기구가 오는 하늘길: 제자리 쪽 하늘 멀리에서 나타나 FLY초 동안 날아오고 DOWN초 동안 내려앉는다. 도착할 곳(x, z, h)과 부른 때만 알면 누구나 같은 자리를 셈한다 */
+export const HAIL = { FAR: 125, HIGH: 62, OVER: 24, FLY: 16, DOWN: 11 };
+export function hailAt(q, s) {
+  const { FAR, HIGH, OVER, FLY, DOWN } = HAIL, dx = AIR.x - q.x, dz = AIR.z - q.z, n = Math.hypot(dx, dz) || 1, ss = (k) => k * k * (3 - 2 * k); if (s < FLY) { const k = 1 - (1 - Math.max(0, s) / FLY) ** 1.7, u = FAR * (1 - k); return [q.x + dx / n * u, q.z + dz / n * u, q.h + HIGH + (OVER - HIGH) * ss(k), false]; }
+  if (s < FLY + DOWN) return [q.x, q.z, q.h + OVER * (1 - ss((s - FLY) / DOWN)), false]; return [q.x, q.z, q.h, true];
+}
+/** 조종하는 사람이 없을 때 지금 있을 자리 [x, z, h]. go: 'stay' 그대로 · 'up' 떠오르기 · 'home' 제자리로 · 'come' 부른 곳(x, z, h)으로 오는 중. 출발한 자리와 때만 알면 누구나 같은 값이 나온다 */
 export function airPos(q, now) {
-  if (q.go === 'stay') return [q.x, q.z, q.h, true]; let s = Math.max(0, (now - q.at) / 1000); const d = Math.hypot(q.x - AIR.x, q.z - AIR.z), legs = [], ease = (k) => k * k * (3 - 2 * k), rise = (x, z, a, b) => { if (Math.abs(b - a) > 0.01) legs.push([Math.max(1.2, Math.abs(b - a) / AIR.speed), (k) => [x, z, a + (b - a) * k]]); };
+  if (q.go === 'stay') return [q.x, q.z, q.h, true]; if (q.go === 'come') return hailAt(q, (now - q.at) / 1000); let s = Math.max(0, (now - q.at) / 1000); const d = Math.hypot(q.x - AIR.x, q.z - AIR.z), legs = [], ease = (k) => k * k * (3 - 2 * k), rise = (x, z, a, b) => { if (Math.abs(b - a) > 0.01) legs.push([Math.max(1.2, Math.abs(b - a) / AIR.speed), (k) => [x, z, a + (b - a) * k]]); };
   if (q.go === 'up') rise(q.x, q.z, q.h, AIR.top);
   else if (d < 0.5) rise(AIR.x, AIR.z, q.h, 0);
   else { const c = Math.max(q.h, d < 6 ? 1 : 45); rise(q.x, q.z, q.h, c); legs.push([Math.max(3, d / 6), (k) => [q.x + (AIR.x - q.x) * k, q.z + (AIR.z - q.z) * k, c]]); rise(AIR.x, AIR.z, c, 0); } // 높이 올라 곧장 날아온 뒤 내려앉는다

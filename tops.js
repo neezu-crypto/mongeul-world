@@ -1,6 +1,6 @@
 // 윗면: 물건의 실제 모양에서 높이를 읽어, 위에서 내려온 사람이 설 곳과 미끄러질 곳을 정한다. 땅에서 걸을 때는 하는 일이 없다
 import * as THREE from './vendor/three.module.min.js';
-import { NARROW, STEP } from './laws.js?v=221';
+import { NARROW, STEP } from './laws.js?v=222';
 const CELL = 0.25, STEEP = 0.84 /* 40도 */, KEEP = 20000;
 
 /** 모양을 위에서 내려다본 높이 지도. low 아래의 것(울타리, 디딤돌)은 뺀다 */
@@ -26,7 +26,7 @@ function read(c, x, z) {
   if (Math.min(...q) === -Infinity || Math.max(...q) - Math.min(...q) > 0.7) return cell(c, Math.round(a), Math.round(b)); return (q[0] * (1 - u) + q[1] * u) * (1 - w) + (q[2] * (1 - u) + q[3] * u) * w;
 }
 
-/** bodies(): 모양을 읽을 것 { root, x, z, R, low, e, slick, o }, solids: 네모난 장애물, around(x, z): 둥근 장애물 */
+/** bodies(): 모양을 읽을 것 { root, x, z, R, low, e, guard(잡고 오를 수 없는 집. 지붕에서 미끄러지지는 않는다), o }, solids: 네모난 장애물, around(x, z): 둥근 장애물 */
 export function createTops(g) {
   const maps = new Map();
   function mapOf(b) { const now = performance.now(); let m = maps.get(b.root); if (!m || (now - m.at > KEEP && now - m.used > 3000)) maps.set(b.root, m = { at: now, c: chart(b.root, b.low) }); m.used = now; if (maps.size > 24) for (const [k, q] of maps) if (now - q.used > 60000) maps.delete(k); return m.c; }
@@ -40,7 +40,7 @@ export function createTops(g) {
   /** 이 자리에 솟은 것의 꼭대기 { y, grip 잡을 수 있는가, rock, thin }. 높이를 가리지 않는다 */
   function peak(x, z) {
     let best = null; const put = (y, q) => { if (y > (best?.y ?? -Infinity)) best = { y, ...q }; };
-    for (const b of near(x, z)) { const h = on(b, x, z); if (h > -Infinity) put(h, { grip: !b.e && !b.slick }); }
+    for (const b of near(x, z)) { const h = on(b, x, z); if (h > -Infinity) put(h, { grip: !b.e && !b.guard }); }
     for (const o of g.solids) { if (o.root || Math.abs(o.x - x) > 9 || Math.abs(o.z - z) > 9 || !within(o, x, z)) continue; const t = !!thin(o, x, z).thin; put(o.top > -90 ? o.top : 1e3, { grip: o.top > -90 && (t || !lofty(o)), thin: t }); }
     { const q = g.rails?.near(x, z); if (q) put(q.y, { grip: true, thin: true, rail: true }); }
     for (const o of g.around(x, z)) if (Math.hypot(o.x - x, o.z - z) < o.r) put(o.stand ? o.top : 1e3, { grip: !!o.stand, rock: true });
@@ -56,7 +56,7 @@ export function createTops(g) {
     if (!best) return null; const b = best.b;
     if (b) {
       const d = 0.5, hx0 = on(b, x - d, z), hx1 = on(b, x + d, z), hz0 = on(b, x, z - d), hz1 = on(b, x, z + d), f = (a, c) => { const p = Math.max(a, best.y - 1.6), q = Math.max(c, best.y - 1.6); return (q - p) / (2 * d); }, gx = f(hx0, hx1), gz = f(hz0, hz1), s = Math.hypot(gx, gz);
-      if (b.slick) { best.slick = true; best.cx = b.x; best.cz = b.z; } else if (s > STEEP) { best.slick = true; best.dx = -gx / s; best.dz = -gz / s; }
+      if (s > STEEP && !b.guard) { best.slick = true; best.dx = -gx / s; best.dz = -gz / s; }
     }
     if (best.o && best.slick) { const o = best.o, dx = x - o.x, dz = z - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c; if (Math.abs(o.hx - o.hz) > 0.3) { const [a, b2] = o.hx > o.hz ? [0, lz < 0 ? -1 : 1] : [lx < 0 ? -1 : 1, 0]; best.dx = a * o.c + b2 * o.s; best.dz = -a * o.s + b2 * o.c; } else { best.cx = o.x; best.cz = o.z; } } // 난간 위에서는 가까운 쪽으로 미끄러진다
     if (best.slick && best.dx === undefined) { const dx = x - best.cx, dz = z - best.cz, n = Math.hypot(dx, dz); best.dx = n > 0.01 ? dx / n : 1; best.dz = n > 0.01 ? dz / n : 0; }
