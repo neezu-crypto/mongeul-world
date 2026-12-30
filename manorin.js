@@ -1,9 +1,9 @@
 // 대저택의 실내: 1층과 2층이 한 덩어리로 이어지고, 가운데 계단을 진짜로 걸어 오르내린다.
 //  좌표는 저택 가운데가 (0, 0), 현관이 +z, 1층 바닥이 y=0. 바깥 모양(manor.js)과 크기가 같아 창밖 풍경도 제자리에 있다
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=224';
-import { FURNI } from './furni.js?v=224';
-import { ROOMS, hearth, frameOf, doorIn } from './housein.js?v=224';
+import { slab, arch } from './housekit.js?v=225';
+import { FURNI } from './furni.js?v=225';
+import { ROOMS, hearth, frameOf, doorIn } from './housein.js?v=225';
 const PI = Math.PI, H = 3.6 /* 한 층 높이 */, C = 3.4 /* 천장 */, T = 0.12, DOOR = 1.5, DH = 2.4;
 export const FLOOR = H, HALF = [12, 8];
 const WOOD = 0xe0b182, DARK = 0xc48f62, CREAM = 0xfff6ea, GOLD = 0xf6cf6a;
@@ -92,7 +92,7 @@ export const EXTRA = {
     cyl(b, 0, 0, 0, 0.3, 0.34, 0.07, DARK, 'bark'); b.log(0, [0, 0.05, 0], [0, 0.62, 0], 0.05, { color: DARK }); b.put(0, 'plain', new THREE.TorusGeometry(0.42, 0.03, 8, 30), { at: [0, 1.02, 0], rot: [0, 0.4, 0.4], color: GOLD }); ball(b, 0, 1.02, 0, 0.36, 0.36, 0.36, 0x9ccfe0); for (const [a, h, s] of [[0.3, 0.1, 0.17], [1.5, -0.08, 0.2], [2.9, 0.14, 0.18], [4.1, -0.12, 0.15], [5.2, 0.16, 0.14]]) { const c = Math.sqrt(0.33 ** 2 - h * h); ball(b, Math.sin(a) * c, 1.02 + h, Math.cos(a) * c, s * 0.5, s * 0.7, s * 0.5, 0x9cc98a, false); } } },
   scope: { name: '망원경', icon: '🔭', half: [0.42, 0.42], build(b) {
     for (let i = 0; i < 3; i += 1) { const a = i * 2.094; b.log(0, [Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4], [0, 1.1, 0], 0.035, { color: DARK, n: 8 }); } ball(b, 0, 1.12, 0, 0.08, 0.08, 0.08, GOLD); b.log(0, [0, 1.0, -0.42], [0, 1.42, 0.56], 0.085, { color: 0x79a9a4, r1: 0.12, ends: false }); b.log(0, [0, 0.95, -0.56], [0, 1.02, -0.4], 0.055, { color: GOLD }); b.log(0, [0, 1.38, 0.48], [0, 1.44, 0.62], 0.135, { color: GOLD }); } },
-  wardrobe: { name: '옷장', icon: '👗', half: [0.86, 0.36], tall: true, build(b) {
+  wardrobe: { name: '옷장', icon: '👗', half: [0.86, 0.36], tall: true, act: ['👗', '옷 갈아입기'], dress: 2, build(b) {
     b.box(0, 'plank', [1.64, 2.1, 0.64], { at: [0, 1.12, 0], color: 0xfff1dc }); b.box(0, 'plank', [1.8, 0.12, 0.76], { at: [0, 2.22, 0], color: 0xf7d9a8 }); b.put(0, 'plain', slab(arch(1.4, 0.7), 0.1), { at: [0, 2.26, 0.2], scale: [1, 0.5, 1], color: 0xf7d9a8 }); for (const x of [-0.4, 0.4]) { b.box(0, 'plain', [0.72, 1.76, 0.04], { at: [x, 1.18, 0.33], color: 0xe6daf5 }); b.box(0, 'plain', [0.5, 0.7, 0.03], { at: [x, 1.6, 0.36], color: 0xfff6ea }); ball(b, x * 0.18, 1.12, 0.38, 0.04, 0.04, 0.04, GOLD); } for (const x of [-0.7, 0.7]) ball(b, x, 0.05, 0.2, 0.09, 0.07, 0.09, DARK); } },
   blocks: { name: '나무 블록', icon: '🧱', half: [0.62, 0.5], build(b) { [[-0.3, 0.17, 0, 0xf08c7c, 0.1], [0.12, 0.17, 0.08, 0xf6d48e, -0.2], [-0.1, 0.51, 0.02, 0xa9d3c8, 0.3], [0.44, 0.17, -0.2, 0xc9b7e4, 0.5]].forEach(([x, y, z, c, r]) => b.box(0, 'plain', [0.34, 0.34, 0.34], { at: [x, y, z], rot: [0, r, 0], color: c })); b.put(0, 'plain', new THREE.ConeGeometry(0.22, 0.32, 4), { at: [-0.1, 0.84, 0.02], rot: [0, 0.3 + PI / 4, 0], color: 0xe9705f }); ball(b, 0.4, 0.16, 0.3, 0.16, 0.16, 0.16, 0x9cc4e6); } },
   teepee: { name: '놀이 천막', icon: '⛺', half: [0.95, 0.95], tall: true, build(b) {
@@ -115,7 +115,7 @@ const W = PI / 2 /* +x */, E = -PI / 2 /* -x */, S = PI /* -z */, PLACED = {
   library: [['shelf', 5.0, 0.42, 0], ['shelf', 6.46, 0.42, 0], ['shelf', 7.92, 0.42, 0], ['shelf', 11.62, 5.0, E], ['shelf', 11.62, 6.2, E], ['shelf', 4.4, 1.6, W], ['carpet', 8, 4, W], ['desk', 8, 3.6, S], ['chair', 8, 4.55, S], ['globe', 5.0, 6.9, 0], ['sofa', 7.5, 7.2, S], ['lamp', 8.95, 7.3, 0], ['stool', 10.0, 6.7, 0], ['plant', 11.3, 1.4, 0], ['board', 4.12, 6.6, W]],
   kitchen: [['stove', 8, -7.4, 0], ['counter', 6.2, -7.5, 0], ['counter', 9.8, -7.5, 0], ['island', 8, -4.4, 0], ['stool', 7.3, -3.35, 0], ['stool', 8.7, -3.35, 0], ['shelf', 11.62, -1.9, E], ['barrels', 11.2, -6.1, E], ['pile', 4.75, -1.0, W], ['dried', 4.12, -3.2, W], ['board', 6.2, -0.12, S], ['hooks', 8, -0.12, S], ['table', 5.5, -2.2, 0], ['sill', 6.3, -8, 0]],
   landing: [['round', 0, 7.0, 0], ['toad', -1.5, 7.2, S], ['toad', 1.5, 7.2, S], ['tree', -3.35, 7.35, 0], ['plant', 3.4, 7.4, 0], ['carpet', -1.4, -5.4, W], ['carpet', 1.4, -5.4, W], ['shelf', -2.4, -7.66, 0], ['shelf', 2.4, -7.66, 0], ['plant', 0, -7.4, 0], ['frame', -3.88, 5.2, W], ['frame2', 3.88, 5.2, E], ['frame2', -3.88, -1, W], ['frame', 3.88, -1, E], ['curtain', 0, 8, S]],
-  master: [['bed', -8, 1.45, 0], ['drawer', -9.6, 0.5, 0], ['lamp', -6.6, 0.55, 0], ['rug', -8, 3.7, 0], ['sofa', -11.2, 3, W], ['wardrobe', -4.5, 4.6, E], ['wardrobe', -4.5, 6.4, E], ['drawer', -7.4, 7.5, S], ['stool', -7.4, 6.6, 0], ['tree', -11.2, 6.2, 0], ['nap', -9.6, 6.6, 0], ['curtain', -12, 3, W], ['frame', -8, 0.12, 0]],
+  master: [['bed', -8, 1.45, 0], ['drawer', -9.6, 0.5, 0], ['lamp', -6.6, 0.55, 0], ['rug', -8, 3.7, 0], ['sofa', -11.2, 3, W], ['wardrobe', -4.5, 4.6, E], ['wardrobe', -4.5, 6.4, E], ['vanity', -7.4, 7.5, S], ['stool', -8.65, 7.4, 0], ['tree', -11.2, 6.2, 0], ['nap', -9.6, 6.6, 0], ['curtain', -12, 3, W], ['frame', -8, 0.12, 0]],
   guest: [['bed', -10.3, -1.45, S], ['bed', -7.1, -1.45, S], ['drawer', -8.7, -0.5, S], ['round', -8.7, -4.2, 0], ['table', -8, -6.5, 0], ['chair', -9.2, -6.5, W], ['chair', -6.8, -6.5, E], ['shelf', -4.42, -2.6, E], ['hooks', -4.12, -3.9, E], ['plant', -11.3, -7.2, 0], ['curtain', -12, -4, W], ['clock', -8.7, -0.12, S]],
   office: [['carpet', 8.8, 3, 0], ['desk', 9.4, 3, W], ['chair', 10.4, 3, E], ['worldmap', 7.0, 0.12, 0], ['shelf', 11.62, 5.2, E], ['shelf', 11.62, 0.95, E], ['chair', 7.7, 2.3, W], ['chair', 7.7, 3.7, W], ['sofa', 5.0, 6.0, W], ['scope', 7.4, 7.0, 0], ['globe', 10.3, 7.0, 0], ['drawer', 9.6, 0.5, 0], ['tree', 4.75, 7.3, 0], ['lamp', 4.6, 4.5, 0], ['frame2', 9.6, 0.12, 0]],
   play: [['rug', 8, -4, 0], ['teepee', 10.6, -6.4, -0.8], ['plush', 5.3, -1.2, 2.4], ['blocks', 8.1, -2.2, 0.3], ['toad', 6.4, -4.4, W], ['toad', 9.6, -3.6, E], ['shroom', 11.1, -1.0, S], ['nap', 7.4, -5.8, 0], ['nap', 6.2, -6.6, 0], ['shelf', 9.2, -0.42, S], ['drawer', 7.0, -0.5, S], ['frame', 7.0, -0.12, S], ['plant', 4.7, -7.35, 0], ['curtain', 12, -4, E]],

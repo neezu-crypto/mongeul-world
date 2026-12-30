@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=224'; import * as nat from './natsound.js?v=224'; import { createRoofRain } from './roofrain.js?v=224';
+import * as rec from './cooksound.js?v=225'; import * as nat from './natsound.js?v=225'; import { createRoofRain } from './roofrain.js?v=225';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, deckAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -322,6 +322,19 @@ export function scrape(v, kind = '') { if (!ctx || mode === 2 || v < 0.6) return
 /** 가방이 가득 찼거나 지금은 할 수 없을 때: 나지막이 두 번 톡톡 */
 let noAt = -1e9;
 export function nope() { if (!ctx || mode === 2 || performance.now() - noAt < 700) return; noAt = uiAt = performance.now(); const at = ctx.currentTime; for (const [d, f] of [[0, 330], [0.1, 262]]) tone(f, at + d, 0.13, 0.065, { type: 'triangle', to: f * 0.86, attack: 0.003, send: 0.08 }); }
+/** 캐릭터 꾸미기. open 서랍 열기 · hair 빗질 · face 톡톡 · cloth 옷 갈아입기 · trinket 소품 · dye 물감 콕 · dice 무작위 · keep 담기 · done 다 입음 */
+export function dress(kind) {
+  if (!ctx || mode === 2) return; uiAt = performance.now(); const at = ctx.currentTime, glint = (m, d, v, long = 0.7) => tone(hz(m), at + d, long, v, { attack: 0.005, send: 0.5 });
+  if (kind === 'open') { nat.shot('latch', nature, 0.45, { rate: 1.25 }); puff(at + 0.05, 0.28, 0.1, 620, 'bandpass'); glint(84, 0.16, 0.024); }
+  else if (kind === 'hair') { for (let i = 0; i < 2; i += 1) puff(at + i * 0.17, 0.16, 0.2, R(2500, 3100), 'bandpass'); glint(88, 0.2, 0.02, 0.4); }
+  else if (kind === 'face') { for (const d of [0, 0.09]) { puff(at + d, 0.05, 0.28, 1250, 'bandpass'); tone(R(500, 560), at + d, 0.05, 0.06, { type: 'triangle', attack: 0.002 }); } glint(91, 0.14, 0.014, 0.4); }
+  else if (kind === 'cloth') { puff(at, 0.2, 0.2, 760); puff(at + 0.12, 0.2, 0.15, 1150); }
+  else if (kind === 'trinket') { puff(at, 0.04, 0.12, 2600, 'bandpass'); glint(91, 0.02, 0.026); glint(96, 0.08, 0.018); }
+  else if (kind === 'dye') { tone(R(420, 470), at, 0.1, 0.075, { type: 'triangle', to: 760, attack: 0.004, send: 0.2 }); puff(at + 0.02, 0.06, 0.07, 1500, 'bandpass'); }
+  else if (kind === 'dice') { for (let i = 0; i < 6; i += 1) { puff(at + i * 0.055, 0.03, 0.3 - i * 0.03, R(1500, 2300), 'bandpass'); tone(hz([72, 76, 79, 77, 81, 84][i]), at + i * 0.055, 0.12, 0.045, { type: 'triangle', attack: 0.002, send: 0.25 }); } }
+  else if (kind === 'keep') { nat.shot('latch', nature, 0.5, { rate: 1.05 }); glint(79, 0.08, 0.03); glint(84, 0.18, 0.026); }
+  else { nat.shot('zip', nature, 0.8); puff(at + 0.05, 0.3, 0.14, 700); [77, 81, 84, 89].forEach((m, i) => glint(m, 0.2 + i * 0.09, 0.032, 1.1)); }
+}
 /** 최대 속도 손잡이: 걸쇠가 딸깍, 빠를수록 높은 음. n 몇 단(0~3) */
 export function gear(n = 0) { if (!ctx || mode === 2) return; const at = ctx.currentTime, f = [294, 349, 440, 523][n] || 294; nat.shot('latch', nature, 0.5, { rate: 1.15 + n * 0.08 }); puff(at, 0.04, 0.1, 2100, 'bandpass'); tone(f, at + 0.06, 0.2, 0.055, { type: 'triangle', attack: 0.004, send: 0.2 }); }
 /** 하늘이 바뀌는 순간. snow 첫눈송이 · white 눈이 그침 · bow 무지개 · rain 첫 빗방울 */

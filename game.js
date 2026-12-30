@@ -1,63 +1,63 @@
-import { busy } from './opening.js?v=224';
-import { LOCAL } from './where.js?v=224';
+import { busy } from './opening.js?v=225';
+import { LOCAL } from './where.js?v=225';
 import * as THREE from './vendor/three.module.min.js';
-import { season } from './season.js?v=224';
-import { createSky, createWater, BEAM } from './sky-water.js?v=224';
-import * as sound from './sound.js?v=224';
-import { createPause, settings } from './pause.js?v=224';
-import { FISH, LETTERS, findPiers, pierHeight, buildPiers, createFishing } from './fishing.js?v=224';
-import { createBot } from './claude-play.js?v=224';
-import { createHouse } from './house.js?v=224';
-import { createTent, SHELF } from './tent.js?v=224'; import { createTentSkins } from './tentskin.js?v=224';
-import { createClouds } from './clouds.js?v=224';
-import { createSkyGaze } from './skygaze.js?v=224';
-import { createCook, kindOf } from './cook.js?v=224';
-import { createMongsil, WILD } from './mongsil.js?v=224';
-import { createGarden, inGarden, SPOT as GARDEN, BLOOMS, SEEDS } from './garden.js?v=224';
-import { createWood, MATS, MADE, woodPic } from './wood.js?v=224';
-import { createDiary } from './diary.js?v=224';
-import { createMelody } from './melody.js?v=224';
-import { createSeek } from './seek.js?v=224';
-import { createToys } from './toys.js?v=224';
-import { createRare, RARES, rarePic, rareCanvas } from './rare.js?v=224';
-import { createIce, findLakes } from './ice.js?v=224';
-import { createRoad, ROAD_PARS, ROAD_FRAG } from './road.js?v=224'; import { createLands, PATHS } from './lands.js?v=224'; import { remapStore } from './remap.js?v=224'; import { createSights } from './sights.js?v=224';
-import { createWeather } from './weather.js?v=224';
-import { createCraft } from './craft.js?v=224';
-import { picture as woodArt } from './woodart.js?v=224';
-import { createBoat } from './boat.js?v=224';
-import { createBike } from './bike.js?v=224';
-import { createSled } from './sled.js?v=224';
-import { createSwim } from './swim.js?v=224'; import { createWet } from './wet.js?v=224'; import { hull, bump, BASKET, LINER, ROWER } from './hull.js?v=224';
-import { playing } from './count.js?v=224'; import { createGlide } from './glide.js?v=224'; import { createParkour } from './parkour.js?v=224'; import { createRails } from './rails.js?v=224';
-import { createStamps } from './stamps.js?v=224'; import { createRace } from './race.js?v=224'; import { createBattle } from './battle.js?v=224'; import { drawCharm } from './dolls.js?v=224';
-import { createSnowplay } from './snowplay.js?v=224';
-import { createShip } from './ship.js?v=224';
-import { createPads, padded } from './pads.js?v=224';
-import { createBalloon } from './balloon.js?v=224'; import { createGondola } from './gondola.js?v=224';
-import { createCrash } from './crash.js?v=224'; import { BRACE, ELASTIC, MASS, STEP, RAIL, bounce, clears, crash, flung, opens, pour } from './laws.js?v=224';
-import { createTops } from './tops.js?v=224';
-import { createSplash } from './splash.js?v=224';
-import { DOCKS, onDock, ropeTree, seaEdge, seaClamp, MID, HALF, ISLES, VOLC, isleAt, SNOW, bridgeY, coldAt, onLake, onGate, onPad, spotted, BRIDGES, MILL, VIEW, SIGNS, STAMPS, RACE, GLIDE } from './shared.js?v=224';
-import { COLD_GLSL, createIsles } from './isles.js?v=224';
-import { createRegions } from './region.js?v=224';
-import { SNOW_ITEMS, snowSpots, paintSnow, pushIgloo, igloo, onLane } from './snowisle.js?v=224';
-import { VOLC_ITEMS, volcanoSpots, paintVolcano } from './volcano.js?v=224';
-import { buoyLine, createBuoys } from './buoy.js?v=224';
-import { createNet } from './net.js?v=224';
-import { createGhost } from './ghost.js?v=224';
-import { createLakeBed, seaDepth } from './depths.js?v=224';
-import { POSE, REGROW } from './shared.js?v=224'; import { SEA } from './seafight.js?v=224';
-import { createDesk } from './desk.js?v=224';
-import { testServer } from './login.js?v=224'; import { createAccount } from './account.js?v=224';
-import { createTower } from './tower.js?v=224';
-import { createManor, razed as manorRazed } from './manor.js?v=224';
-import { createMaze, cleared, inMaze } from './maze.js?v=224';
-import { createMarks } from './marks.js?v=224';
-import { createTrampoline } from './trampoline.js?v=224';
+import { season } from './season.js?v=225';
+import { createSky, createWater, BEAM } from './sky-water.js?v=225';
+import * as sound from './sound.js?v=225';
+import { createPause, settings } from './pause.js?v=225';
+import { FISH, LETTERS, findPiers, pierHeight, buildPiers, createFishing } from './fishing.js?v=225';
+import { createBot } from './claude-play.js?v=225';
+import { createHouse } from './house.js?v=225';
+import { createTent, SHELF } from './tent.js?v=225'; import { createTentSkins } from './tentskin.js?v=225';
+import { createClouds } from './clouds.js?v=225';
+import { createSkyGaze } from './skygaze.js?v=225';
+import { createCook, kindOf } from './cook.js?v=225';
+import { createMongsil, WILD } from './mongsil.js?v=225';
+import { createGarden, inGarden, SPOT as GARDEN, BLOOMS, SEEDS } from './garden.js?v=225';
+import { createWood, MATS, MADE, woodPic } from './wood.js?v=225';
+import { createDiary } from './diary.js?v=225';
+import { createMelody } from './melody.js?v=225';
+import { createSeek } from './seek.js?v=225';
+import { createToys } from './toys.js?v=225';
+import { createRare, RARES, rarePic, rareCanvas } from './rare.js?v=225';
+import { createIce, findLakes } from './ice.js?v=225';
+import { createRoad, ROAD_PARS, ROAD_FRAG } from './road.js?v=225'; import { createLands, PATHS } from './lands.js?v=225'; import { remapStore } from './remap.js?v=225'; import { createSights } from './sights.js?v=225';
+import { createWeather } from './weather.js?v=225';
+import { createCraft } from './craft.js?v=225';
+import { picture as woodArt } from './woodart.js?v=225';
+import { createBoat } from './boat.js?v=225';
+import { createBike } from './bike.js?v=225';
+import { createSled } from './sled.js?v=225';
+import { createSwim } from './swim.js?v=225'; import { createWet } from './wet.js?v=225'; import { hull, bump, BASKET, LINER, ROWER } from './hull.js?v=225';
+import { playing } from './count.js?v=225'; import { createGlide } from './glide.js?v=225'; import { createParkour } from './parkour.js?v=225'; import { createRails } from './rails.js?v=225';
+import { createStamps } from './stamps.js?v=225'; import { createRace } from './race.js?v=225'; import { createBattle } from './battle.js?v=225'; import { BARE, drawNap, drawPerson, tones } from './person.js?v=225'; import { createDress, readLook } from './dress.js?v=225';
+import { createSnowplay } from './snowplay.js?v=225';
+import { createShip } from './ship.js?v=225';
+import { createPads, padded } from './pads.js?v=225';
+import { createBalloon } from './balloon.js?v=225'; import { createGondola } from './gondola.js?v=225';
+import { createCrash } from './crash.js?v=225'; import { BRACE, ELASTIC, MASS, STEP, RAIL, bounce, clears, crash, flung, opens, pour } from './laws.js?v=225';
+import { createTops } from './tops.js?v=225';
+import { createSplash } from './splash.js?v=225';
+import { DOCKS, onDock, ropeTree, seaEdge, seaClamp, MID, HALF, ISLES, VOLC, isleAt, SNOW, bridgeY, coldAt, onLake, onGate, onPad, spotted, BRIDGES, MILL, VIEW, SIGNS, STAMPS, RACE, GLIDE } from './shared.js?v=225';
+import { COLD_GLSL, createIsles } from './isles.js?v=225';
+import { createRegions } from './region.js?v=225';
+import { SNOW_ITEMS, snowSpots, paintSnow, pushIgloo, igloo, onLane } from './snowisle.js?v=225';
+import { VOLC_ITEMS, volcanoSpots, paintVolcano } from './volcano.js?v=225';
+import { buoyLine, createBuoys } from './buoy.js?v=225';
+import { createNet } from './net.js?v=225';
+import { createGhost } from './ghost.js?v=225';
+import { createLakeBed, seaDepth } from './depths.js?v=225';
+import { POSE, REGROW } from './shared.js?v=225'; import { SEA } from './seafight.js?v=225';
+import { createDesk } from './desk.js?v=225';
+import { testServer } from './login.js?v=225'; import { createAccount } from './account.js?v=225';
+import { createTower } from './tower.js?v=225';
+import { createManor, razed as manorRazed } from './manor.js?v=225';
+import { createMaze, cleared, inMaze } from './maze.js?v=225';
+import { createMarks } from './marks.js?v=225';
+import { createTrampoline } from './trampoline.js?v=225';
 const razed = (x, z, big) => manorRazed(x, z, big) || cleared(x, z, big) || (!big && padded(x, z)) || spotted(x, z, big ? 1.6 : -0.5) || (big && (onPad(x, z, 3.1) /* 착륙장 둘레의 나무와 큰 바위: 바구니와 풍선이 걸린다 */ || ropeTree(x, z, terrainHeight(x, z)) || lands.path(x, z) < 2.6 || Math.hypot(x - VIEW.x - 4, z - VIEW.z) < 13.5 || SIGNS.some((q) => Math.hypot(x - q.x, z - q.z) < 5)));
-import { MULTI, loadSelf, startSaving, download, parse, apply as applySave } from './save.js?v=224';
-import { bus } from './bus.js?v=224';
+import { MULTI, loadSelf, startSaving, download, parse, apply as applySave } from './save.js?v=225';
+import { bus } from './bus.js?v=225';
 
 // ───────── 설정 ─────────
 const WORLD_HALF = 300;
@@ -375,62 +375,11 @@ function daisyTex(petal, core) {
     }
   });
 }
-//  주인공: 앞모습·뒷모습·앉은 뒷모습
-function playerTex(kind, cape = '#8fc9bd', doll = -1) {
-  return makeTexture(256, 384, (ctx, w, h) => {
-    const line = 'rgba(110,72,52,.55)', skin = '#fde3cb', hair = '#8a5f47', sit = kind === 'sit', back = !['front', 'armsf', 'swimf', 'floatf'].includes(kind), reach = kind === 'hang', wide = kind === 'arms' || kind === 'armsf', crawl = kind === 'swim' || kind === 'swimf', bob = kind === 'float' || kind === 'floatf';
-    const oy = sit ? h * 0.20 : 0; ctx.lineJoin = ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = line;
-    const shape = (fill, d) => { ctx.beginPath(); d(); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); };
-    if (kind === 'roll') { // 몸을 둥글게 말고 구른다. 가운데는 아래에서 0.27
-      const x = w * .5, y = h * .73, r = 84; for (const [a, b] of [[-26, 82], [22, 86]]) shape('#b07a56', () => ctx.ellipse(x + a, y + b - 6, 24, 15, a * 0.01, 0, 7));
-      shape(cape, () => ctx.arc(x, y, r, 0, 7)); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(x - 46, y + 8, 13, 36, .4, 0, 7); ctx.fill();
-      shape('#e7b48a', () => ctx.roundRect(x - 62, y - 26, 62, 66, 18)); shape('#d99a70', () => ctx.roundRect(x - 62, y - 26, 62, 26, 13)); drawCharm(ctx, doll, x - 30, y + 26, 17);
-      shape(hair, () => ctx.ellipse(x + 36, y - 30, 44, 42, 0, 0, 7)); shape('#fff0cf', () => ctx.roundRect(x + 8, y + 4, 58, 20, 10)); shape(skin, () => ctx.ellipse(x + 58, y + 34, 15, 13, 0, 0, 7));
-      ctx.save(); ctx.translate(x + 40, y - 52); ctx.rotate(0.42); shape('#f3d48c', () => { ctx.moveTo(-38, 0); ctx.quadraticCurveTo(-34, -44, 0, -46); ctx.quadraticCurveTo(34, -44, 38, 0); }); ctx.fillStyle = '#ef9a94'; ctx.fillRect(-37, -15, 74, 13); shape('#f8dfa2', () => ctx.ellipse(0, 2, 66, 13, 0, 0, 7)); ctx.restore(); return;
-    }
-    const arm = (x0, y0, x1, y1) => { const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); ctx.save(); ctx.translate(x0, y0); ctx.rotate(a); shape(skin, () => ctx.ellipse(l + 6, 0, 13, 12, 0, 0, 7)); shape(cape, () => { ctx.moveTo(0, -13); ctx.lineTo(l, -16); ctx.quadraticCurveTo(l + 7, 0, l, 16); ctx.lineTo(0, 15); }); ctx.restore(); };
-    if (reach) for (const s of [-1, 1]) arm(w * (.5 + s * .11), h * .5, w * (.5 + s * .24), h * .085);
-    if (wide) for (const s of [-1, 1]) arm(w * (.5 + s * .1), h * .53, w * (.5 + s * .42), h * .485);
-    if (crawl) { arm(w * .58, h * .5, w * .8, h * .22); arm(w * .4, h * .53, w * .14, h * .57); } if (bob) for (const s of [-1, 1]) arm(w * (.5 + s * .1), h * .53, w * (.5 + s * .37), h * .575);
-    if (sit) { shape('#7d6a5e', () => ctx.ellipse(w * .30, h * .965, 34, 12, 0, 0, 7)); shape('#7d6a5e', () => ctx.ellipse(w * .70, h * .965, 34, 12, 0, 0, 7)); }
-    else for (const x of [.42, .58]) { shape(skin, () => ctx.rect(w * x - 9, h * .82, 18, h * .1)); shape('#b07a56', () => ctx.ellipse(w * x, h * .955, 19, 15, 0, 0, 7)); }
-    // 망토
-    const by = sit ? h * .97 : h * .87;
-    shape(cape, () => { ctx.moveTo(w * .37, h * .47 + oy); ctx.quadraticCurveTo(w * .22, h * .66 + oy * .6, w * (sit ? .19 : .24), by); ctx.quadraticCurveTo(w * .5, by + 14, w * (sit ? .81 : .76), by); ctx.quadraticCurveTo(w * .78, h * .66 + oy * .6, w * .63, h * .47 + oy); });
-    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(w * .38, h * .66 + oy * .7, 13, 40, .22, 0, 7); ctx.fill();
-    if (back) { // 작은 배낭
-      const y = h * .57 + oy; shape('#e7b48a', () => ctx.roundRect(w * .37, y, w * .26, h * .19, 18)); shape('#d99a70', () => ctx.roundRect(w * .37, y, w * .26, h * .075, 14));
-      ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(w * .5, y + h * .075, 6, 0, 7); ctx.fill(); drawCharm(ctx, doll, w * .66, y + h * .03, 21);
-    } else { ctx.fillStyle = '#fff3d6'; for (const y of [.62, .71]) { ctx.beginPath(); ctx.arc(w * .5, h * y, 5, 0, 7); ctx.fill(); } drawCharm(ctx, doll, w * .69, h * .585, 19); }
-    // 머리
-    const hy = h * .315 + oy;
-    shape(hair, () => ctx.ellipse(w * .5, hy + 6, 62, 60, 0, 0, 7));
-    if (!back) {
-      ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(w * .5, hy + 12, 51, 45, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(w * .5, hy - 20, 54, 24, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#5b4038'; for (const x of [-21, 21]) { ctx.beginPath(); ctx.ellipse(w * .5 + x, hy + 15, 5.5, 8, 0, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#fff'; for (const x of [-19, 23]) { ctx.beginPath(); ctx.arc(w * .5 + x, hy + 11.5, 2.3, 0, 7); ctx.fill(); }
-      ctx.fillStyle = 'rgba(247,150,140,.5)'; for (const x of [-34, 34]) { ctx.beginPath(); ctx.ellipse(w * .5 + x, hy + 28, 9, 6, 0, 0, 7); ctx.fill(); }
-      ctx.strokeStyle = '#a4604f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w * .5, hy + 25, 6, .3, Math.PI - .3); ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = line;
-    }
-    // 목도리
-    shape('#fff0cf', () => ctx.roundRect(w * .35, h * .455 + oy, w * .30, 25, 12));
-    // 밀짚모자
-    shape('#f3d48c', () => { ctx.moveTo(w * .30, hy - 24); ctx.quadraticCurveTo(w * .32, hy - 82, w * .5, hy - 84); ctx.quadraticCurveTo(w * .68, hy - 82, w * .70, hy - 24); });
-    ctx.fillStyle = '#ef9a94'; ctx.beginPath(); ctx.moveTo(w * .30, hy - 27); ctx.quadraticCurveTo(w * .5, hy - 15, w * .70, hy - 27); ctx.lineTo(w * .69, hy - 43); ctx.quadraticCurveTo(w * .5, hy - 31, w * .31, hy - 43); ctx.fill();
-    shape('#f8dfa2', () => ctx.ellipse(w * .5, hy - 20, 92, 17, 0, 0, 7));
-  });
-}
-//  침대에 누운 얼굴: 위의 앞모습과 같은 색·비율에서 모자를 벗고 눈을 감았다. 한 변이 앞모습 그림의 160px에 해당한다
-const NAP = 160 / 384;
-function napTex() {
-  return makeTexture(320, 320, (ctx) => {
-    ctx.scale(2, 2); ctx.translate(80, 74); ctx.lineJoin = ctx.lineCap = 'round'; const hair = '#8a5f47', oval = (f, x, y, a, b) => { ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, 7); ctx.fill(); };
-    oval(hair, 0, 6, 62, 60); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(110,72,52,.55)'; ctx.stroke(); oval('#fde3cb', 0, 12, 51, 45); oval(hair, 0, -20, 54, 24);
-    ctx.lineWidth = 3.4; ctx.strokeStyle = '#5b4038'; for (const x of [-21, 21]) { ctx.beginPath(); ctx.arc(x, 12, 7.5, 0.25, Math.PI - 0.25); ctx.stroke(); }
-    for (const x of [-34, 34]) oval('rgba(247,150,140,.5)', x, 28, 9, 6); ctx.lineWidth = 3; ctx.strokeStyle = '#a4604f'; ctx.beginPath(); ctx.arc(0, 25, 6, 0.3, Math.PI - 0.3); ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,240,215,.28)'; ctx.beginPath(); ctx.arc(-4, 6, 48, -2.3, -1.6); ctx.stroke();
-  });
+//  주인공: 앞모습·뒷모습·앉은 뒷모습·움직임·잠든 얼굴. 그리는 법과 차림은 person.js. look을 주지 않으면 처음 모습(구조대 등)
+//  잠든 얼굴(nap)은 한 변이 앞모습 그림의 200px에 해당한다
+const NAP = 200 / 384;
+function playerTex(kind, cape = '#8fc9bd', doll = -1, look = BARE) {
+  return kind === 'nap' ? makeTexture(400, 400, (c) => { c.scale(2, 2); c.translate(100, 94); drawNap(c, look); }) : makeTexture(256, 384, (c, w, h) => drawPerson(c, w, h, kind, cape, doll, look));
 }
 // ───────── 장애물(나무·바위) 격자 ─────────
 const CELL = 8;
@@ -708,10 +657,12 @@ const fireLight = new THREE.PointLight(0xff9a5c, 0, 20, 1.1); fireLight.position
 const player = { x: 0, z: 8, y: 0, vy: 0, onGround: true, yaw: 0, pitch: -0.15, bob: 0, moving: false };
 bus.ears = player; bus.sound = sound; // 혼자 할 때도 떨어진 곳의 소리(여는 다리 종, 풍차, 지나가는 케이블카)를 거리에 맞게 듣는다
 player.y = terrainHeight(player.x, player.z);
-const playerLook = { front: playerTex('front'), back: playerTex('back'), sit: playerTex('sit'), nap: napTex() };
+const BODY = ['front', 'back', 'sit', 'nap'], playerLook = { body: readLook().now }; for (const k of BODY) playerLook[k] = playerTex(k, undefined, -1, playerLook.body);
 const playerMat = bodyMaterial(playerLook.back);
 //  파쿠르 때만 쓰는 모습은 처음 필요할 때 그린다
-const moveTex = {}, moveLook = (k) => (k === 'sit' ? playerLook.sit : net?.mine(k) || (moveTex[`${k}${stamps?.worn ?? -1}`] ||= playerTex(k, undefined, stamps?.worn ?? -1)));
+const moveTex = {}, moveLook = (k) => (k === 'sit' ? playerLook.sit : net?.mine(k) || (moveTex[k] ||= playerTex(k, undefined, stamps?.worn ?? -1, playerLook.body)));
+//  차림이나 배낭 인형이 바뀌면 내 그림을 모두 다시 그린다. 함께하기에서는 net이 자리 색으로 그려 준다
+function redress() { for (const k in moveTex) { moveTex[k].dispose(); delete moveTex[k]; } if (net?.dressMe()) return; for (const k of BODY) { const old = playerLook[k]; playerLook[k] = playerTex(k, undefined, stamps?.worn ?? -1, playerLook.body); old.dispose(); } }
 const playerMesh = new THREE.InstancedMesh(quad, playerMat, 1);
 playerMesh.frustumCulled = false;
 scene.add(playerMesh);
@@ -812,15 +763,15 @@ let camDist = 5.5, camDistTarget = 5.5, camDistWanted = 5.5;
 let journalOpen = false;
 let bagOpen = false, shelfOpen = false, plotFor = null; // plotFor: 심을 것을 고르는 자리
 let mapOpen = false, cook = null, wood = null, craft = null, wx = null, diary = null, toys = null, seek = null, song = null, house = null, road = null, seatUp = 0, quake = 0; // seatUp: 벤치에 앉은 높이
-const onStage = () => !!(cook?.active || craft?.active), choosing = () => !!(cook?.picking || craft?.picking || diary?.open || house?.picking); // 화면을 덮는 장면, 재료 고르기
+const onStage = () => !!(cook?.active || craft?.active), choosing = () => !!(cook?.picking || craft?.picking || diary?.open || house?.picking || dress?.open); // 화면을 덮는 장면, 재료 고르기
 
 //  켤 때는 로딩 화면(#loading), 메뉴는 Esc로 멈췄을 때만. 그 외에는 짧은 안내만 보인다.
-let deskOpen = false, net = null, stamps = null, race = null, sea = null; // net: 함께하기일 때만
+let dress = null, deskOpen = false, net = null, stamps = null, race = null, sea = null; // net: 함께하기일 때만
 let pausedByEsc = false, pause = null;
 let comeBack = false, comeLate = false, comeAt = 0; // Esc로 창만 닫고 걷기로 돌아가는 중. 이때는 '화면을 누르면' 안내를 띄우지 않는다
 //  창이 열리고 닫힐 때의 소리. 일기장은 제 소리가 따로 있다
 let paneWas = '';
-function paneSound() { const now = bagOpen ? 'bag' : journalOpen ? 'paper' : mapOpen ? 'paper ' : shelfOpen || plotFor || cook?.picking || craft?.picking || house?.picking ? 'menu' : ''; if (now !== paneWas && !onStage()) sound.ui(now.trim() || 'close'); paneWas = now; }
+function paneSound() { const now = bagOpen ? 'bag' : journalOpen ? 'paper' : mapOpen ? 'paper ' : shelfOpen || plotFor || cook?.picking || craft?.picking || house?.picking ? 'menu' : dress?.open ? ' ' : ''; if (now === ' ' || paneWas === ' ') { paneWas = now; return; } /* 꾸미기 창은 제 소리가 있다 */ if (now !== paneWas && !onStage()) sound.ui(now.trim() || 'close'); paneWas = now; }
 function setOverlay() {
   paneSound();
   const idle = !locked && !nameFor && !bot.on && !journalOpen && !bagOpen && !mapOpen && !shelfOpen && !plotFor && !deskOpen && !choosing() && !onStage();
@@ -832,7 +783,7 @@ function setOverlay() {
   $('map').classList.toggle('on', mapOpen);
   $('shelf').classList.toggle('on', shelfOpen);
   $('picker').classList.toggle('on', !!plotFor);
-  $('naming').classList.toggle('on', !!nameFor); $('pot').classList.toggle('on', !!cook?.picking); $('craft').classList.toggle('on', !!craft?.picking); $('diary').classList.toggle('on', !!diary?.open); $('homes').classList.toggle('on', house?.picking === 'plan'); $('furni').classList.toggle('on', house?.picking === 'furni');
+  $('naming').classList.toggle('on', !!nameFor); $('pot').classList.toggle('on', !!cook?.picking); $('craft').classList.toggle('on', !!craft?.picking); $('diary').classList.toggle('on', !!diary?.open); $('homes').classList.toggle('on', house?.picking === 'plan'); $('furni').classList.toggle('on', house?.picking === 'furni'); $('dress').classList.toggle('on', !!dress?.open);
 }
 canvas.addEventListener('click', () => { sound.start(); if (locked && diary?.shooting) { diary.snap(); return; } if (locked && menu) { chooseMenu(); return; } if (locked) { tap(); return; } canvas.requestPointerLock?.()?.catch?.(() => {}); });
 //  클릭 = E, 오른쪽 클릭 = 그만두기(X). E 안내가 떠 있거나 무언가 하는 중일 때만. 빈 땅을 눌러도 아무 창이 뜨지 않고, 흙길 내기는 실수로 끝나지 않게 E로만 마친다
@@ -906,6 +857,7 @@ window.addEventListener('keydown', (e) => {
   if (cook.picking) { if (cook.pickKey(e)) e.preventDefault(); return; }
   if (craft.picking) { if (craft.pickKey(e)) e.preventDefault(); return; }
   if (house.picking) { if (house.pickKey(e)) e.preventDefault(); return; }
+  if (dress.open) { if (dress.key(e)) e.preventDefault(); return; }
   if (diary.open) { if (diary.key(e)) e.preventDefault(); return; }
   if (craft.active && !bot.on) { if (craft.key(e)) { e.preventDefault(); return; } }
   if (cook.active && !bot.on) { if (cook.key(e)) { e.preventDefault(); return; } }
@@ -1350,7 +1302,7 @@ const camp = createTent({
   guest: () => { const m = mongsil.pal; return m && { m, tex: (p) => mongsil.texOf(m, p), emote: mongsil.emote, name: mongsil.nameOf(m) }; },
   photos: () => diary?.hung(), letters: () => fishLog.letters, setGlow(x, y, z) { Object.assign(glowBase[glowBase.length - 1], [x, y, z]); },
   day: { get: () => dayT, set(v) { putDay(v); } }, light: () => indoorLight(), 
-  busyNow() { lastBusy = clock.elapsedTime; }, openShelf: () => toggleShelf(true),
+  busyNow() { lastBusy = clock.elapsedTime; }, openShelf: () => toggleShelf(true), openDress: () => dress.show(0),
   beforeEnter() { if (sitting) setSitting(false); vx = vz = 0; mapOpen = false; setOverlay(); },
   changed: (on) => indoorChanged(on),
 });
@@ -1928,10 +1880,10 @@ wood = createWood({ baseAt: baseHeight,
   day: () => dayT, camYaw: () => camYaw, first: () => view === 'first', onPier: (x, z) => pierHeight(piers, x, z) > -99, tentAt: () => tent.pos, shake: (n) => { quake = n; }, cheer: () => mongsil.cheer(), selfOpts, openMenu: (o) => openMenu({ at: beMe, ok: stay(), ...o }), cook: () => cook.open(), craft: () => craft.open(), homes: () => house.open(), gaze: () => gaze.start(),
   seat(t) { player.x = t.x + Math.sin(player.yaw) * -0.3; player.z = t.z + Math.cos(player.yaw) * -0.3; setSitting(true); if (sitting) { seatUp = 0.48; player.y = groundAt(player.x, player.z) + seatUp; } },
 });
-craft = createCraft({ ...stageKit, met: (k) => journal[k] > 0, auto: () => bot.on, pal: () => mongsil.pal, pose: (c, p) => mongsil.pose(c, p), place: (k) => wood.startPlace(k) });
+craft = createCraft({ ...stageKit, tones: () => tones(playerLook.body, net?.cape ?? '#8fc9bd'), met: (k) => journal[k] > 0, auto: () => bot.on, pal: () => mongsil.pal, pose: (c, p) => mongsil.pose(c, p), place: (k) => wood.startPlace(k) });
 
 // ───────── 집짓기 ─────────
-house = createHouse({ high: (o, x, y, z) => !!tops?.over(o, x, z, y), reshaped: (r) => tops?.forget(r), loose: () => !!net?.loose, signIn() { unlock(); account.signIn(() => location.reload()); }, won: (k) => !!stamps?.won(k), playPiano: () => { if (may('play')) setTimeout(() => openMenu({ ...song.pianoMenu(), at: () => null, ok: () => !!house.rooms.piano })); },
+house = createHouse({ high: (o, x, y, z) => !!tops?.over(o, x, z, y), reshaped: (r) => tops?.forget(r), loose: () => !!net?.loose, signIn() { unlock(); account.signIn(() => location.reload()); }, won: (k) => !!stamps?.won(k), dress: (i) => dress.show(i), playPiano: () => { if (may('play')) setTimeout(() => openMenu({ ...song.pianoMenu(), at: () => null, ok: () => !!house.rooms.piano })); },
   ...stageKit, scene, renderer, camera, shared, makeTexture, flat, shadeMat, glowMat, flameTex, dummy, layFlat, player, pickups, solids, goods: GOODS, looks: playerLook, napSize: NAP, half: WORLD_HALF, waterY: WATER_Y, heightAt: terrainHeight, groundAt, inGarden, keepOut: KEEP, trunks, setVisible: setPickupVisible,
   onRoad: (x, z) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) if (road?.on(x + i * 3.4, z + j * 3.4)) return true; return false; }, tentAt: () => camp.pos, things: () => wood.S.things, stumps: () => wood.stumps(), wild: () => [], days: () => net?.days ?? wood.days(), dist: () => (view === 'third' ? camDistWanted : 0), fov: () => settings.fov, burst: (...a) => wood.burst(...a), shake: (n) => { quake = n; }, cheer: () => mongsil.cheer(), cook: () => cook.open(), day: { get: () => dayT, set(v) { putDay(v); } }, emote: (...a) => mongsil.emote(...a), openMenu: (o) => openMenu(house.rooms.inside ? { at: () => null, ok: () => house.rooms.inside, ...o } : { at: beMe, ok: stay(), ...o }), note: () => diary?.note('home', 1), dark: () => nightAmt, far: () => scene.fog.far,
   farther: (on) => { if (view === 'third') camDistTarget = on ? Math.max(camDistWanted, 8) : camDistWanted; }, guest: () => { const m = mongsil.pal; return m && { m, tex: (p) => mongsil.texOf(m, p), emote: mongsil.emote, name: mongsil.nameOf(m) }; }, skin: (...a) => mongsil.skin(...a), light: indoorLight, busyNow() { lastBusy = clock.elapsedTime; },
@@ -2003,8 +1955,10 @@ KEEP.push(...lift.marks().map((q) => [q.x, q.z, 9, 8]));
 //  산책 도장. 배낭에 매단 인형은 내 그림을 다시 그려 보여 준다
 stamps = createStamps({ folk: () => (net ? [...net.folk.values()].filter((q) => q.x !== undefined) : []), post: (o) => net?.post(o), scene, camera, player, kit: house.kit, makeTexture, heightAt: terrainHeight, addObstacle, dropObstacle, homes: () => house.L, sound, calm: CALM, far: () => scene.fog.far, tint: () => shared.uTint.value, away: () => tent.inside, toast: (...a) => toast(...a),
   open: () => { bagOpen = mapOpen = false; journalOpen = true; unlock(); renderJournal(); setOverlay(); $('journalList').scrollTop = 0; }, party: () => mongsil.emote('heart', player.x, player.y + 1.9, player.z, 5),
-  worn: () => { if (!net?.dressMe()) for (const k of ['front', 'back', 'sit']) { const old = playerLook[k]; playerLook[k] = playerTex(k, undefined, stamps.worn); old.dispose(); } } });
-if (stamps.worn >= 0) for (const k of ['front', 'back', 'sit']) playerLook[k] = playerTex(k, undefined, stamps.worn);
+  worn: () => redress() });
+if (stamps.worn >= 0) redress();
+//  캐릭터 꾸미기: 집의 화장대·옷장, 텐트의 거울 앞에서 연다
+dress = createDress({ ...stageKit, $, cape: () => net?.cape ?? undefined, doll: () => stamps.worn, worn(look) { playerLook.body = [...look]; redress(); if (house.rooms.inside) house.rooms.cheer(); } });
 KEEP.push(...STAMPS.map(({ at: [[x, z]] }) => [x, z, 6, 1.4]), [RACE.x, RACE.z, 8, 4], [...RACE.cps.at(-1), 8, 4]);
 /** 열기구가 넘어야 하는 높이: 바구니와 풍선이 나무, 집, 등대, 대저택, 유람선에 걸리지 않게 */
 const treeGrid = new Map(); for (const q of treeList) { const k = `${Math.floor(q.x / 8)},${Math.floor(q.z / 8)}`; if (!treeGrid.has(k)) treeGrid.set(k, []); treeGrid.get(k).push(q); }
@@ -2159,8 +2113,8 @@ regions = createRegions({ inside: isleAt, scene, camera, shared, heightAt: terra
   color: `{ float eye = distance(cameraPosition, vAt), near = 1.0 - smoothstep(26.0, 60.0, eye); if (near > 0.0) { vec2 p = vAt.xz; float big = gn(p * 0.55), mid = gn(p * 1.9 + 4.0), fine = gn(p * 6.5), ash = smoothstep(0.52, 0.72, big * 0.6 + mid * 0.5); diffuseColor.rgb *= 1.0 + near * ((mid - 0.5) * 0.16 + (fine - 0.5) * 0.13 - ash * 0.10);
     float w = max(length(fwidth(p)) * 2.0, 0.02); for (int i = 0; i < 2; i++) { float k = i == 0 ? 2.7 : 5.3; vec2 q = p * k + float(i) * 3.7 + 0.35 * vec2(mid, fine), c = floor(q); float h = cell(c); if (h > 0.62) { float an = cell(c + 9.0) * 6.283; vec2 f = fract(q) - 0.5 - 0.3 * vec2(cell(c + 3.0) - 0.5, cell(c + 5.0) - 0.5); f = mat2(cos(an), sin(an), -sin(an), cos(an)) * f; float r = 0.07 + 0.13 * cell(c + 7.0), a = atan(f.y, f.x), d = length(f * vec2(1.0, 1.2 + 0.5 * cell(c + 2.0))) * (1.0 + 0.16 * sin(a * 3.0 + h * 40.0) + 0.09 * sin(a * 5.0 + h * 90.0)), e = w * k; diffuseColor.rgb *= 1.0 - near * 0.20 * (1.0 - smoothstep(r, r + 0.07 + e, d)); diffuseColor.rgb *= 1.0 + near * (0.16 + 0.24 * cell(c + 11.0)) * (1.0 - smoothstep(r * 0.7, r * 0.7 + 0.03 + e, d)); } } } }`,
   glow: `gl_FragColor.rgb += vec3(1.0, 0.36, 0.12) * (0.12 + 0.5 * uNight) * exp(-max(0.0, distance(vAt.xz, vec2(${VOLC.x.toFixed(1)}, ${VOLC.z.toFixed(1)})) - ${VOLC.lava.toFixed(1)}) * 0.2) * smoothstep(18.0, 23.5, vAt.y);`,
-  open: () => import('./volcano-look.js?v=224').then((m) => m.openVolcano({ flat, shadeMat, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, breath: isleBreath, ready: isleReady, scene, shared, kit: house.kit, V: isleV, calm: CALM, heightAt: terrainHeight, makeTexture, grassTex, billboardMaterial, quad, dummy, items: VOLC_ITEMS, pic: (k) => islePic[k](), pickups, setVisible: setPickupVisible, far: () => scene.fog.far, pixels: () => renderer.domElement.height / 2 / Math.tan(camera.fov * Math.PI / 360) }, volc)) },
-  { ...ISLES[1], paint: paintSnow(valueNoise), uniforms: {}, white: '0.0', pars: GN, color: `{ float eye = distance(cameraPosition, vAt), near = 1.0 - smoothstep(30.0, 75.0, eye); if (near > 0.0 && vAt.y > 0.2) { vec2 p = vAt.xz; float warp = gn(p * 0.16) * 5.0 + gn(p * 0.5) * 1.4, wave = sin((p.x * 0.55 + p.y * 1.0) * 1.5 + warp * 2.2), soft = gn(p * 1.1), fine = gn(p * 7.0), on = smoothstep(0.35, 0.65, gn(p * 0.11 + 9.0)); diffuseColor.rgb *= 1.0 + near * (0.022 * wave * on + (soft - 0.5) * 0.03 + (fine - 0.5) * 0.02 * (1.0 - smoothstep(8.0, 24.0, eye))) * vec3(1.15, 1.0, 0.8); vec2 c = floor(p * 9.0); diffuseColor.rgb += near * near * step(0.985, cell(c)) * 0.16 * (1.0 - smoothstep(6.0, 16.0, eye)); } }`, open: () => import('./snowisle-look.js?v=224').then((m) => m.openSnow({ pine: pineMap, flat, shadeMat, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, breath: isleBreath, ready: isleReady, scene, shared, camera, kit: house.kit, calm: CALM, heightAt: terrainHeight, makeTexture, billboardMaterial, quad, dummy, flameTex, dot: flyTex, items: SNOW_ITEMS, pic: (k) => islePic[k](), pickups, setVisible: setPickupVisible, night: () => nightAmt, inHut: (q) => !tent.inside && Math.hypot(player.x - q.x, player.z - q.z) < SNOW.R }, frost)) }] });
+  open: () => import('./volcano-look.js?v=225').then((m) => m.openVolcano({ flat, shadeMat, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, breath: isleBreath, ready: isleReady, scene, shared, kit: house.kit, V: isleV, calm: CALM, heightAt: terrainHeight, makeTexture, grassTex, billboardMaterial, quad, dummy, items: VOLC_ITEMS, pic: (k) => islePic[k](), pickups, setVisible: setPickupVisible, far: () => scene.fog.far, pixels: () => renderer.domElement.height / 2 / Math.tan(camera.fov * Math.PI / 360) }, volc)) },
+  { ...ISLES[1], paint: paintSnow(valueNoise), uniforms: {}, white: '0.0', pars: GN, color: `{ float eye = distance(cameraPosition, vAt), near = 1.0 - smoothstep(30.0, 75.0, eye); if (near > 0.0 && vAt.y > 0.2) { vec2 p = vAt.xz; float warp = gn(p * 0.16) * 5.0 + gn(p * 0.5) * 1.4, wave = sin((p.x * 0.55 + p.y * 1.0) * 1.5 + warp * 2.2), soft = gn(p * 1.1), fine = gn(p * 7.0), on = smoothstep(0.35, 0.65, gn(p * 0.11 + 9.0)); diffuseColor.rgb *= 1.0 + near * (0.022 * wave * on + (soft - 0.5) * 0.03 + (fine - 0.5) * 0.02 * (1.0 - smoothstep(8.0, 24.0, eye))) * vec3(1.15, 1.0, 0.8); vec2 c = floor(p * 9.0); diffuseColor.rgb += near * near * step(0.985, cell(c)) * 0.16 * (1.0 - smoothstep(6.0, 16.0, eye)); } }`, open: () => import('./snowisle-look.js?v=225').then((m) => m.openSnow({ pine: pineMap, flat, shadeMat, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, breath: isleBreath, ready: isleReady, scene, shared, camera, kit: house.kit, calm: CALM, heightAt: terrainHeight, makeTexture, billboardMaterial, quad, dummy, flameTex, dot: flyTex, items: SNOW_ITEMS, pic: (k) => islePic[k](), pickups, setVisible: setPickupVisible, night: () => nightAmt, inHut: (q) => !tent.inside && Math.hypot(player.x - q.x, player.z - q.z) < SNOW.R }, frost)) }] });
 //  모형은 여러 장면에 나눠 만들고, 그림 준비(셰이더)도 미리 해 둬서 가까이 갈 때 멈칫하지 않는다
 function isleBreath() { return new Promise((ok) => { requestAnimationFrame(() => ok()); setTimeout(ok, 60); }); }
 async function isleReady(root) { try { await Promise.race([renderer.compileAsync(root, camera, scene), new Promise((ok) => { setTimeout(ok, 3000); })]); } catch (_) { /* 바로 그려도 된다 */ } root.visible = true; }
@@ -2174,7 +2128,7 @@ function isleStep(dt, t) {
 const inSpa = (x, z) => Math.hypot(x - VOLC.spa.x, z - VOLC.spa.z) < VOLC.spa.r - 0.4;
 function bathe() { const q = VOLC.spa, a = Math.atan2(player.z - q.z, player.x - q.x); player.x = q.x + Math.cos(a) * 2.5; player.z = q.z + Math.sin(a) * 2.5; player.y = groundAt(player.x, player.z); player.vy = 0; vx = vz = 0; player.onGround = true; player.yaw = Math.atan2(player.x - q.x, player.z - q.z); setSitting(true); sound.fish('plop'); mongsil.cheer(); toast('♨️ 따뜻한 물에 몸을 담갔어요. 하아…', 3600); }
 Object.assign(PLACES, { '깊은 숲': rare.areas.깊은숲, '소나무 숲': rare.areas.소나무숲 });
-cinema = FILM ? (await import('./cinema.js?v=224')).createCinema({ THREE, player, keys, camera, waterY: WATER_Y, floor: groundAt, fire: FIRE, pal: () => mongsil.pal, palTo(x, z) { const m = mongsil.pal; if (m) { m.x = x; m.z = z; m.y = groundAt(x, z); m.vx = m.vz = 0; } }, setDay(v) { dayT = v; }, sitting: () => sitting, sit: (v) => setSitting(v), start: () => sound.start(), volume: (v) => sound.setVolume(v), get ship() { return ship; }, get lift() { return lift; }, get glide() { return glide; }, get bike() { return bike; }, get sled() { return sled; }, get tower() { return tower; } }) : null;
+cinema = FILM ? (await import('./cinema.js?v=225')).createCinema({ THREE, player, keys, camera, waterY: WATER_Y, floor: groundAt, fire: FIRE, pal: () => mongsil.pal, palTo(x, z) { const m = mongsil.pal; if (m) { m.x = x; m.z = z; m.y = groundAt(x, z); m.vx = m.vz = 0; } }, setDay(v) { dayT = v; }, sitting: () => sitting, sit: (v) => setSitting(v), start: () => sound.start(), volume: (v) => sound.setVolume(v), get ship() { return ship; }, get lift() { return lift; }, get glide() { return glide; }, get bike() { return bike; }, get sled() { return sled; }, get tower() { return tower; } }) : null;
 const bot = createBot({
   player, half: WORLD_HALF, waterY: WATER_Y, groundAt, collide, pickups, goods: GOODS, nearest: nearestPickup, tryPickup, fishing, setSitting, closeLetter,
   garden, places: PLACES, tent, mongsil, gaze, cook, wood, craft, made: MADE, fire: FIRE, scoop,
@@ -2255,7 +2209,7 @@ if (new URL(location.href).searchParams.get('multi') === '1') {
   //  남이 치는 피아노: 같은 집 안이면 거리와 층에 따라, 밖이면 벽 너머로 작게
   const pianoFrom = (q, n, len, midi) => { const R = house.rooms, r = q.room, ring = () => (midi ? sound.key(n, n < 60 ? 0.38 : 0.9, len) : sound.piano(n, len)); if (R.home?.fixed && r) { const up = Math.abs((r.y || 0) - R.me.y) > 1.3, d = Math.hypot(r.x - R.me.x, r.z - R.me.z); sound.at((up ? 0.5 : 1) / (1 + d * 0.13), ring); if (!up && !(midi && n < 60)) R.mark('note', 1, r.x, r.y || 0, r.z); } else if (!tent.inside) bus.hear(q.x, q.z, () => sound.at(0.45, ring), 34); };
   spook = createGhost({ player, keys, floor: solidAt, water: WATER_Y, land: landNear, toast, sound });
-  net = createNet({ ghosted: (on) => { spook.set(on); camY = null; }, race: () => race, sea: () => sea, stamps: () => stamps, gate: () => sights.gate, xmas(m) { if (m.t === 'xm' && !m.on) return; season.light(); xmasReady.then((q) => q?.got(m)); }, pianoFrom, changed: () => pause.people(), marks, tramp, warped, sound, may, wood: () => wood, garden, mong: () => mongsil, toys: () => toys, myTent: () => camp.pos, tents, addObstacle, dropObstacle, stepAt, away: () => tent.inside, tint: () => shared.uTint.value, skin: (...a) => mongsil.skin(...a), size: (c) => mongsil.sizeOf(c), palRatio: mongsil.ratio, palSeat: (id) => { const K = net?.folk.get(id)?.deck, U = air.crew.palOf(id, K) || lift.crew.palOf(id, K); return U || (K && sea.crew.has(id) ? sea.crew.palOf(id, K) : K ? ship.crew.palOf(K) : boat.crew.palOf(id) || bike.crew.palOf(id) || sled.crew.palOf(id) || glide.crew.palOf(id)); }, scene, player, toast, calm: CALM, camera, playerTex, bodyMaterial, billboardMaterial, quad, flat, shadeMat, groundAt, tall: (x, z) => Math.hypot(x - tower.x, z - tower.z) < 7, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, doll: () => stamps?.worn ?? -1, wear: (front, back, sit) => Object.assign(playerLook, { front, back, sit }), house: house.net, road, wx, desk, bike: () => bike, sled: () => sled, glide: () => glide, snowplay: () => snowplay, boat: () => boat, ship: () => ship, air: () => air, lift: () => lift, fishing, pick: netPick, fishName: (k) => (k === 'letter' ? '유리병 편지' : FISH[k]?.name), waterY: WATER_Y, camYaw: () => camYaw, bye: (why, text) => { if (deskOpen) showDesk(false); if (menu) closeMenu(); bagOpen = journalOpen = mapOpen = false; $('joinForm').hidden = false; unlock(); keys.clear(); setOverlay(); $('netSay').textContent = text; $('netName').focus({ preventScroll: true }); if (why === 'name') $('netName').select(); } }); house.net.link(net.post); road.link(net.post);
+  net = createNet({ ghosted: (on) => { spook.set(on); camY = null; }, race: () => race, sea: () => sea, stamps: () => stamps, gate: () => sights.gate, xmas(m) { if (m.t === 'xm' && !m.on) return; season.light(); xmasReady.then((q) => q?.got(m)); }, pianoFrom, changed: () => pause.people(), marks, tramp, warped, sound, may, wood: () => wood, garden, mong: () => mongsil, toys: () => toys, myTent: () => camp.pos, tents, addObstacle, dropObstacle, stepAt, away: () => tent.inside, tint: () => shared.uTint.value, skin: (...a) => mongsil.skin(...a), size: (c) => mongsil.sizeOf(c), palRatio: mongsil.ratio, palSeat: (id) => { const K = net?.folk.get(id)?.deck, U = air.crew.palOf(id, K) || lift.crew.palOf(id, K); return U || (K && sea.crew.has(id) ? sea.crew.palOf(id, K) : K ? ship.crew.palOf(K) : boat.crew.palOf(id) || bike.crew.palOf(id) || sled.crew.palOf(id) || glide.crew.palOf(id)); }, scene, player, toast, calm: CALM, camera, playerTex, bodyMaterial, billboardMaterial, quad, flat, shadeMat, groundAt, tall: (x, z) => Math.hypot(x - tower.x, z - tower.z) < 7, layFlat: (...a) => { layFlat(...a); return dummy.matrix; }, doll: () => stamps?.worn ?? -1, body: () => playerLook.body, wear: (o) => Object.assign(playerLook, o), house: house.net, road, wx, desk, bike: () => bike, sled: () => sled, glide: () => glide, snowplay: () => snowplay, boat: () => boat, ship: () => ship, air: () => air, lift: () => lift, fishing, pick: netPick, fishName: (k) => (k === 'letter' ? '유리병 편지' : FISH[k]?.name), waterY: WATER_Y, camYaw: () => camYaw, bye: (why, text) => { if (deskOpen) showDesk(false); if (menu) closeMenu(); bagOpen = journalOpen = mapOpen = false; $('joinForm').hidden = false; unlock(); keys.clear(); setOverlay(); $('netSay').textContent = text; $('netName').focus({ preventScroll: true }); if (why === 'name') $('netName').select(); } }); house.net.link(net.post); road.link(net.post);
   const f = $('joinForm'), box = $('netName'), say = (t) => { $('netSay').textContent = t; }; try { box.value = localStorage.getItem('fow:net:v1') || ''; } catch (_) { /* 없으면 빈칸 */ }
   for (const el of [f, $('deskWin')]) for (const k of ['click', 'mousedown', 'pointerdown', 'wheel']) el.addEventListener(k, (e) => e.stopPropagation()); for (const k of ['keydown', 'keyup']) f.addEventListener(k, (e) => e.stopPropagation());
   $('deskClose').addEventListener('click', () => showDesk(false));
@@ -2271,7 +2225,7 @@ if (new URL(location.href).searchParams.get('multi') === '1') {
   $('pauseName').hidden = false; $('pauseName').addEventListener('click', () => { try { sessionStorage.setItem('fow:ask', '1'); } catch (_) { /* 저장 불가 */ } location.reload(); });
 }
 //  크리스마스 철: 켜졌을 때 한 번만 불러온다. 철이 아니면 파일도 읽지 않는다
-season.onXmas(() => { import('./xmas.js?v=224').then(({ createXmas }) => { xmas = createXmas({
+season.onXmas(() => { import('./xmas.js?v=225').then(({ createXmas }) => { xmas = createXmas({
   THREE, scene, player, camera, shared, makeTexture, kit: house.kit, toast, sound, calm: CALM, heightAt: terrainHeight, night: () => nightAmt, far: () => shared.uFogFar.value, height: () => renderer.domElement.height, inside: () => !!tent.inside, glowTex: flyTex, pickups, setVisible: setPickupVisible,
   lamps: LANTERNS.slice(0, 5).sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])).map(([x, z]) => [x, terrainHeight(x, z) + 2.36, z]), docks: DOCKS.map((q) => ({ ...q, y: WATER_Y })),
   rail: tower.rail, eaves: manor.eaves, deck: ship.rails, shipBody: ship.root.children[0], block: (x, z, r) => addObstacle(x, z, r), clear: (x, z, r) => clearSpot(x, z, r), keep: (...a) => KEEP.push(a), open: (x, z) => { const c = collide(x, z, 0.5); return c.x === x && c.z === z && !inGarden(x, z); },
@@ -2288,4 +2242,4 @@ function landData() {
   const C = 4, N = WORLD_HALF * 2 / C, b = new Uint8Array(N * N); for (let j = 0; j < N; j += 1) for (let i = 0; i < N; i += 1) { let top = -99; for (let v = -1; v <= 5; v += 1) for (let u = -1; u <= 5; u += 1) { const x = i * C - WORLD_HALF + u, z = j * C - WORLD_HALF + v; top = Math.max(top, baseHeight(x, z), pierHeight(piers, x, z), manor.ground(x, z), sights.ground(x, z), lakeAt(x, z) ? WATER_Y : -99); } b[j * N + i] = top < WATER_Y - 0.6 ? 0 : Math.min(255, Math.max(1, Math.ceil((top + 4) * 5))); }
   let s = ''; for (const v of b) s += String.fromCharCode(v); return { rocks: rocks.filter((q) => !q.cleared && !q.razed).map((q) => `${Math.round(q.x * 10)}:${Math.round(q.z * 10)}:${Math.round(q.s * 5)}`).join(' '), cell: C, half: WORLD_HALF, water: WATER_Y, tower: [tower.x, tower.z], map: btoa(s), spots: pickups.filter((p) => !p.once && !p.isle).map(pickKey).sort().join(' '), trees: treeList.map((q) => `${Math.round(q.x * 10)}:${Math.round(q.z * 10)}:${q.kind}:${q.gone || wood.guarded(q) ? 1 : 0}`).join(' ') };
 }
-if (LOCAL) window.__fow = { get hit() { return hit; }, lakeBed, rawHeight, get dip() { return dip; }, get wet() { return wet; }, tents, playerMat, fire: FIRE, targets: () => targets(), keys, below, get park() { return park; }, get foot() { return foot; }, get vel() { return [vx, vz]; }, sim: (dt) => outdoorStep(dt, clock.elapsedTime), get tops() { return tops; }, get spray() { return spray; }, get dry() { return dry; }, cinema, ease, isleData, get sights() { return sights; }, get stamps() { return stamps; }, get race() { return race; }, get sea() { return sea; }, moved, get regions() { return regions; }, isleV, volc, get xmas() { return xmas; }, season, get bike() { return bike; }, get sled() { return sled; }, get glide() { return glide; }, lakeAt, solidAt, tallAt, get snowplay() { return snowplay; }, frost, landData, get clouds() { return clouds; }, get net() { return net; }, get tower() { return tower; }, get manor() { return manor; }, get maze() { return maze; }, get tramp() { return tramp; }, get marks() { return marks; }, get boat() { return boat; }, get ship() { return ship; }, get air() { return air; }, get lift() { return lift; }, get pads() { return pads; }, get rare() { return rare; }, get buoys() { return buoys; }, get road() { return road; }, get ice() { return ice; }, get vel() { return [vx, vz]; }, bloomSpot, flyMat, motes, house, solids, collide, diary, toys, seek, song, wx, wood, craft, treeList, cook, gaze, get menu() { return menu; }, get focus() { return focus; }, targets, petals, garden, countOf, tent, mongsil, scene, get bag() { return bag; }, addToBag, get dayT() { return dayT; }, renderer, flySeed, player, pickups, ITEMS, tryPickup, sound, near, camera, setDay(h) { dayT = h / 24; }, sit: setSitting, fishing, piers, groundAt, get fishLog() { return fishLog; }, blossomSpots, terrainHeight, get sitting() { return sitting; }, get view() { return view; } };
+if (LOCAL) window.__fow = { get dress() { return dress; }, playerLook, get hit() { return hit; }, lakeBed, rawHeight, get dip() { return dip; }, get wet() { return wet; }, tents, playerMat, fire: FIRE, targets: () => targets(), keys, below, get park() { return park; }, get foot() { return foot; }, get vel() { return [vx, vz]; }, sim: (dt) => outdoorStep(dt, clock.elapsedTime), get tops() { return tops; }, get spray() { return spray; }, get dry() { return dry; }, cinema, ease, isleData, get sights() { return sights; }, get stamps() { return stamps; }, get race() { return race; }, get sea() { return sea; }, moved, get regions() { return regions; }, isleV, volc, get xmas() { return xmas; }, season, get bike() { return bike; }, get sled() { return sled; }, get glide() { return glide; }, lakeAt, solidAt, tallAt, get snowplay() { return snowplay; }, frost, landData, get clouds() { return clouds; }, get net() { return net; }, get tower() { return tower; }, get manor() { return manor; }, get maze() { return maze; }, get tramp() { return tramp; }, get marks() { return marks; }, get boat() { return boat; }, get ship() { return ship; }, get air() { return air; }, get lift() { return lift; }, get pads() { return pads; }, get rare() { return rare; }, get buoys() { return buoys; }, get road() { return road; }, get ice() { return ice; }, get vel() { return [vx, vz]; }, bloomSpot, flyMat, motes, house, solids, collide, diary, toys, seek, song, wx, wood, craft, treeList, cook, gaze, get menu() { return menu; }, get focus() { return focus; }, targets, petals, garden, countOf, tent, mongsil, scene, get bag() { return bag; }, addToBag, get dayT() { return dayT; }, renderer, flySeed, player, pickups, ITEMS, tryPickup, sound, near, camera, setDay(h) { dayT = h / 24; }, sit: setSitting, fishing, piers, groundAt, get fishLog() { return fishLog; }, blossomSpots, terrainHeight, get sitting() { return sitting; }, get view() { return view; } };

@@ -1,7 +1,7 @@
 // 제작대: 만들 것을 고르고, 톱질 → 다듬기 → 뚝딱뚝딱 → 완성을 만화처럼 보여 준다. 1280×800 무대에 그린다.
-import { ART, picture, plank, nail, logShape } from './woodart.js?v=224';
-import { season } from './season.js?v=224';
-import { MATS, MADE, woodPic } from './wood.js?v=224';
+import { ART, picture, plank, nail, logShape } from './woodart.js?v=225';
+import { season } from './season.js?v=225';
+import { MATS, MADE, woodPic } from './wood.js?v=225';
 const W = 1280, H = 800, LINE = '#6b4030', TOP = 520, R = (a = 0, b = 1) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const k = cl((v - a) / (b - a)); return k * k * (3 - 2 * k); }, back = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
 const ORDER = ['bench', 'nest', 'lamp', 'swing', 'chime', 'house', 'boat', 'bike', 'sled', 'paper', 'ocarina', 'axe', 'snowlamp', 'xtree', 'gifts'], STEPS = { saw: [3.4, '쓱싹쓱싹 톱질해요'], plane: [3, '결을 따라 매끈하게 다듬어요'], build: [3.6, '뚝딱뚝딱 짜 맞춰요'], done: [0, ''] };
 
@@ -56,7 +56,7 @@ export function createCraft(g) {
   const planeX = () => { const q = S.stroke % 1; return q < 0.5 ? 400 + 480 * ss(0, 0.5, q) : 880 - 480 * ss(0.5, 1, q); }, hitAt = () => [[560, 300], [720, 260], [600, 210], [690, 170]][Math.max(0, S.hits - 1) % 4];
   const P = (fill, d, w = 8, line = LINE) => { c.beginPath(); d(c); if (fill) { c.fillStyle = fill; c.fill(); } if (w) { c.lineWidth = w; c.strokeStyle = line; c.stroke(); } }, lin = (x0, y0, x1, y1, ...s) => { const q = c.createLinearGradient(x0, y0, x1, y1); s.forEach((v, i) => q.addColorStop(i / (s.length - 1), v)); return q; };
   const shadow = (x, y, a, b, o = 0.22) => { c.fillStyle = `rgba(84,42,24,${o})`; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
-  function mitt(x, y, s = 1, r = 0) { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); P('#8fc9bd', (k) => k.roundRect(30, -30, 1100, 68, 24)); P('#fff0cf', (k) => k.roundRect(24, -36, 34, 80, 14)); P('#fde3cb', (k) => { k.moveTo(34, -30); k.bezierCurveTo(-10, -46, -50, -30, -48, 4); k.bezierCurveTo(-46, 38, 0, 44, 34, 34); k.closePath(); }); P(null, (k) => { k.moveTo(-40, -8); k.quadraticCurveTo(-22, -4, -10, -12); k.moveTo(-42, 12); k.quadraticCurveTo(-24, 16, -10, 8); }, 5); c.restore(); }
+  function mitt(x, y, s = 1, r = 0) { const { skin, sleeve } = g.tones(); c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); P(sleeve, (k) => k.roundRect(30, -30, 1100, 68, 24)); P('#fff0cf', (k) => k.roundRect(24, -36, 34, 80, 14)); P(skin, (k) => { k.moveTo(34, -30); k.bezierCurveTo(-10, -46, -50, -30, -48, 4); k.bezierCurveTo(-46, 38, 0, 44, 34, 34); k.closePath(); }); P(null, (k) => { k.moveTo(-40, -8); k.quadraticCurveTo(-22, -4, -10, -12); k.moveTo(-42, 12); k.quadraticCurveTo(-24, 16, -10, 8); }, 5); c.restore(); }
   function room() {
     c.fillStyle = lin(0, 0, 0, 560, '#ffd9a0', '#ffc98a', '#f2a56a'); c.fillRect(-400, -300, W + 800, H + 600); const q = c.createRadialGradient(640, 300, 40, 640, 300, 640); q.addColorStop(0, 'rgba(255,252,226,.95)'); q.addColorStop(0.5, 'rgba(255,240,190,.45)'); q.addColorStop(1, 'rgba(255,220,160,0)'); c.fillStyle = q; c.fillRect(-400, -300, W + 800, H + 600);
     c.save(); for (const [x, k, s] of [[60, 0, 1.2], [1190, 1, 1.3], [-170, 1, 1.1], [1430, 0, 1.2], [300, 1, 0.7], [985, 0, 0.75]]) { c.fillStyle = '#e0ab78'; c.fillRect(x - 16 * s, 480 - 90 * s, 32 * s, 200); c.fillStyle = ['#d3cd92', '#dfd698'][k]; for (const [a, b, r] of [[0, 210, 110], [-90, 280, 84], [90, 280, 88], [0, 330, 104]]) { c.beginPath(); c.arc(x + a * s, 480 + (b - 480) * s, r * s, 0, 7); c.fill(); } } c.restore();

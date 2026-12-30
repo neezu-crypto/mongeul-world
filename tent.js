@@ -1,8 +1,8 @@
 // 텐트: 마음에 드는 곳에 옮겨 치고, 안에 들어가 자고, 차를 마시고, 모은 것을 장식한다.
 //  실내는 따로 된 작은 장면이다. 창밖은 텐트를 친 자리에서 실제 세계를 내다본 그림이라 하늘·물·반딧불이 그대로 움직인다.
-import { seaEdge } from './shared.js?v=224';
+import { seaEdge } from './shared.js?v=225';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI } from './save.js?v=224';
+import { MULTI } from './save.js?v=225'; import { drawNap, plainLook } from './person.js?v=225';
 const KEY = 'fow:tent:v1';
 export const SHELF = 6;
 const WAKE = { Digit1: ['새벽', 5.6], Digit2: ['한낮', 12], Digit3: ['노을', 17.6], Digit4: ['밤', 21.5] };
@@ -11,6 +11,7 @@ const SPOTS = [
   { id: 'shelf', x: 0, z: -1.75, r: 1.25, text: 'E · 장식장 꾸미기' },
   { id: 'bed', x: 2.05, z: -0.35, r: 1.35, text: 'E · 이불 속에 눕기' },
   { id: 'tea', x: -2.0, z: -0.2, r: 1.35, text: 'E · 따뜻한 차 마시기' },
+  { id: 'dress', x: -2.2, z: 1.35, r: 1.0, text: 'E · 거울 보고 꾸미기' },
   { id: 'door', x: 0, z: 2.35, r: 1.0, text: 'E · 밖으로 나가기' },
 ];
 const TEA = ['차에서 꽃향기가 나요', '손끝부터 따뜻해져요', '한 모금 마시고, 창밖을 봐요', '급할 것 하나도 없어요'];
@@ -74,9 +75,7 @@ export function createTent(g) {
     s('#c99a70', () => ctx.roundRect(16, h * .70, w - 32, h * .24, 20)); s('#fff6e6', () => ctx.roundRect(24, h * .56, w - 48, h * .26, 34));
     s('#fffaf0', () => ctx.roundRect(w * .68, h * .36, w * .27, h * .27, 46)); ctx.fillStyle = 'rgba(243,185,174,.5)'; for (const x of [.74, .81, .88]) { ctx.beginPath(); ctx.arc(w * x, h * .57, 6, 0, 7); ctx.fill(); }
     if (asleep) { // 고개를 이쪽으로 돌리고 잠든 얼굴
-      const x = w * .755, y = h * .39; s('#8a5f47', () => ctx.ellipse(x + 4, y, 70, 64, 0, 0, 7)); ctx.fillStyle = '#fde3cb'; ctx.beginPath(); ctx.ellipse(x - 2, y + 12, 55, 47, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#8a5f47'; ctx.beginPath(); ctx.ellipse(x + 2, y - 24, 58, 25, .06, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#5b4038'; ctx.lineWidth = 5; for (const k of [-24, 20]) { ctx.beginPath(); ctx.arc(x + k, y + 10, 9, .25, Math.PI - .25); ctx.stroke(); }
-      ctx.fillStyle = 'rgba(247,150,140,.55)'; for (const k of [-37, 33]) { ctx.beginPath(); ctx.ellipse(x + k, y + 27, 10, 6, 0, 0, 7); ctx.fill(); } ctx.strokeStyle = '#a4604f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x - 2, y + 28, 6, .3, Math.PI - .3); ctx.stroke(); pen(ctx, 5);
+      ctx.save(); ctx.translate(w * .755, h * .39); ctx.scale(1.09, 1.07); drawNap(ctx, g.looks.body); ctx.restore(); pen(ctx, 5);
     }
     const top = asleep ? .30 : .47;
     const quilt = () => { ctx.moveTo(26, h * .80); ctx.quadraticCurveTo(16, h * (top + .1), w * .14, h * (top + .05)); ctx.quadraticCurveTo(w * .4, h * (top - .04), w * .66, h * (asleep ? .52 : top + .02)); ctx.quadraticCurveTo(w * .73, h * .60, w * .70, h * .82); ctx.quadraticCurveTo(w * .4, h * .87, 26, h * .80); };
@@ -84,7 +83,7 @@ export function createTent(g) {
     const cols = ['#f3b9ae', '#fff1d8', '#a9d3c4', '#f6d48e', '#c9b7e4']; for (let i = 0; i < 8; i += 1) for (let j = 0; j < 5; j += 1) { ctx.fillStyle = cols[(i * 2 + j * 3) % 5]; ctx.fillRect(i * 76 - 10 + j * 5, h * .24 + j * 54, 73, 51); }
     ctx.fillStyle = 'rgba(120,80,90,.10)'; ctx.fillRect(0, h * .70, w, h * .2); ctx.fillStyle = '#fff8ea'; ctx.beginPath(); ctx.ellipse(w * .69, h * .70, 26, h * .24, .05, 0, 7); ctx.fill(); ctx.restore(); pen(ctx, 5); ctx.beginPath(); quilt(); ctx.stroke();
   });
-  const bedPic = [bedTex(false), bedTex(true)];
+  const bedPic = [bedTex(false), bedTex(true)]; let slept = String(g.looks.body);
   const tableTex = makeTexture(448, 320, (ctx, w, h) => {
     const s = pen(ctx, 5); for (const x of [.24, .76]) s('#b28664', () => ctx.roundRect(w * x - 13, h * .62, 26, h * .33, 10)); s('#cf9f74', () => ctx.ellipse(w * .5, h * .66, w * .44, h * .13, 0, 0, 7)); s('#e6c096', () => ctx.ellipse(w * .5, h * .61, w * .44, h * .13, 0, 0, 7));
     ctx.fillStyle = '#fff8ea'; ctx.beginPath(); ctx.ellipse(w * .47, h * .61, w * .27, h * .075, 0, 0, 7); ctx.fill();
@@ -153,6 +152,12 @@ export function createTent(g) {
   card(cabinetTex, 0, 0, -2.55, 0.68, 2.72); shadow(0, -2.4, 3.2, 0.8);
   const bed = card(bedPic[0], 2.25, 0, -1.1, 1.3); shadow(2.25, -1.0, 3.2, 0.9);
   card(tableTex, -2.25, 0, -0.95, 1.12); shadow(-2.25, -0.9, 1.9, 0.7); card(cushionTex, -1.45, 0, -0.42, 0.3); card(plantTex, -1.72, 0, -2.45, 1.05); shadow(-1.72, -2.4, 0.9, 0.4);
+  //  꾸미기 거울: 집이 없는 사람도 텐트에서 머리와 옷을 바꾼다
+  card(makeTexture(256, 384, (ctx, w, h) => {
+    const s = pen(ctx, 5); for (const k of [-1, 1]) s('#c99a70', () => { ctx.moveTo(w / 2 + k * 50, h * .7); ctx.lineTo(w / 2 + k * 84, h * .97); ctx.lineTo(w / 2 + k * 64, h * .97); ctx.lineTo(w / 2 + k * 30, h * .7); });
+    s('#e2b98c', () => ctx.ellipse(w / 2, h * .44, 88, 152, 0, 0, 7)); s('#d8eef4', () => ctx.ellipse(w / 2, h * .44, 70, 133, 0, 0, 7)); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 11; ctx.lineCap = 'round'; for (const [x, y, l] of [[-34, -40, 58], [-12, -46, 34]]) { ctx.beginPath(); ctx.moveTo(w / 2 + x, h * .44 + y + l); ctx.lineTo(w / 2 + x + l * .5, h * .44 + y); ctx.stroke(); }
+    pen(ctx, 5); for (const [a, c] of [[-2.1, '#f3adbd'], [-1.83, '#fffaf0'], [-1.57, '#f6d27a'], [-1.31, '#fffaf0'], [-1.04, '#f3adbd']]) s(c, () => ctx.arc(w / 2 + Math.cos(a) * 82, h * .44 + Math.sin(a) * 146, 13, 0, 7));
+  }), -2.6, 0, 0.82, 1.35); shadow(-2.6, 0.86, 1.1, 0.4);
   const lamp = card(lampPic[1], 0, 2.32, 0.9, 0.95), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xffb866, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); halo.position.set(0, 2.6, 0.95); halo.scale.set(2, 2, 1); room.add(halo);
   const beam = flatMesh(soft, 3.4, 3.4, 0, -0.5, 0.03, { transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }); beam.material = new THREE.MeshBasicMaterial({ map: soft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   const notes = Array.from({ length: 10 }, (_, i) => { const side = i < 5 ? -1 : 1, k = i % 5, m = card(noteTex, side * (1.62 + (k % 3) * 0.36), 1.5 - Math.floor(k / 3) * 0.46 - (k % 3) * 0.13, Z0 + 0.06, 0.4); m.rotation.z = ((i * 37) % 11 - 5) * 0.02; m.visible = false; return m; });
@@ -201,7 +206,7 @@ export function createTent(g) {
   const nearest = () => SPOTS.map((s) => [s, Math.hypot(s.x - me.x, s.z - me.z)]).filter(([s, d]) => d < s.r || (s.id === 'door' && me.z > 1.95)).sort((a, b) => a[1] - b[1])[0]?.[0];
   function press() {
     if (busy || sleep) return; if (doing) { stand(); return; } const s = nearest(); if (!s) return; g.busyNow();
-    if (s.id === 'door') leave(); else if (s.id === 'bed') lie(); else if (s.id === 'tea') tea(); else g.openShelf();
+    if (s.id === 'door') leave(); else if (s.id === 'bed') lie(); else if (s.id === 'tea') tea(); else if (s.id === 'dress') g.openDress(); else g.openShelf();
   }
   const key = (code) => { if (code === 'KeyC' && doing) stand(); return ['KeyC', 'KeyV', 'KeyT', 'Space'].includes(code); };
   /** 지금 자리에서 할 수 있는 일 */
@@ -209,11 +214,11 @@ export function createTent(g) {
     if (!inside || busy || sleep) return null; const lamp = ['🏮', save.lamp ? '등불 끄기' : '등불 켜기', () => { light(); }];
     if (doing === 'bed') return { title: '이불 속', left: true, note: MULTI ? '함께하는 월드의 시간은 모두 같이 흘러요' : '언제까지 잘까요?', opts: [...(MULTI ? [] : Object.entries(WAKE)).map(([code, [name]], i) => [['🌅', '☀️', '🌇', '🌙'][i], `${name}까지 자기`, () => sleepTo(code)]), ['💭', '그냥 누워 있기', () => {}], lamp, ['🧦', '일어나기', stand]] };
     if (doing) return { title: '일어나기', note: '', quick: stand, opts: [] };
-    const s = nearest(), go = s && [{ shelf: '🖼️', bed: '🛏️', tea: '🍵', door: '🌿' }[s.id], s.text.replace('E · ', ''), press], pet = nearPal() && ['💗', '쓰다듬기', petGuest];
+    const s = nearest(), go = s && [{ dress: '🪞', shelf: '🖼️', bed: '🛏️', tea: '🍵', door: '🌿' }[s.id], s.text.replace('E · ', ''), press], pet = nearPal() && ['💗', '쓰다듬기', petGuest];
     if (go && !pet) return { title: go[1], note: '', quick: press, opts: [] }; if (!go && !pet) return { title: '', note: '', quick: lamp[2], opts: [] };
     return { title: g.guest()?.name || '텐트', note: '', opts: [pet, go, lamp].filter(Boolean) };
   }
-  const solid = [[-3.4, -1.45, -9, -0.62], [0.95, 9, -9, -0.75], [-1.5, 1.5, -9, -2.1]]; // x0,x1,z0,z1
+  const solid = [[-3.4, -1.45, -9, -0.62], [0.95, 9, -9, -0.75], [-1.5, 1.5, -9, -2.1], [-3.4, -2.2, 0.6, 1.05]]; // x0,x1,z0,z1
   const open = (x, z) => Math.abs(x) < 3.05 && z > -2.6 && z < 2.7 && !solid.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
   const tmp = new THREE.Color(), warm = new THREE.Color(0xffb066);
   function step(dt, t, mx, mz) {
@@ -230,7 +235,7 @@ export function createTent(g) {
     }
     if (doing === 'tea' && t > teaAt) { toast(TEA[Math.floor(Math.random() * TEA.length)], 4600); teaAt = t + 16; }
     // 주인공
-    const lying = doing === 'bed'; bed.material.map = bedPic[lying ? 1 : 0]; const breath = 1 + Math.sin(t * (sleep ? 1.1 : 1.7)) * (moving ? 0 : 0.01); bed.scale.y = 1.3 * (lying ? breath : 1);
+    const lying = doing === 'bed'; if (lying && slept !== String(g.looks.body)) { slept = String(g.looks.body); bedPic[1].dispose(); bedPic[1] = bedTex(true); } bed.material.map = bedPic[lying ? 1 : 0]; const breath = 1 + Math.sin(t * (sleep ? 1.1 : 1.7)) * (moving ? 0 : 0.01); bed.scale.y = 1.3 * (lying ? breath : 1);
     meMesh.visible = !lying; meShade.visible = !lying; meMesh.material.map = doing === 'tea' ? g.looks.sit : g.looks[me.look]; meMesh.position.set(me.x, (moving ? Math.abs(Math.sin(me.bob)) * 0.05 : 0) + (doing === 'tea' ? 0.13 : 0), me.z); meMesh.scale.set(ME * 2 / 3 * (me.flip < 0 ? -1 : 1), ME * breath, 1); meShade.position.set(me.x, 0.025, me.z - 0.03);
     guestStep(dt, t);
     // 김·등불·창빛

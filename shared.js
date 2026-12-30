@@ -29,7 +29,9 @@ export function cleanHome(d) {
 }
 // ── 역할과 권한. 판정은 서버가 하고, 화면은 이 목록으로 이름만 보여 준다
 /** 계정에 보존하는 개인 기록. 사진(fow:photos)은 크고 사사로워 넣지 않는다 */
-export const CLOUD_KEYS = ['journal', 'bag', 'intro-seen', 'fish', 'tent', 'mongsil', 'garden', 'sky', 'cook', 'wood', 'weather', 'diary', 'toys', 'seek', 'song', 'home', 'home-stock', 'road', 'rare', 'tower', 'boat', 'bike', 'sled', 'snow', 'gift', 'stamps', 'race', 'glide', 'land', 'self'].map((k) => `fow:${k}:v1`);
+export const CLOUD_KEYS = ['journal', 'bag', 'intro-seen', 'fish', 'tent', 'mongsil', 'garden', 'sky', 'cook', 'wood', 'weather', 'diary', 'toys', 'seek', 'song', 'home', 'home-stock', 'road', 'rare', 'tower', 'boat', 'bike', 'sled', 'snow', 'gift', 'stamps', 'race', 'glide', 'land', 'look', 'self'].map((k) => `fow:${k}:v1`);
+/** 캐릭터 차림: 칸마다 고를 수 있는 수(0은 처음 모습). person.js의 SLOTS와 같아야 한다 */
+export const BODY_LOOK = [6, 9, 5, 10, 6, 5, 5, 6, 7, 8, 12, 6, 5, 12, 5, 12, 10, 12, 4, 4, 4, 12, 4, 12], cleanBody = (v) => (Array.isArray(v) && v.length === BODY_LOOK.length && v.every((n, i) => Number.isInteger(n) && n >= 0 && n < BODY_LOOK[i]) ? [...v] : null);
 /** 나무배 꾸밈새: 칸마다 고를 수 있는 수(0 포함). boatdeco.js와 같아야 한다 */
 export const BOAT_LOOK = [8, 5, 3, 3, 4], cleanLook = (v) => (Array.isArray(v) && v.length === BOAT_LOOK.length && v.every((n, i) => Number.isInteger(n) && n >= 0 && n < BOAT_LOOK[i]) ? [...v] : null);
 /** 권한을 나누는 유형. 로그인하지 않은 사람은 역할은 시청자이지만 권한은 따로 정한다 */

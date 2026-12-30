@@ -156,6 +156,15 @@
   #furniList .craftItem img { width: 104px; height: 104px; margin: -6px -4px -6px -10px; }
   #furniTabs .bagBtn { margin: 0; min-height: 0; } .card > #furniList { flex-basis: 47vh; align-content: start; grid-auto-rows: max-content; }
   #furniList .craftItem small { flex-wrap: wrap; gap: 5px; } #furniList .craftItem i { white-space: nowrap; }
+  /* 캐릭터 꾸미기: 왼쪽은 거울, 오른쪽은 고르는 줄 */
+  .card.dressCard { width: 1020px; } .dressBody { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; text-align: left; } .dressMe .acts, .dressCard > .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 4px; } .dressMe .bagBtn, .dressCard > .acts .bagBtn { margin: 0; } .dressMe .acts .bagBtn { font-size: 14px; min-height: 36px; padding: 4px 13px; }
+  .mirror { display: grid; grid-template-columns: 1fr 1fr; background: radial-gradient(circle at 50% 40%, #fffdf6, #fbe9d0); border-radius: 24px; padding: 12px 6px 14px; box-shadow: inset 0 0 0 2px #f0d6b4; } .mirror canvas { width: 100%; height: auto; aspect-ratio: 2 / 3; display: block; transform-origin: 50% 100%; }
+  #dressKeep { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .keepOne { background: #fbeedd; border-radius: 14px; padding: 6px; display: grid; justify-items: center; gap: 4px; } .keepOne canvas { width: 48px; height: 72px; } .keepOne .bagBtn { margin: 0; width: 100%; }
+  #dressList { height: min(430px, calc(100vh - 330px)); min-height: 180px; overflow-y: auto; padding: 4px 6px 20px; margin-top: 6px; } #dressList::-webkit-scrollbar { width: 10px; } #dressList::-webkit-scrollbar-thumb { background: #e3c4a2; border-radius: 10px; border: 2px solid var(--paper); }
+  .card .lookName { margin: 10px 4px 5px; display: flex; gap: 10px; align-items: baseline; line-height: 1.4; } .lookName b { font-weight: 400; font-size: 17px; color: var(--ink); } .lookName span { font-size: 14px; color: #7d5f4f; }
+  .lookSet { display: flex; flex-wrap: wrap; gap: 7px; } .look { font: inherit; padding: 2px; border: 3px solid transparent; border-radius: 16px; background: #fbeedd; cursor: pointer; line-height: 0; } .look canvas { height: 72px; width: auto; display: block; } .look:hover { background: #f8e2c9; } .look.on { border-color: var(--pick); background: #ffe9e2; } .look:focus-visible { outline: 3px solid #b0563f; outline-offset: 1px; }
+  .dyes .look { width: 38px; height: 38px; border-radius: 50%; padding: 0; background: var(--dye, #fffaf1); box-shadow: inset 0 0 0 2px rgba(110,72,52,.35); } .dyes .look.on { border-color: #b0563f; box-shadow: inset 0 0 0 3px #fffaf1; } .dyes .look.none { background: linear-gradient(135deg, #fffaf1 46%, #d98a75 46%, #d98a75 54%, #fffaf1 54%); }
+  @media (max-height: 760px) { .mirror { padding: 8px 40px; } .keepOne { grid-template-columns: 1fr 1fr; padding: 4px; } .keepOne canvas { grid-column: 1 / -1; width: 36px; height: 54px; } .keepOne .bagBtn { padding: 4px 0; font-size: 12px; } .card.dressCard .tell { min-height: 0; margin: 2px 0; } #dressList { height: calc(100vh - 312px); } .card.dressCard h1 { font-size: 23px; margin: 0 0 4px; } }
   .craftItem { font: inherit; color: inherit; background: #fbeedd; border: 2px solid transparent; border-radius: 20px; padding: 12px 14px 12px 104px; min-height: 112px; text-align: left; position: relative; cursor: pointer; } .craftItem img { position: absolute; left: 12px; top: 50%; width: 82px; transform: translateY(-50%); } .craftItem b { display: block; font-weight: 400; font-size: 18px; color: #5d3f31; } .craftItem span { display: block; font-size: 13px; line-height: 1.45; margin: 3px 0 6px; word-break: keep-all; }
   .craftItem small { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; } .craftItem small i { white-space: nowrap; font-style: normal; background: #dcefc6; color: #46643a; border-radius: 999px; padding: 2px 9px; } .craftItem small i.no { background: #f3dcd3; color: #94503f; } .craftItem.short img { opacity: .6; } .craftItem:focus { outline: none; border-color: #ef8f7e; background: #ffe9e2; }
   #beat { position: fixed; width: 74px; height: 74px; margin: -37px 0 0 -37px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 2; } #beat.on { opacity: 1; } #beat i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #fff8e6; box-shadow: 0 0 0 2px rgba(107,64,48,.55), inset 0 0 0 2px rgba(107,64,48,.4); } #beat i.go { inset: calc((1 - var(--r, 2.9)) * 37px); border-width: 4px; border-color: #ffce6b; }
@@ -403,6 +412,22 @@ body.film>*:not(#c):not(#film):not(script){display:none!important}
     <p class="fine"><kbd>방향키</kbd> <kbd>WASD</kbd> 고르기 · <kbd>E</kbd> 자리 잡으러 가기</p>
   </div>
 </div>
+<div id="dress" class="overlay" role="dialog" aria-label="캐릭터 꾸미기">
+  <div class="card wide dressCard">
+    <h1>캐릭터 꾸미기</h1>
+    <div class="dressBody">
+      <div class="dressMe">
+        <div class="mirror"><canvas id="dressFront" width="320" height="480" role="img" aria-label="지금 차림 앞모습"></canvas><canvas id="dressBack" width="320" height="480" role="img" aria-label="지금 차림 뒷모습"></canvas></div>
+        <p class="acts"><button id="dressDice" type="button" class="bagBtn">🎲 무작위 (C)</button><button id="dressBackTo" type="button" class="bagBtn">되돌리기</button><button id="dressBare" type="button" class="bagBtn">처음 모습</button></p>
+        <div id="dressKeep" aria-label="담아 둔 차림"></div>
+      </div>
+      <div class="dressPick"><div id="dressTabs" class="tabs"></div><div id="dressList"></div></div>
+    </div>
+    <p id="dressTell" role="status" class="tell"></p>
+    <p class="acts"><button id="dressClose" type="button" class="bagBtn main">다 됐어요 (E)</button></p>
+    <p class="fine"><kbd>방향키</kbd> <kbd>WASD</kbd> 고르기 · <kbd>Q</kbd> <kbd>R</kbd> 종류 바꾸기 · 고르는 대로 입고, 닫으면 저장돼요</p>
+  </div>
+</div>
 <div id="furni" class="overlay">
   <div class="card wide">
     <h1>집 꾸미기</h1>
@@ -469,6 +494,6 @@ body.film>*:not(#c):not(#film):not(script){display:none!important}
   </div>
 </div>
 
-<script type="module" src="start.js?v=224"></script>
+<script type="module" src="start.js?v=225"></script>
 </body>
 </html>

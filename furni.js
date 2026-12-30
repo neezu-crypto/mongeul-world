@@ -1,6 +1,6 @@
 // 집 안 가구와 앞마당 장식의 모양. 가구는 +z가 앞, 바닥이 y=0. half: 바닥을 차지하는 절반 크기
 import * as THREE from './vendor/three.module.min.js';
-import { slab, arch } from './housekit.js?v=224';
+import { slab, arch } from './housekit.js?v=225';
 const PI = Math.PI, WOOD = 0xe0b182, DARK = 0xc48f62, V2 = (a) => a.map((q) => new THREE.Vector2(...q));
 const ball = (b, x, y, z, sx, sy, sz, color, line = true) => b.put(0, 'plain', new THREE.SphereGeometry(1, 16, 10), { at: [x, y, z], scale: [sx, sy, sz], color, line });
 const cyl = (b, x, y, z, r0, r1, h, color, tex = 'plain', n = 22) => b.put(0, tex, new THREE.CylinderGeometry(r0, r1, h, n), { at: [x, y + h / 2, z], color });
@@ -98,9 +98,11 @@ export const YARD = {
   fence: { name: '하얀 울타리', icon: '🤍', cost: { log: 6 }, lines: (P) => { const x = P.foot[0] + 0.75, z0 = 1.2, z1 = P.door[1] + 2.75, d = P.door[0]; return [[-x, z0, -x, z1], [x, z0, x, z1], [-x, z1, d - 1.15, z1], [d + 1.15, z1, x, z1]]; }, build(b, P, g) { for (const [x0, z0, x1, z1] of this.lines(P)) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.33), ry = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i <= n; i += 1) { const k = i / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; picket(b, x, z, ry, g(x, z)); if (i < n) { const q = (i + 1) / n, X = x0 + (x1 - x0) * q, Z = z0 + (z1 - z0) * q; for (const e of [0.18, 0.46]) b.log(0, [x, g(x, z) + e, z], [X, g(X, Z) + e, Z], 0.035, { color: 0xf2e4d0, ends: false, n: 6 }); } } } } },
   lights: { name: '등불 길', icon: '🏮', cost: { log: 2, stone: 2 }, spots: (P) => [[-1, 0.9], [1, 0.9], [-1, 2.35], [1, 2.35]].map(([s, q]) => [P.door[0] + s * 0.95 * (q < 1 ? 1.35 : 1), P.door[1] + q + 0.75]), build(b, P, g) { for (const [x, z] of this.spots(P)) { const y = g(x, z); cyl(b, x, y - 0.15, z, 0.17, 0.2, 0.24, 0xe6ddd2, 'stone', 10); b.log(0, [x, y, z], [x, y + 0.5, z], 0.05, { color: DARK }); b.put(0, 'pane', new THREE.CylinderGeometry(0.1, 0.1, 0.2, 12), { at: [x, y + 0.6, z] }); b.put(0, 'plain', new THREE.ConeGeometry(0.19, 0.16, 12), { at: [x, y + 0.78, z], color: 0xe9705f }); } } },
 };
-/** 이불 속에 누운 모습: 베개 위 머리와 볼록한 이불 */
-export function sleeper(b) { //  얼굴은 플레이어 그림(looks.nap)을 housein.js가 베개 위에 놓는다. 여기는 몸을 덮은 이불과 벗어 둔 밀짚모자
-  const hat = [0.4, 0.8, 0.86]; cyl(b, ...hat, 0.23, 0.23, 0.022, 0xf8dfa2); cyl(b, hat[0], hat[1] + 0.02, hat[2], 0.128, 0.132, 0.045, 0xef9a94); b.put(0, 'plain', new THREE.SphereGeometry(0.125, 18, 8, 0, 7, 0, PI / 2), { at: [hat[0], hat[1] + 0.062, hat[2]], scale: [1, 0.85, 1], color: 0xf3d48c });
+/** 자는 동안 발치에 벗어 둔 밀짚모자. 처음 모자를 쓴 사람만 */
+export function sleepHat(b) {
+  const hat = [0.4, 0.8, 0.86]; cyl(b, ...hat, 0.23, 0.23, 0.022, 0xf8dfa2); cyl(b, hat[0], hat[1] + 0.02, hat[2], 0.128, 0.132, 0.045, 0xef9a94); b.put(0, 'plain', new THREE.SphereGeometry(0.125, 18, 8, 0, 7, 0, PI / 2), { at: [hat[0], hat[1] + 0.062, hat[2]], scale: [1, 0.85, 1], color: 0xf3d48c }); }
+/** 이불 속에 누운 모습: 볼록한 이불. 얼굴은 플레이어 그림(looks.nap)을 housein.js가 베개 위에 놓는다 */
+export function sleeper(b) {
   //  이불을 새로 얹지 않고, 침대의 조각 이불이 몸을 따라 봉긋해진 겉면만 덧그린다. 가장자리는 원래 이불과 맞닿는다
   const S = (a, c, v) => { const t = Math.min(1, Math.max(0, (v - a) / (c - a))); return t * t * (3 - 2 * t); }, hump = (x, z) => (0.085 + 0.085 * S(-0.45, -0.1, z) - 0.05 * S(0.1, 0.6, z)) * (1 - S(0.72, 1.0, z)) * (1 - S(0.12, 0.5, Math.abs(x)));
   const cloth = (w, d, nx, nz, color, at) => { const g = new THREE.PlaneGeometry(w, d, nx, nz).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i += 1) p.setXYZ(i, ...at(p.getX(i), p.getZ(i))); g.computeVertexNormals(); b.put(0, 'plain', g, { color, line: false }); };
