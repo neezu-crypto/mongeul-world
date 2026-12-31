@@ -1,7 +1,7 @@
 // 캐릭터 꾸미기 창. 집의 화장대·옷장이나 텐트의 거울 앞에서만 연다. 고르는 대로 바로 입고, 닫으면 저장한다
 //  저장(fow:look:v1): { now: 고른 번호 배열, keep: [차림 세 벌] }. 번호만 남기고 그림은 그때그때 그린다
-import { BARE, SLOTS, TABS, drawPerson, lookOr, plainLook, randomLook } from './person.js?v=225';
-import { cleanBody } from './shared.js?v=225';
+import { BARE, SLOTS, TABS, drawPerson, lookOr, plainLook, randomLook } from './person.js?v=226';
+import { cleanBody } from './shared.js?v=226';
 const KEY = 'fow:look:v1', KEEP = 3, HAT = 16, CLOAKS = [0, 4, 5];
 export function readLook() { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { /* 처음 모습 */ } return { now: [...lookOr(s?.now)], keep: Array.from({ length: KEEP }, (_, i) => cleanBody(s?.keep?.[i])) }; }
 /** g: { $, sound, toast, calm, refresh, unlock, relock, cape(), doll(), worn(look) 다 입었을 때 } */
