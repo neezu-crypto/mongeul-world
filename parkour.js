@@ -1,5 +1,5 @@
 // 파쿠르: 앞으로 가며 뛰면 앞에 있는 것의 높이에 맞는 동작이 저절로 나온다. 짚고 넘기 · 매달렸다 오르기 · 벽 차기 · 구르기 · 좁은 곳 걷기
-import { ARM, HOP, STEP, climbTime, kickOf, rise, rolls } from './laws.js?v=227';
+import { ARM, HOP, STEP, climbTime, kickOf, rise, rolls } from './laws.js?v=228';
 const ease = (u) => u * u * (3 - 2 * u), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), RUNS = 5.6 /* 이보다 빠르면 달리는 중 */;
 
 export function createParkour(g) {
@@ -11,12 +11,12 @@ export function createParkour(g) {
 
   /** 나아가는 쪽에서 손이 닿는 끝 { y, ex, ez 매달릴 자리, tx, tz 올라설 자리 } */
   function edge(dx, dz) {
-    const y = player.y, most = y + reach(), roofed = (g.tops.peak(player.x, player.z)?.y ?? -99) > most;
+    const y = player.y, most = y + reach(), roofed = (g.tops.peak(player.x, player.z)?.y ?? -99) > most, lid = g.tops.lid(player.x, player.z, y, dx, dz);
     for (let d = -0.5; d <= 0.95; d += 0.12) {
-      const x = player.x + dx * d, z = player.z + dz * d; let p = g.tops.peak(x, z); if (!p || p.y > most) { const q = g.tops.rails?.near(x, z, most); if (q) p = { y: q.y, grip: true, thin: true }; } /* 위에 발코니가 있어도 아래 난간은 잡는다 */ if (!p || p.y <= y + (p.thin ? 0.02 : STEP) || (p.thin && d < -0.15)) continue; if (p.y > most && roofed) continue; if (p.y > most || !p.grip) return null;
+      const x = player.x + dx * d, z = player.z + dz * d; let p = g.tops.peak(x, z); if (!p || p.y > most) { const q = g.tops.rails?.near(x, z, most), w = g.tops.ledge(x, z, most); if (q && !(w?.y > q.y)) p = { y: q.y, grip: true, thin: true }; else if (w) p = w; } /* 위에 발코니가 있어도 아래 난간은 잡는다 */ if (!p || p.y <= y + (p.thin ? 0.02 : STEP) || (p.thin && d < -0.15)) continue; if (p.y > most && roofed) continue; if (p.y > most || !p.grip || p.y > lid - 0.8) return null;
       for (let s = 0.32; s <= 1.3; s += 0.14) { // 끝에서 조금 들어간 곳 가운데 미끄럽지 않은 자리
         const tx = x + dx * s, tz = z + dz * s, F = at(p.y + 0.4, () => g.below(tx, tz, p.y + 0.4)); if ((p.thin && F.thin) || F.deep || F.ship || F.mong || F.slick || F.e > 0.1 || F.y < p.y - 0.25 || F.y > p.y + 0.6 || !free(tx, tz, F.y + 0.02)) continue;
-        const o = d - 0.34; let ex = player.x + dx * Math.min(0, o), ez = player.z + dz * Math.min(0, o); if (!free(ex, ez, y)) { ex = player.x; ez = player.z; } return { y: F.y, top: p.y, ex, ez, tx, tz, rock: !!p.rock };
+        const o = d - 0.34; let ex = player.x + dx * Math.min(0, o), ez = player.z + dz * Math.min(0, o); if (!free(ex, ez, y)) { ex = player.x; ez = player.z; } return { y: F.y, top: p.y, ex, ez, tx, tz, rock: !!p.rock, ride: F.b?.ride !== undefined ? F.b : null };
       }
       if (p.thin) { const F = at(p.y + 0.4, () => g.below(x, z, p.y + 0.4)); const tx = x + (F.az || 0) * (F.off || 0), tz = z - (F.ax || 0) * (F.off || 0); /* 막 내려선 난간을 다시 잡지 않는다 */ if ((tx - player.x) * dx + (tz - player.z) * dz > 0.02 && F.thin && F.y > p.y - 0.1) return { y: F.y, top: p.y, ex: player.x, ez: player.z, tx, tz, rock: false, thin: true }; }
       return null;
@@ -67,6 +67,8 @@ export function createParkour(g) {
     lean += (turn - lean) * (rollAt > 0 ? 1 : 1 - Math.exp(-dt * 16)); if (!kind) lean = 0; return { kind, turn: lean, squash: squat * 0.13 };
   }
   const real = step; function guarded(dt, o) { const r = real(dt, o); if (act) { act.px = player.x; act.pz = player.z; } return r; }
+  /** 매달린 탈것이 움직인 만큼 함께 옮긴다 */
+  function carry(dx, dy, dz) { if (!act) return; const a = act; a.x += dx; a.z += dz; a.px += dx; a.pz += dz; if (a.k !== 'climb') { a.y += dy; return; } a.y0 += dy; a.y += dy; a.top += dy; a.ex += dx; a.ez += dz; a.tx += dx; a.tz += dz; }
   const drop = () => { act = null; rollAt = kickAt = squat = 0; mode = ''; };
-  return { hoist, edgeFrom, free, step: guarded, land, balance, show, drop, get busy() { return !!act; }, get hush() { return hush; }, set hush(k) { hush = k; }, get lock() { return lock; }, get mode() { return act?.k || (rollAt > 0 ? 'roll' : kickAt > 0 ? 'kick' : ''); }, get kicks() { return kicks; }, debug: { edge, low, wall } };
+  return { carry, get ride() { return act?.ride || null; }, hoist, edgeFrom, free, step: guarded, land, balance, show, drop, get busy() { return !!act; }, get hush() { return hush; }, set hush(k) { hush = k; }, get lock() { return lock; }, get mode() { return act?.k || (rollAt > 0 ? 'roll' : kickAt > 0 ? 'kick' : ''); }, get kicks() { return kicks; }, debug: { edge, low, wall } };
 }

@@ -1,11 +1,11 @@
 // 패러글라이딩: 화산섬 활공장에서 달려 뛰어내려 바람을 타고 난다. 물에 빠지면 구조대가 와서 물가에 내려 준다. 앞이 -z
 import * as THREE from './vendor/three.module.min.js';
-import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=227';
-import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=227';
-import { seaRoute } from './searoute.js?v=227';
-import { MULTI, store } from './save.js?v=227';
-import { bus } from './bus.js?v=227';
-import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=227';
+import { DOCKS, GLIDE, VOLC, seaClamp } from './shared.js?v=228';
+import { WARM, dropAt, fly, moor, rescueAt, rescueLen, rescueTime, warmAt, EYE, RING, wing } from './glider.js?v=228';
+import { seaRoute } from './searoute.js?v=228';
+import { MULTI, store } from './save.js?v=228';
+import { bus } from './bus.js?v=228';
+import { NEAR, SOFT, breeze, drop as dropping, fall, opens } from './laws.js?v=228';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:glide:v1', G = GLIDE, L = G.land, HANG = 5.1;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const hear = (x, z, fn, far) => (bus.ears ? bus.hear(x, z, fn, far) : fn()), FX = -Math.sin(G.dir), FZ = -Math.cos(G.dir), MOORS = DOCKS.map((_, k) => moor(k));
@@ -76,7 +76,7 @@ export function createGlide(g) {
 
   // ───────── 뜨고 내리기 ─────────
   const near = () => !step && Math.hypot(player.x - G.x, player.z - G.z) < 4.2 && Math.abs(player.y - G.y) < 1.6;
-  function take() { if (!near() || g.tied() || !g.may('boat')) return false; q = wing({ x: player.x, z: player.z, y: g.floor(player.x, player.z), dir: G.dir, v: 0 }); step = 'run'; since = air = 0; hoop = got = 0; warmed = false; player.yaw = G.dir; me ||= canopy(HUES[(bus.id ?? 0) % HUES.length] || HUES[0]); me.open = 0; g.boarded(true); post({ a: 'on' }); sound.glide('open'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🪂 ${m.name}도 앞에 매달렸어요! W로 달려서 뛰어내려요` : '🪂 W로 달려서 뛰어내려요 · A·D로 방향', 4600); return true; }
+  function take() { if (!near() || g.tied() || !g.may('boat')) return false; q = wing({ x: player.x, z: player.z, y: g.floor(player.x, player.z), dir: G.dir, v: 0 }); step = 'run'; since = air = 0; hoop = got = 0; warmed = false; player.yaw = G.dir; me ||= canopy(HUES[(bus.id ?? 0) % HUES.length] || HUES[0]); me.open = 0; g.boarded(true); post({ a: 'on' }); loose = null; sound.glide('open'); const m = g.pal(); if (m) { m.act('happy', 1.4); m.emote('heart'); } toast(m ? `🪂 ${m.name}도 앞에 매달렸어요! W로 달려서 뛰어내려요` : '🪂 W로 달려서 뛰어내려요 · A·D로 방향', 4600); return true; }
   function finish() { step = ''; q.v = 0; sound.glideRoll(0); g.boarded(false); }
   function landAt(x, z, quiet) { player.x = x; player.z = z; player.y = g.floor(x, z); player.vy = 0; player.onGround = true; const m = g.pal(); if (m) m.move(player); if (!quiet) lastBump(); }
   // ───────── 바다에서 구조대 부르기: 부르고 기다리는 동안에도 헤엄친다 ─────────
@@ -99,7 +99,7 @@ export function createGlide(g) {
   let taught = false, shutAt = false, flutter = 0, whoosh = false; const leaf = () => { const m = new THREE.InstancedMesh(g.quad, g.billboardMaterial(g.leaf(), { sway: 0 }), 1); m.frustumCulled = false; m.visible = false; m.renderOrder = 3; scene.add(m); return m; };
   let mine = null; const hold = (m, x, y, z, open, t) => { m.visible = open > 0.03 && camFar(x, z) < g.far() + 20; if (!m.visible) return; const k = open * (2 - open), w = 2.15 * (0.12 + 0.88 * k) * (1 + (calm ? 0 : Math.sin(t * 7.3 + x) * 0.02)), h = 1.9 * (0.75 + 0.25 * k); const w0 = 0.27 + (calm ? 0 : Math.sin(t * 1.7 + z * 0.1) * 0.05), cy = g.camYaw(); /* 손에 쥔 자리: 늘 화면의 오른쪽 */ D.position.set(x + Math.cos(cy) * w0, y + 0.98, z - Math.sin(cy) * w0); D.scale.set(w, h, 1); D.updateMatrix(); m.setMatrixAt(0, D.matrix); m.instanceMatrix.needsUpdate = true; };
   /** 떨어지기 시작한다. x·y·z·vx·vy·vz: 지금 자리와 빠르기 */
-  function leap(o) { if (step) return false; { const n = Math.hypot(o.vx || 0, o.vz || 0); const top = o.late ? 15 : 8; if (n > top) { o.vx *= top / n; o.vz *= top / n; } } q = Object.assign(wing({ dir: player.yaw, v: 0 }), dropping({ x: player.x, y: player.y, z: player.z, vy: player.vy, ...o })); step = 'fall'; since = air = 0; warmed = false; whoosh = false; shutAt = false; g.falling(true, q); player.x = q.x; player.z = q.z; player.y = q.y; post({ a: 'jump', y: Math.round(q.y * 10) / 10, ...(o.late ? { k: 1 } : {}) }); return true; }
+  function leap(o) { if (step) return false; { const n = Math.hypot(o.vx || 0, o.vz || 0); const top = o.late ? 15 : 8; if (n > top) { o.vx *= top / n; o.vz *= top / n; } } q = Object.assign(wing({ dir: player.yaw, v: 0 }), dropping({ x: player.x, y: player.y, z: player.z, vy: player.vy, ...o })); step = 'fall'; since = air = 0; warmed = false; whoosh = false; shutAt = false; g.falling(true, q); player.x = q.x; player.z = q.z; player.y = q.y; post({ a: 'jump', y: Math.round(q.y * 10) / 10, ...(o.late && !o.soft ? { k: 1 } : {}) }); return true; }
   const landed = () => { post({ a: 'off' }); step = ''; q.open = 0; sound.glideRoll(0); if (mine) mine.visible = false; };
   function tumble(dt, o) {
     const n = o.len || 1, ix = o.mx / n, iz = o.mz / n, B = g.below(q.x, q.z, q.y, q.lone), deep = B.deep, h = q.y - B.y, e = B.e || 0; air += dt;
@@ -109,15 +109,22 @@ export function createGlide(g) {
     const [x0, z0] = [q.x, q.z]; fall(q, o.len ? ix : 0, o.len ? iz : 0, up, deep, breeze(g.time(), g.hill(q.x, q.z)), dt); q.x = seaClamp(q.x, 2); q.z = seaClamp(q.z, 2);
     const fast = Math.hypot(q.vx, q.vy, q.vz), n2 = Math.max(1, Math.ceil(Math.hypot(q.x - x0, q.z - z0) / 0.3)), tx = q.x - x0, tz = q.z - z0; player.y = q.y; let px = x0, pz = z0; for (let i = 1; i <= n2; i += 1) { player.x = px; player.z = pz; const c = g.step(px + tx / n2, pz + tz / n2, dt / n2); px = c.x; pz = c.z; } if (Math.hypot(px - q.x, pz - q.z) > 1e-3) { const k = dt > 0 ? Math.min(1, 12 * dt) : 0; q.vx += ((px - x0) / Math.max(dt, 1e-3) - q.vx) * k; q.vz += ((pz - z0) / Math.max(dt, 1e-3) - q.vz) * k; } q.x = px; q.z = pz;
     if (Math.hypot(q.vx, q.vz) > 0.4) q.dir = Math.atan2(-q.vx, -q.vz); sound.glideRoll(q.open > 0.5 ? 2.2 + fast * 0.6 : Math.max(0, fast - 2) * 1.05); flutter -= dt; if (q.open > 0.8 && flutter < 0) { flutter = 0.9 + Math.random() * 1.1; sound.parasol('flap'); }
-    if (q.hold > 0) { q.hold -= dt; q.vx = q.vy = q.vz = 0; q.y = Math.max(q.y, g.deckY()); player.x = q.x; player.z = q.z; player.y = q.y; if (g.shipOn()) { step = ''; q.open = 0; if (mine) mine.visible = false; } else if (q.hold <= 0) { q.lone = true; post({ a: 'jump', y: Math.round(q.y * 10) / 10 }); } return; } // 유람선에 내려앉아 자리를 받는 동안
+    if (q.hold > 0) { q.hold -= dt; q.vx = q.vy = q.vz = 0; q.y = Math.max(q.y, g.deckAt(q.x, q.z, q.y)); player.x = q.x; player.z = q.z; player.y = q.y; if (g.shipOn()) { step = ''; q.open = 0; if (mine) mine.visible = false; } else if (q.hold <= 0) { q.lone = true; post({ a: 'jump', y: Math.round(q.y * 10) / 10 }); } return; } // 유람선에 내려앉아 자리를 받는 동안
     const lift = q.open > 0.5 ? warmAt(q.x, q.z, q.y) : 0; if (lift > 1.9 && !warmed) { warmed = true; sound.glide('warm'); toast('♨️ 따뜻한 바람이 우산을 밀어 올려요!', 3800); } if (q.y < VOLC.lavaY + 4 && Math.hypot(q.x - VOLC.x, q.z - VOLC.z) < VOLC.lava + 1.5) { q.y = VOLC.lavaY + 4; q.vy = Math.max(q.vy, 3); q.want = true; }
     const F = g.below(q.x, q.z, Math.max(q.y, q.y - q.vy * dt), q.lone); player.x = q.x; player.z = q.z; player.y = q.y;
     if (q.lone === 'off' && !g.overDeck(q.x, q.z)) q.lone = false; if (F.ship && !q.lone && q.y <= F.y + 0.02 && q.vy <= 0) { sound.glideRoll(0); if (q.open > 0.5) sound.parasol('land'); else sound.jump('down', 1); if (mine) mine.visible = false; post({ a: 'off' }); q.y = F.y; q.hold = 1.6; g.onShip(); if (g.shipOn()) { step = ''; q.open = 0; } return; }
     if (F.deep) { if (q.y <= waterY - 0.05) { const v = -q.vy; sound.glideRoll(0); g.splash(q.x, q.z, { v, vx: q.vx, vz: q.vz, mine: true }); if (mine) mine.visible = false; landed(); player.y = waterY - 0.3; g.toSwim(v, q.vx * 0.5, q.vz * 0.5); toast(v > 8 ? '💦 풍덩! 시원하게 뛰어들었어요' : '💦 첨벙! 헤엄쳐 볼까요', 3200); } return; }
     if (q.y <= F.y + 0.01 && q.vy <= 0) { q.y = F.y; player.y = F.y + 0.004; player.vy = q.vy; player.onGround = false; const soft = q.open > 0.6; landed(); if (soft) sound.parasol('land'); if (g.puddle(q.x, q.z)) g.splash(q.x, q.z, { v: -q.vy, vx: q.vx, vz: q.vz, shallow: true, mine: true }); const m = g.pal(); if (m) m.move(player); g.falling(false, q); }
   }
+  /** 날다가 날개를 놓고 뛰어내린다. 가던 빠르기 그대로 떨어지고, 날개는 혼자 미끄러져 사라진다 */
+  let loose = null; function bail() {
+    if (step !== 'fly' || air < 0.8) return false; const v = q.v, vx = -Math.sin(q.dir) * v, vz = -Math.cos(q.dir) * v, vy = q.vy, hue = me; if (hue) loose = { x: q.x, y: q.y, z: q.z, dir: q.dir, v, w: 0.5, t: 0 };
+    step = ''; sound.glideRoll(0); g.boarded(false); leap({ x: player.x, y: q.y, z: player.z, vx, vz, vy: Math.max(vy, 0) + 3.2, late: 0.35, soft: true }); sound.glide('release'); toast('🪂 날개를 놓고 뛰어내렸어요! 우산은 저절로 펴져요 · Space를 누르고 있으면 접혀요', 4600); return true;
+  }
+  /** 떨어지다가 다른 것(자전거)으로 바꿔 탄다. 떨어지던 빠르기를 돌려준다 */
+  function swap() { if (step !== 'fall' || q.hold > 0) return null; const v = { vx: q.vx, vy: q.vy, vz: q.vz }; landed(); g.falling(false, q); return v; }
   /** 땅에서 날개를 접는다 */
-  function fold() { if (step !== 'run') { if (step === 'fly') toast('내린 뒤에 날개를 접을 수 있어요'); return false; } post({ a: 'off' }); finish(); landAt(q.x, q.z, true); sound.glide('flap'); return true; }
+  function fold() { if (step === 'fly') { bail(); return true; } if (step !== 'run') return false; post({ a: 'off' }); finish(); landAt(q.x, q.z, true); sound.glide('flap'); return true; }
   function touch() {
     const d = Math.hypot(q.x - G.x, q.z - G.z), off = Math.hypot(q.x - L.x, q.z - L.z), flew = air > 2.5; post({ a: 'off' }); finish(); landAt(q.x, q.z); sound.glide('flap'); if (!flew) { toast('🪂 다시 활공장에서 힘껏 달려 봐요'); return; }
     if (d > S.far + 1) { S.far = d; save(); }
@@ -160,7 +167,7 @@ export function createGlide(g) {
   };
   const drop = (c) => { c.view?.free(); if (c.leaf) { scene.remove(c.leaf); c.leaf.material.dispose(); c.leaf.dispose(); } if (c.M) { scene.remove(c.M.m); c.M.m.traverse((o) => o.geometry?.dispose()); } crewOf.delete(c.id); };
   return {
-    call, hangUp: () => hangUp('🛟 구조대를 돌려보냈어요'), tow, get calling() { return calling; }, S, crew, take, fold, quit, move, leap, close: near, get falling() { return step === 'fall'; }, get open() { return step === 'fall' ? q.open : 0; }, get on() { return !!step; }, get step() { return step; }, get sos() { return step === 'sos'; }, get dir() { return q.dir; }, get q() { return q; }, get route() { return sos; }, get aboard() { return !!sos && clock - sos.at > sos.ride; }, get deck() { return q.y; }, get under() { return step === 'sos' ? -99 : step === 'fall' ? g.below(q.x, q.z, q.y).y : g.floor(q.x, q.z); }, get speed() { return q.v; }, rings: { get next() { return hoop; }, at: (i) => hoops[i]?.position.toArray() },
+    bail, swap, call, hangUp: () => hangUp('🛟 구조대를 돌려보냈어요'), tow, get calling() { return calling; }, S, crew, take, fold, quit, move, leap, close: near, get falling() { return step === 'fall'; }, get open() { return step === 'fall' ? q.open : 0; }, get on() { return !!step; }, get step() { return step; }, get sos() { return step === 'sos'; }, get dir() { return q.dir; }, get q() { return q; }, get route() { return sos; }, get aboard() { return !!sos && clock - sos.at > sos.ride; }, get deck() { return q.y; }, get under() { return step === 'sos' ? -99 : step === 'fall' ? g.below(q.x, q.z, q.y).y : g.floor(q.x, q.z); }, get speed() { return q.v; }, rings: { get next() { return hoop; }, at: (i) => hoops[i]?.position.toArray() },
     get dry() { const [x, z] = step === 'sos' && sos ? dropAt(sos.p, sos.k) : 'open' in q ? g.last() : [G.x - FX * 1.5, G.z - FZ * 1.5]; return { x, z }; },
     basket: () => (step === 'fall' ? { x: player.x + Math.cos(player.yaw) * 0.75, y: q.y + 0.25, z: player.z - Math.sin(player.yaw) * 0.75 } : step === 'sos' ? { x: player.x + 0.5, y: q.y + 0.25, z: player.z } : { x: player.x - Math.sin(q.dir) * 0.6, y: q.y + 0.05, z: player.z - Math.cos(q.dir) * 0.6 }),
     note: () => (S.best || S.far ? `${S.best ? `최고 점수 ${S.best}점` : ''}${S.best && S.far ? ' · ' : ''}${S.far ? `가장 멀리 ${Math.round(S.far)}m` : ''}` : ''),
@@ -169,7 +176,7 @@ export function createGlide(g) {
       if (calling) { waiting(); if (calling && sos) sos.view.draw(clock - sos.at, dt, t); }
       if (step === 'sos') { const u = clock - (sos?.at ?? clock); if (sos) { const o = sos.view.draw(u, dt, t); q.x = o.seat[0]; q.y = o.seat[1]; q.z = o.seat[2]; if (o.r.b) q.dir = o.r.b[2]; player.x = q.x; player.z = q.z; player.y = q.y; } else q.y = waterY - 0.62 + (calm ? 0 : Math.sin(t * 1.9 + 1) * 0.06); }
       if (step === 'fall') { mine ||= leaf(); hold(mine, q.x, q.y, q.z, g.camDist() > 1.4 ? q.open : 0, t); }
-      if (me) { const on = step === 'run' || step === 'fly'; if (on) { me.open = Math.min(1, me.open + dt / 1.1); wingAt(me, q.x, q.y, q.z, q.dir, q.w, ss(0, 1, me.open), dt, t); } else me.m.visible = false; }
+      if (me) { const on = step === 'run' || step === 'fly'; if (on) { me.open = Math.min(1, me.open + dt / 1.1); wingAt(me, q.x, q.y, q.z, q.dir, q.w, ss(0, 1, me.open), dt, t); } else if (loose && loose.t < 2.2) { const o = loose; o.t += dt; o.x -= Math.sin(o.dir) * o.v * dt; o.z -= Math.cos(o.dir) * o.v * dt; o.y += (0.8 - o.t * 1.1) * dt; o.dir += o.w * dt; o.v *= Math.exp(-dt * 0.5); wingAt(me, o.x, o.y, o.z, o.dir, 0.8, ss(0, 1, 1 - o.t / 2.2), dt, t); } else { loose = null; me.m.visible = false; } }
       const show = step === 'run' || step === 'fly'; for (let i = 0; i < hoops.length; i += 1) { const m = hoops[i]; m.visible = show && i >= hoop && camFar(m.position.x, m.position.z) < R; if (m.visible) { const next = i === hoop; m.material.color.set(next ? 0xffd36e : 0xfff3d8); m.material.opacity = next ? 0.95 : 0.5; m.scale.setScalar(next && !calm ? 1 + Math.sin(t * 3) * 0.035 : 1); } }
       warm.visible = show && camFar(VOLC.x, VOLC.z) < R + 40; if (warm.visible) warm.material.uniforms.uPx.value = g.pixels();
       for (const c of [...crewOf.values()]) { const f = g.folk(c.id); if (!f || (c.end && performance.now() > c.end)) { drop(c); continue; } if (c.view) { const o = c.view.draw((performance.now() - c.at) / 1000, dt, t); c.seat = o.r.step === 'come' ? null : o.seat; /* 기다리는 동안에는 헤엄치는 자리 그대로 */ } if (f.far) { if (c.M) c.M.m.visible = false; if (c.leaf) c.leaf.visible = false; continue; } if (c.par) { if (c.on && f.x !== undefined) { c.leaf ||= leaf(); if (dt > 0) { c.vy = (c.vy || 0) + (((c.y ?? f.y) - f.y) / dt - (c.vy || 0)) * (1 - Math.exp(-dt * 7)); c.y = f.y; } const h = f.y - g.below(f.x, f.z, f.y).y, was = c.up || 0; c.up = cl(was + (c.vy < 4.6 && h > 0.3 ? dt : -dt) * 4); if (was < 0.5 && c.up >= 0.5) hear(f.x, f.z, () => sound.parasol('open'), 30); hold(c.leaf, f.x, f.y, f.z, c.up, t); } else if (c.leaf) c.leaf.visible = false; if (c.M) c.M.m.visible = false; continue; } if (c.leaf) c.leaf.visible = false;

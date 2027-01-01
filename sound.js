@@ -1,5 +1,5 @@
 // 자연 소리와 잔잔한 음악. 자연·걸음 소리(natsound.js)와 요리 소리(cooksound.js)는 녹음이고, 나머지는 브라우저가 직접 만든다.
-import * as rec from './cooksound.js?v=227'; import * as nat from './natsound.js?v=227'; import { createRoofRain } from './roofrain.js?v=227';
+import * as rec from './cooksound.js?v=228'; import * as nat from './natsound.js?v=228'; import { createRoofRain } from './roofrain.js?v=228';
 const KEY = 'fow:sound:v1';
 export const MODES = ['자연 소리와 음악', '자연 소리만', '소리 끔'];
 let ctx = null, master, nature, music, wet, wind, windF, water, rainG, rainF, rainLow, snowG, noiseBuf, nextPlink = 0, roof = null, wetK = 0, woods = 0, wetAt = -999, wakeV = 0, wakeAt = -9, deckAt = -9, tickV = 0, tickAt = -9, nextGull = 0, nextOwl = 0, nextBoom = 0, wasCoast = false, wasGrove = false, gullAt = -99, owlAt = -99;
@@ -294,6 +294,7 @@ export function glide(kind, n = 1) {
   if (!ctx || mode === 2) return; const at = ctx.currentTime;
   if (kind === 'open') { puff(at, 0.7, 0.13, 700, 'bandpass'); for (let i = 0; i < 4; i += 1) puff(at + 0.25 + i * 0.13, 0.12, 0.1, R(420, 620), 'bandpass'); }
   else if (kind === 'flap') for (let i = 0; i < 3; i += 1) puff(at + i * 0.11, 0.11, 0.12 - i * 0.03, R(460, 700), 'bandpass');
+  else if (kind === 'release') { puff(at, 0.5, 0.2, 1100, 'bandpass'); puff(at + 0.05, 0.35, 0.14, 420); nat.shot('grass', nature, 0.9, { rate: 1.3 }); for (let i = 0; i < 5; i += 1) puff(at + 0.28 + i * 0.16, 0.12, 0.1 - i * 0.016, R(440, 700), 'bandpass'); }
   else if (kind === 'ring') { const f = [784, 880, 988, 1175, 1319][Math.min(4, n - 1)]; tone(f, at, 0.9, 0.06, { attack: 0.004, send: 0.5 }); tone(f * 1.5, at + 0.08, 0.9, 0.04, { attack: 0.004, send: 0.5 }); }
   else if (kind === 'warm') { tone(392, at, 1.1, 0.03, { to: 587, attack: 0.3, send: 0.5 }); puff(at, 1.2, 0.07, 520, 'bandpass'); }
   else if (kind === 'splash') { puff(at, 0.55, 0.26, 900); puff(at + 0.05, 0.8, 0.12, 2400, 'bandpass'); tone(150, at, 0.25, 0.14, { to: 62, attack: 0.005 }); for (let i = 0; i < 5; i += 1) tone(R(520, 900), at + 0.35 + i * 0.12, 0.07, 0.025, { to: R(900, 1300), attack: 0.005 }); }

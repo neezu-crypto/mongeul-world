@@ -1,11 +1,11 @@
 // 케이블카: 역 네 곳과 기둥, 두 가닥 줄, 쉬지 않고 도는 곤돌라. 누구나 타고 어느 역에서나 내린다.
 //  곤돌라의 자리는 ropeway.js가 때만으로 정한다. 함께하기에서는 탄 사람이 있을 때만 돈다. 함께하기에서도 '누가 몇 번에 탔는가'만 주고받는다
 import * as THREE from './vendor/three.module.min.js';
-import { ROPE } from './shared.js?v=227';
-import { PARK, ropeAt, LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=227';
-import { createFilm } from './film.js?v=227';
-import { MULTI } from './save.js?v=227';
-import { bus } from './bus.js?v=227';
+import { ROPE } from './shared.js?v=228';
+import { PARK, ropeAt, LAP, cabAt, inCab, local, nearStop, nextStop, place, points, stepOff } from './ropeway.js?v=228';
+import { createFilm } from './film.js?v=228';
+import { MULTI } from './save.js?v=228';
+import { bus } from './bus.js?v=228';
 const PI = Math.PI, { LANE, HANG, TURN, PLAT, HALF, CABS, SEATS, W, L, stops, posts } = ROPE, LAST = stops.length - 1, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r2 = (v) => Math.round(v * 100) / 100;
 const CREAM = 0xfbf1dc, WOOD = 0xc98f5e, DARK = 0x8b5b40, CORAL = 0xe58474, MINT = 0x8ecdb8, PAINT = [0xe8806f, 0xf4c463, 0x86c5b0, 0xf2a3bb, 0x8fb6e0], SPOTS = [[0, -0.55], [0, 0.55], [-0.42, 0], [0.42, 0]], BENCH = 0.44;
 const from = (k) => (k === 0 ? -TURN + 1 : -PLAT), to = (k) => (k === LAST ? TURN - 1 : PLAT), RAMP = 2.4;
@@ -88,7 +88,7 @@ export function createGondola(g) {
   function drop(k = here()) { const s = k >= 0 ? k : nearStop(player.x, player.z), [x, z] = k >= 0 ? stepOff(pos[cab], k) : place(stops[s], (from(s) + to(s)) / 2, HALF - 0.55); quit(); player.x = x; player.z = z; player.y = stops[s].y; player.vy = 0; player.onGround = true; const m = g.pal(); if (m) m.move(player); }
   function leave() { const k = here(); if (k < 0) return; post({ a: 'off' }); drop(k); sound.lift('door'); toast(`🚡 ${stops[k].name}에 내렸어요`, 2600); }
   const label = () => { const k = here(); return k >= 0 ? `E · 🚡 ${stops[k].name}에 내리기` : g.sitting() ? null : 'E · 🚡 앉기 · 다음 역에서 내리기'; };
-  function menu() { const k = here(); if (k >= 0) return { quick: leave, opts: [] }; const [n, t] = nextStop(cab, phase()); return { title: '🚡 케이블카', note: `다음은 ${stops[n].name} · ${t < 8 ? '곧 도착해요' : `${Math.ceil(t / 5) * 5}초쯤 남았어요`}`, opts: [stopNext ? ['🔕', '내리지 않고 더 타기', () => { stopNext = false; }] : ['🔔', `${stops[n].name}에서 내리기`, () => { stopNext = true; sound.lift('ding'); toast(`🔔 ${stops[n].name}에 닿으면 내려 드릴게요`, 3000); }], ['🌿', '앉아서 풍경 보기', () => g.rest()], ...g.palMenu()] }; }
+  function menu() { const k = here(); if (k >= 0) return { quick: leave, opts: [] }; const [n, t] = nextStop(cab, phase()); return { title: '🚡 케이블카', note: `다음은 ${stops[n].name} · ${t < 8 ? '곧 도착해요' : `${Math.ceil(t / 5) * 5}초쯤 남았어요`}`, opts: [stopNext ? ['🔕', '내리지 않고 더 타기', () => { stopNext = false; }] : ['🔔', `${stops[n].name}에서 내리기`, () => { stopNext = true; sound.lift('ding'); toast(`🔔 ${stops[n].name}에 닿으면 내려 드릴게요`, 3000); }], ['🌿', '앉아서 풍경 보기', () => g.rest()], ROOF, ...g.palMenu()] }; }
   /** 앉을 자리: 가까운 긴 의자. 의자 높이를 돌려준다 */
   function bench() { D.z = (D.z < 0 ? -1 : 1) * L; const L2 = [...crewOf].filter(([id, c]) => c === cab && id !== me).length; D.x = L2 ? cl(D.x || 0.4, -W, W) : D.x * 0.5; sit(); return BENCH; }
   // ───────── 매 장면 ─────────
@@ -112,7 +112,7 @@ export function createGondola(g) {
   // ───────── 발밑과 부딪힘 ─────────
   function ground(x, z) { for (let k = 0; k <= LAST; k += 1) { const s = stops[k]; if (Math.abs(x - s.x) + Math.abs(z - s.z) > 18) continue; const [u, v] = local(s, x, z); if (Math.abs(v) < HALF && u > from(k) && u < to(k)) return s.y; if (Math.abs(v) < 1.15) for (const f of foot[k]) if (f) { const q = (u - f.u) * f.e / RAMP; if (q >= 0 && q <= 1) return s.y + (f.y - s.y) * q; } return -99; } return -99; }
   /** 역을 지나는 낮은 곤돌라는 앞에 선 것을 옆으로 민다 */
-  function push(x, z, rad, mine) { { const h = mine && !on ? ground(x, z) : -99; if (h > -90 && h - player.y > 0.75) { const s = stops[nearStop(x, z)], [u, v] = local(s, x, z); [x, z] = place(s, u, (v < 0 ? -1 : 1) * (HALF + 0.05)); } } for (const s of stops) { if (Math.abs(x - s.x) + Math.abs(z - s.z) > 26) continue; for (const c of pos) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 9) continue; const h = Math.max(heightAt(x, z), ground(x, z)); if (c.y - h > 1.9) continue; const S = Math.sin(c.d), C = Math.cos(c.d), a = dx * C - dz * S, b = dx * S + dz * C, A = 1.06 + rad, B = 1.3 + rad; if (Math.abs(a) >= A || Math.abs(b) >= B) continue; return inCab(c, (a < 0 ? -1 : 1) * A, b); } return [x, z]; } return [x, z]; }
+  function push(x, z, rad, mine) { { const h = mine && !on ? ground(x, z) : -99; if (h > -90 && h - player.y > 0.75) { const s = stops[nearStop(x, z)], [u, v] = local(s, x, z); [x, z] = place(s, u, (v < 0 ? -1 : 1) * (HALF + 0.05)); } } for (const s of stops) { if (Math.abs(x - s.x) + Math.abs(z - s.z) > 26) continue; for (const c of pos) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 9 || (mine && player.y > c.y + 1.85)) continue; const h = Math.max(heightAt(x, z), ground(x, z)); if (c.y - h > 1.9) continue; const S = Math.sin(c.d), C = Math.cos(c.d), a = dx * C - dz * S, b = dx * S + dz * C, A = 1.06 + rad, B = 1.3 + rad; if (Math.abs(a) >= A || Math.abs(b) >= B) continue; return inCab(c, (a < 0 ? -1 : 1) * A, b); } return [x, z]; } return [x, z]; }
   /** 열기구가 넘어야 하는 높이 */
   function tall(x, z) { for (let i = 0; i < LAST; i += 1) { const a = stops[i], b = stops[i + 1], dx = b.x - a.x, dz = b.z - a.z, q = cl(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), -0.02, 1.02); if (Math.hypot(a.x + dx * q - x, a.z + dz * q - z) < 9) return Math.max(...posts.filter((p) => p.leg === i).map((p) => p.y)) + 1.6; } return -99; }
   let again = null; // 끊기거나 새로 고친 사이에 타고 있던 곤돌라 [번호, x, z]
@@ -131,7 +131,16 @@ export function createGondola(g) {
     /** 내 자리를 보낼 때가 되면 그 내용을. 곤돌라의 자리는 보내지 않는다 */
     report(now, f, h) { const s = last ? (now - last.at) / 1000 : 9, still = Math.hypot(...lv) < 0.1, off = last ? Math.hypot(last.x + last.v[0] * Math.min(1, s) - D.x, last.z + last.v[1] * Math.min(1, s) - D.z) : 9; if (last && f === last.f && s < 25 && off < 0.12 && Math.abs(Math.atan2(Math.sin(last.h - h), Math.cos(last.h - h))) < 0.35 && !(still && (last.v[0] || last.v[1]))) return null; const v = still ? [0, 0] : lv.map(r2); last = { at: now, f, h, x: D.x, z: D.z, v }; return { h: r2(h), s: [r2(D.x), r2(D.z), ...v] }; },
   };
+  // ───────── 디딜 수 있는 윗면: 곤돌라 지붕과 역 지붕, 기둥의 가로대 ─────────
+  const cap = kit.piece((b) => hull(b, 0xffffff)), tops = pos.map((c, i) => ({ shape: cap, fixed: true, low: 2, high: 2.6, R: 3, ride: 2, i, belly: 1.9, get x() { return c.x; }, get z() { return c.z; }, sync: advance, root: { visible: true, scale: { x: 1, y: 1, z: 1 }, position: { get x() { return c.x; }, get y() { return c.y; }, get z() { return c.z; } }, rotation: { get y() { return c.d; } } } }));
+  stops.forEach((s, k) => tops.push({ root: far[k].m, fixed: true, x: s.x, z: s.z, R: 13, low: 4, box: 13, belly: 3.4, lid: true })); const beams = []; for (const p of posts) { const a = stops[p.leg], b = stops[p.leg + 1], l = Math.hypot(b.x - a.x, b.z - a.z), w = LANE + 0.55, nx = -(b.z - a.z) / l * w, nz = (b.x - a.x) / l * w; beams.push([p.x - nx, p.z - nz, p.x + nx, p.z + nz, p.y + 0.55]); }
+  /** 타고 있던 곤돌라의 지붕으로 올라간다 / 지붕에서 안으로 들어간다 */
+  function climb() { if (!on || g.sitting()) return; const i = cab; post({ a: 'top' }); quit(); sound.parkour('grab'); g.perch(tops[i], 0, 2.5, -0.55); }
+  const enter = (i) => { if (on || riders(i) >= SEATS) { if (!on) toast('이 곤돌라는 꽉 찼어요'); return; } if (!g.may('boat')) return; if (!MULTI) { aboard(i); return; } if (performance.now() - asked < 700) return; asked = performance.now(); post({ a: 'on', c: i }); };
+  const ROOF = ['🧗', '지붕 위로 올라가기', climb];
   advance(); for (let i = 0; i < CABS; i += 1) was[i] = pos[i].st;
-  return { /** 시네마틱 모드: 첫 곤돌라가 (x, z)를 d 쪽으로 지나는 때로 맞추고 태운다 */ film(x, z, d) { if (MULTI || on) return; let best = 0, m = 1e9; for (let p = 0; p < LAP; p += 0.2) { cabAt(0, p, pos[0]); const e = Math.hypot(pos[0].x - x, pos[0].z - z) + (Math.cos(pos[0].d - d) < 0 ? 1e6 : 0); if (e < m) { m = e; best = p; } } base = best - tick(); seen = -1; advance(); aboard(0); }, mark, resume(q) { if (MULTI && Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)) again = q; }, crew, pos, ground, push, tall, step, update, board, leave, quit, menu, label, bench, phase, get close() { return open() >= 0; }, get at() { return pos[Math.max(0, open())]; }, get on() { return on; }, get cab() { return cab; }, get deck() { return pos[cab].y; }, get lift() { return haze; }, get dry() { const k = nearStop(player.x, player.z), [x, z] = place(stops[k], (from(k) + to(k)) / 2, HALF - 0.55); return { x, z }; },
+  /** 곤돌라 지붕에 선 자리에서 역 지붕으로 오르는 길: 처마 바깥을 짚고 올라선다. 역이 아니면 null */
+  function eave(x, z) { const k = nearStop(x, z), s = stops[k], [u, v] = local(s, x, z), b = tops[CABS + k], e = v < 0 ? -1 : 1; if (Math.hypot(x - s.x, z - s.z) > 13 || Math.abs(v) > 4.6) return null; const [ex, ez] = place(s, u, e * 4.5), [tx, tz] = place(s, u, e * 3.4); return { b, ex, ez, tx, tz }; }
+  return { tops, beams, enter, eave, /** 시네마틱 모드: 첫 곤돌라가 (x, z)를 d 쪽으로 지나는 때로 맞추고 태운다 */ film(x, z, d) { if (MULTI || on) return; let best = 0, m = 1e9; for (let p = 0; p < LAP; p += 0.2) { cabAt(0, p, pos[0]); const e = Math.hypot(pos[0].x - x, pos[0].z - z) + (Math.cos(pos[0].d - d) < 0 ? 1e6 : 0); if (e < m) { m = e; best = p; } } base = best - tick(); seen = -1; advance(); aboard(0); }, mark, resume(q) { if (MULTI && Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)) again = q; }, crew, pos, ground, push, tall, step, update, board, leave, quit, menu, label, bench, phase, get close() { return open() >= 0; }, get at() { return pos[Math.max(0, open())]; }, get on() { return on; }, get cab() { return cab; }, get deck() { return pos[cab].y; }, get lift() { return haze; }, get dry() { const k = nearStop(player.x, player.z), [x, z] = place(stops[k], (from(k) + to(k)) / 2, HALF - 0.55); return { x, z }; },
     roofed: (x, z) => (on && Math.hypot(x - pos[cab].x, z - pos[cab].z) < 1.6) || (ground(x, z) > -90 && Math.abs(local(stops[nearStop(x, z)], x, z)[0]) < 6), palSeat() { const [x, y, z] = spot(cab, pal.x, pal.z); return { x, z, y }; }, marks: () => stops.map((s) => ({ x: s.x, z: s.z, name: s.name })), front: (name) => { const s = stops.find((q) => name.endsWith(q.name)); if (!s) return null; const [x, z] = place(s, 0, HALF - 0.55); return { x, z }; } };
 }

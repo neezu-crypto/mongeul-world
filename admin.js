@@ -1,6 +1,6 @@
 // 관리 화면만 여는 쪽. 월드의 자리를 차지하지 않는다. 서버가 관리자라고 확인하기 전에는 로그인 안내만 보인다.
-import { LOCAL, ROOM, SOCKET } from './where.js?v=227'; import { createVault } from './vault.js?v=227';
-import { settings } from './pause.js?v=227'; import { createDesk } from './desk.js?v=227'; import { prepare, testServer } from './login.js?v=227'; import { BYE } from './shared.js?v=227';
+import { LOCAL, ROOM, SOCKET } from './where.js?v=228'; import { createVault } from './vault.js?v=228';
+import { settings } from './pause.js?v=228'; import { createDesk } from './desk.js?v=228'; import { prepare, testServer } from './login.js?v=228'; import { BYE } from './shared.js?v=228';
 const $ = (id) => document.getElementById(id), state = (t) => { $('state').textContent = $('live').textContent = t; }; let ws = null, hi = null, again = 0, wait = 1500, desk = null, saving = null;
 const vault = ROOM ? null : createVault(async () => { const w = await hi?.(); return w?.token ? `Bearer ${w.token}` : w?.test ? `Test ${w.test}` : ''; }, () => { $('rescue').replaceChildren(); saving = null; wait = 1500; clearTimeout(again); again = setTimeout(open, 2500); });
 if (ROOM) { for (const h of document.querySelectorAll('h1')) h.textContent = h.closest('#gate') ? '개인 서버 관리' : `개인 서버 관리 · ${ROOM}`; document.title = '몽글월드 개인 서버 관리'; }

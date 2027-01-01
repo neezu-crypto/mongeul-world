@@ -1,8 +1,8 @@
 // 자전거: 제작대에서 만들어 땅 위를 달린다. 몽실이는 앞 바구니에 탄다. 앞이 -z, 바퀴가 닿는 땅이 y=0
-import { seaEdge } from './shared.js?v=227';
+import { seaEdge } from './shared.js?v=228';
 import * as THREE from './vendor/three.module.min.js';
-import { MULTI, store } from './save.js?v=227';
-import { bus } from './bus.js?v=227';
+import { MULTI, store } from './save.js?v=228';
+import { bus } from './bus.js?v=228';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:bike:v1', RIM = 0.36, AXLE = 0.58, V = 7.8, FAST = 11.4, REACH = 2.6, LIFT = 0.24;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI;
 
@@ -66,6 +66,9 @@ export function createBike(g) {
   function pack() { if (!near()) return false; if (!g.canHold('bike')) { toast('가방에 빈 칸이 하나 필요해요'); return false; } g.hold('bike', false); here = false; save(); post({ a: 'pack' }); sound.wood('place'); toast('🚲 자전거를 접어 가방에 넣었어요'); return true; }
   function ring() { if (!S.on || clock - ringAt < 0.6) return; ringAt = clock; sound.bike('bell'); post({ a: 'ring' }); const m = g.pal(); if (m) m.act('happy', 0.8); }
 
+  /** 난간이나 공중에서 꺼내 타고 그대로 달려 나간다. dir: 나아갈 쪽, go: 빠르기 */
+  function dash(dir, go) { if (!board(true)) return false; S.dir = dir; v = cl(go, 3, FAST); lx = null; return true; }
+
   /** 폴짝: 빠를수록 조금 더 높이. 뛰어오르는 빠르기를 돌려준다. 출발을 기다릴 때는 뛰지 않는다 */
   function hop() { if (!S.on || held) return 0; sound.jump('up'); const m = g.pal(); if (m) m.act('happy', 0.5); return 4.5 + 1.1 * cl(v / FAST); }
 
@@ -78,7 +81,7 @@ export function createBike(g) {
     v += (want - v) * (1 - Math.exp(-dt * ease)); if (!on && v < 0.35) v = 0; S.dir += w * dt; out.w = w; out.pedal = on && want > v * 0.8; out.vx = -Math.sin(S.dir) * v; out.vz = -Math.cos(S.dir) * v; return out;
   }
   const api = {
-    /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, hop, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
+    /** 갑자기 바뀐 빠르기 가운데 바퀴가 구르는 쪽만 잃는다 */ jolt(dx, dz) { v = Math.max(0, v - Math.max(0, dx * Math.sin(S.dir) + dz * Math.cos(S.dir))); lx = null; }, S, step, board, dash, /** 가방이나 밖에 내 자전거가 있는가 */ get has() { return here || g.count('bike') > 0; }, lend, hold: (k) => { held = k; }, get lent() { return !!lent; }, get own() { return here || g.count('bike') > 0; }, leave, pack, ring, hop, save, fleet, get on() { return S.on; }, get here() { return here; }, get speed() { return v; }, close: near, lift: LIFT,
     opts: () => (g.count('bike') && !S.on && !g.tied() && (g.high() || land(player.x, player.z)) ? [['🚲', '자전거 타기', () => board(true)]] : []), menu: () => ({ title: '🚲 내 자전거', note: '', opts: [['🚲', '타기', () => board()], ['🎒', '가방에 넣기', () => pack()]] }), marks: () => (lent?.here ? [{ icon: '🚲', x: lent.x, z: lent.z }] : here && !S.on ? [{ icon: '🚲', x: S.x, z: S.z }] : []),
     basket: () => { const q = mine?.root.position, y = q ? q.y : player.y, s = Math.sin(S.dir), c = Math.cos(S.dir), up = mine ? Math.sin(mine.root.rotation.x) * 0.64 : 0; return { x: player.x - s * 0.64, y: y + 0.76 + up, z: player.z - c * 0.64 }; },
     crew: {

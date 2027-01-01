@@ -1,10 +1,10 @@
 // 열기구: 북쪽 풀밭 한가운데에 하나. 여섯 명까지 탄다. 누구나 밧줄에 묶인 채 오르내릴 수 있고, 권한이 있는 사람은 밧줄을 풀고 몰 수 있다.
 //  조종하는 사람이 없을 때는 '언제 어디서 출발했는가'만 알면 누구나 같은 자리를 계산한다(shared.js airPos). 조종할 때만 자리와 속도를 보낸다
 import * as THREE from './vendor/three.module.min.js';
-import { PADS, VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=227';
-import { load, MULTI } from './save.js?v=227';
-import { AHEAD, bus } from './bus.js?v=227';
-import { BRACE, ELASTIC, MASS, crash, flung } from './laws.js?v=227';
+import { PADS, VOLC, AIR, airPos, seaEdge, seaClamp, MID, HALF } from './shared.js?v=228';
+import { load, MULTI } from './save.js?v=228';
+import { AHEAD, bus } from './bus.js?v=228';
+import { BRACE, ELASTIC, MASS, crash, flung } from './laws.js?v=228';
 const PI = Math.PI, TAU = PI * 2, FLOOR = 0.34, BX = 1.6, BZ = 1.25, MOUTH = 4.5, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SEATS = [[-0.95, -0.62], [0.95, -0.62], [0, -0.62], [-0.95, 0.62], [0.95, 0.62], [0, 0.62]];
 const SITES = [[AIR.x, AIR.z], [6, -166], [-3, -228]]; // 뒤의 자리는 첫 자리에 이미 내 집이나 물건이 있을 때만
@@ -67,7 +67,7 @@ export function createBalloon(g) {
   function advance(t) {
     if (t === seen) return; const dt = seen < 0 ? 0 : cl(t - seen, 0, 0.5); seen = t;
     if (!helm) { const [x, z, h] = want(), k = 1 - Math.exp(-dt / 0.4), ox = P.x, oz = P.z, oh = P.h; if (Math.hypot(x - P.x, z - P.z) > 30 || Math.abs(h - P.h) > 14) P = { x, z, h }; else { P.x += (x - P.x) * k; P.z += (z - P.z) * k; P.h += (h - P.h) * k; if (Math.abs(h - P.h) < 0.004) P.h = h; if (dt > 0) vel = [(P.x - ox) / dt, (P.z - oz) / dt, (P.h - oh) / dt]; } }
-    const k = calm ? 0 : cl((P.h - 0.5) / 12); pose.x = P.x + Math.sin(t * 0.31) * 0.45 * k; pose.z = P.z + Math.sin(t * 0.23 + 1) * 0.45 * k; pose.y = Y + P.h + Math.sin(t * 0.6) * 0.09 * k;
+    const k = calm ? 0 : cl((P.h - 0.5) / 12); pose.x = P.x + Math.sin(t * 0.31) * 0.45 * k; pose.z = P.z + Math.sin(t * 0.23 + 1) * 0.45 * k; pose.y = Y + P.h + Math.sin(t * 0.6) * 0.09 * k; root.position.set(pose.x, pose.y, pose.z);
   }
   /** 조종: 바람을 타듯 천천히 속도가 붙는다. 앞에 무엇이 있어도 스스로 피하지 않는다. 풍선은 스치고 바구니만 부딪친다 */
   let gear = 1; const setGear = (k) => { if (!helm || !AIR.GEARS[k]) return; gear = k; sound.gear(k); const [i, n, v] = AIR.GEARS[k]; toast(`${i} 최대 속도: ${n} (초당 ${v}m)`, 2600); };
@@ -122,6 +122,11 @@ export function createBalloon(g) {
   function drop() { const p = landing(); quit(); player.x = p.x; player.z = p.z; player.y = p.y ?? g.groundAt(p.x, p.z); player.vy = 0; player.onGround = true; const m = g.pal(); if (m) m.move(player); }
   function leave() { if (!on || !low()) return; const r = onRoof() ? { r: 1 } : {}; if (helm) free(true); post2({ a: 'off', ...r }); drop(); sound.boat('board'); }
   function fly(up) { if (!on || by >= 0 || helm) return; if (MULTI) post2({ a: up ? 'up' : 'down' }); else { go(up ? 'up' : 'home'); say(up ? 'up' : 'home'); } }
+  /** 디딜 수 있는 윗면: 부풀어 팽팽한 천. 가운데는 완만하고 가장자리로 갈수록 가팔라 미끄러진다 */
+  const top = { root, shape: bag, fixed: true, low: MOUTH + 7.4, R: 6.5, e: 0.45, ride: 0, i: 0, belly: MOUTH + 7, get x() { return pose.x; }, get z() { return pose.z; }, sync: advance };
+  function climb() { if (!on || helm) return; post2({ a: 'top' }); quit(); sound.parkour('climb'); g.perch(top, 0, high + 0.1, 0); }
+  /** 천 위에서 밧줄을 타고 바구니로 */
+  function enter() { if (on || !g.may('boat')) return; if (!MULTI) { aboard(2); return; } if (performance.now() - asked < 700) return; asked = performance.now(); post2({ a: 'on' }); }
   const say = (k) => { if (on) toast(k === 'up' ? '🎈 두둥실 떠올라요. 천천히 둘러보세요' : homeAt() ? '🎈 천천히 내려가요' : '🎈 바람을 타고 제자리로 돌아가요', 3600); };
   /** 조종간 잡기와 놓기. 하늘에서 놓으면 제자리로 돌아간다 */
   function take() { if (!on || helm || !g.can()) return; if (MULTI) post2({ a: 'helm' }); else grab(); }
@@ -156,9 +161,9 @@ export function createBalloon(g) {
     //  떠오르는 동안은 자주, 떠 있을 때는 가끔 불을 지핀다
     rising = vel[2] > 0.5 ? 1 : 0; if (!show) rising = 0; const air = !end || S.go === 'up'; burn = Math.max(0, burn - dt / 1.1); if (air && vel[2] > -0.6 && (H - (homeAt() ? 0 : flat(P.x, P.z)) > 0.6 || rising) && t > nextBurn) { nextBurn = t + (rising ? 2.4 : 8 + (t % 1) * 4); burn = 1; if (on) sound.air('burn'); else bus.hear(P.x, P.z, () => sound.air('burn'), 60); } else if (rising && nextBurn - t > 2.4) nextBurn = t;
     if (!arrived && end) { arrived = true; if (S.go === 'up') { if (on) toast('☁️ 구름 바로 아래까지 올라왔어요', 4200); } else if (S.go === 'come') { S = { ...S, go: 'stay' }; bus.hear(P.x, P.z, () => sound.air('land'), 60); if (g.pads.near(player.x, player.z, 14)) toast('🎈 열기구가 도착했어요', 3200); } else if (S.go === 'home') { if (on) { sound.air('land'); toast('🎈 땅에 사뿐히 내려왔어요', 3200); } else bus.hear(P.x, P.z, () => sound.air('land'), 40); } }
-    if (!on && (P.h - flat(P.x, P.z) < 2.1 || overRoof()) && Math.abs(player.x - P.x) < BX + 0.35 && Math.abs(player.z - P.z) < BZ + 0.35 && !g.away()) { const q = push(player.x, player.z, 0.4); player.x += (q[0] - player.x) * Math.min(1, dt * 8); player.z += (q[1] - player.z) * Math.min(1, dt * 8); } // 내려오는 바구니 밑에 서 있으면 옆으로 비켜 선다
+    if (!on && (P.h - flat(P.x, P.z) < 2.1 || overRoof()) && player.y < pose.y + 3 && Math.abs(player.x - P.x) < BX + 0.35 && Math.abs(player.z - P.z) < BZ + 0.35 && !g.away()) { const q = push(player.x, player.z, 0.4); player.x += (q[0] - player.x) * Math.min(1, dt * 8); player.z += (q[1] - player.z) * Math.min(1, dt * 8); } // 내려오는 바구니 밑에 서 있으면 옆으로 비켜 선다
     const tied = by < 0 && homeAt(); rope.visible = false;
-    if (!show) return; root.position.set(pose.x, pose.y, pose.z); const sw = calm ? 0 : cl(H / 12) * 0.012; root.rotation.set(Math.sin(t * 0.47) * sw + vel[1] * 0.006, 0, Math.sin(t * 0.39 + 2) * sw - vel[0] * 0.006);
+    if (!show) return; const sw = calm ? 0 : cl(H / 12) * 0.012; root.rotation.set(Math.sin(t * 0.47) * sw + vel[1] * 0.006, 0, Math.sin(t * 0.39 + 2) * sw - vel[0] * 0.006);
     const L = Math.max(0.001, pose.y - Y); rope.visible = tied && L > 0.3; rope.scale.y = L; rope.rotation.set(Math.atan2(pose.z - Z, L), 0, -Math.atan2(pose.x - X, L)); rope.material.color.copy(ropeC).multiply(g.tint()); const hi = H - flat(P.x, P.z); shade.visible = hi < 45; if (shade.visible) { shade.material.opacity = 0.4 * (1 - g.night() * 0.6) * (1 - cl(hi / 45)); lay(); }
     const n = g.night(), b = burn > 0 ? Math.min(1, burn * 2.2) : 0, fl = calm ? 1 : 0.88 + 0.12 * Math.sin(t * 31) * Math.sin(t * 17); flames.forEach((q, i) => { q.visible = b > 0.02; q.scale.set((i ? 0.55 : 1) * (0.7 + 0.3 * b), (i ? 0.62 : 1) * b * fl, (i ? 0.55 : 1) * (0.7 + 0.3 * b)); fire[i].opacity = 0.85 * b; }); const w = n * (0.42 + 0.4 * b * fl) + 0.07 * b; glow.visible = w > 0.01 && !ghost; warm.opacity = w;
     V.set(cam.x - pose.x, cam.y - pose.y - MOUTH - 6, cam.z - pose.z); fade(on && g.camDist() > 1.4 && Math.hypot(V.x, V.z) < 6.6 && Math.abs(V.y) < 7.4);
@@ -198,11 +203,11 @@ export function createBalloon(g) {
   const menu = () => {
     const m = g.palMenu(), l = low(), at = homeAt(), T = '🎈 열기구'; if (helm) return { title: T, note: `조종하는 중 · 최대 속도 ${AIR.GEARS[gear][1]}`, opts: [['💨', '최대 속도 바꾸기', () => setTimeout(() => g.openMenu({ title: '최대 속도', note: `지금은 ${AIR.GEARS[gear][1]}`, sel: gear, opts: AIR.GEARS.map(([i, n, v], k) => [i, `${n} (초당 ${v}m)`, () => setGear(k)]), ok: () => helm }))], ...(l ? [['🐾', '내리기', leave]] : []), ['✋', l ? '조종간 놓기' : '조종간 놓고 제자리로 돌아가기', () => free()]] };
     const own = by < 0 && g.can() ? [['🕹️', '조종하기', take]] : [], ride2 = by >= 0 ? [] : at ? [S.go === 'up' ? ['⬇️', '천천히 내려가기', () => fly(false)] : ['🎈', P.h > 0.4 ? '다시 떠오르기' : '하늘로 떠오르기', () => fly(true)]] : S.go === 'stay' ? [['🏡', '제자리로 돌아가기', () => fly(false)]] : [];
-    return { title: T, note: by >= 0 ? `${g.nameOf(by)} 님이 조종하는 중` : S.go === 'up' ? (arrived ? '구름 바로 아래' : '떠오르는 중') : l ? '' : at ? '내려가는 중' : '제자리로 돌아가는 중', opts: [...own, ...ride2, ...(l ? [['🐾', '내리기', leave]] : []), ...m] };
+    return { title: T, note: by >= 0 ? `${g.nameOf(by)} 님이 조종하는 중` : S.go === 'up' ? (arrived ? '구름 바로 아래' : '떠오르는 중') : l ? '' : at ? '내려가는 중' : '제자리로 돌아가는 중', opts: [...own, ...ride2, ...(l ? [['🐾', '내리기', leave]] : []), ['🧗', '풍선 위로 올라가기', climb], ...g.leapOpts(), ...m] };
   };
   const label = () => { const l = low(); if (helm) return l ? 'E · 🎈 내리기 · 조종간 놓기' : null; if (by >= 0) return l ? 'E · 🎈 내리기' : null; const c = g.can(); return l ? (homeAt() ? `E · 🎈 떠오르기${c ? ' · 조종하기' : ''} · 내리기` : `E · 🎈 ${c ? '조종하기 · ' : ''}내리기`) : arrived ? `E · 🎈 ${c ? '조종하기 · ' : ''}내려가기` : null; };
   update(0, 0);
   /** 바구니 턱에 붙어 바깥으로 가려는가 */
   const brink = (wx, wz) => { const n = Math.hypot(wx, wz); if (!on || helm || n < 0.5) return null; const a = wx / n, b = wz / n; return Math.abs(D.x + a * 0.2) > AIR.W || Math.abs(D.z + b * 0.2) > AIR.D ? [player.x + a * 1.1, player.z + b * 1.1] : null; };
-  return { hit: (dx, dz) => { if (!helm) return; vel[0] += dx; vel[1] += dz; felt(dx, dz); }, edge: brink, mount, offRim, rimSide, get rim() { return onRim(); }, get steady() { return on && !!rim && rim.t >= 1; }, x: X, z: Z, y: Y, root, at: pose, crew, call, get hail() { return hail(); }, step, update, push, board, leave, fly, quit, close, menu, mark, resume, go, take, free, setGear, get gear() { return gear; }, label, floor, D, get pos() { return P; }, get by() { return by; }, get vel() { return vel; }, get on() { return on; }, get helm() { return helm; }, get low() { return low(); }, get height() { return P.h; }, get deck() { return pose.y + FLOOR + (on ? lip(D.x, D.z) : 0); }, get lift() { return on ? cl(P.h / AIR.top) : 0; }, get far() { return !homeAt(); }, get dry() { return landing(); }, palSeat() { const [x, y, z] = spot(pal.x, pal.z); return { x, z, y }; }, front: { x: X, z: Z + BZ + 1.5 } };
+  return { top, enter, hit: (dx, dz) => { if (!helm) return; vel[0] += dx; vel[1] += dz; felt(dx, dz); }, edge: brink, mount, offRim, rimSide, get rim() { return onRim(); }, get steady() { return on && !!rim && rim.t >= 1; }, x: X, z: Z, y: Y, root, at: pose, crew, call, get hail() { return hail(); }, step, update, push, board, leave, fly, quit, close, menu, mark, resume, go, take, free, setGear, get gear() { return gear; }, label, floor, D, get pos() { return P; }, get by() { return by; }, get vel() { return vel; }, get on() { return on; }, get helm() { return helm; }, get low() { return low(); }, get height() { return P.h; }, get deck() { return pose.y + FLOOR + (on ? lip(D.x, D.z) : 0); }, get lift() { return on ? cl(P.h / AIR.top) : 0; }, get far() { return !homeAt(); }, get dry() { return landing(); }, palSeat() { const [x, y, z] = spot(pal.x, pal.z); return { x, z, y }; }, front: { x: X, z: Z + BZ + 1.5 } };
 }
