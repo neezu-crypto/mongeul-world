@@ -33,10 +33,12 @@ export const CLOUD_KEYS = ['journal', 'bag', 'intro-seen', 'fish', 'tent', 'mong
 /** 캐릭터 차림: 칸마다 고를 수 있는 수(0은 처음 모습). person.js의 SLOTS와 같아야 한다 */
 export const BODY_LOOK = [6, 9, 5, 10, 6, 5, 5, 6, 7, 8, 12, 6, 5, 12, 5, 12, 10, 12, 4, 4, 4, 12, 4, 12];
 /** 스트리머 전용 차림: 이름 → { 칸: [번호] }. 번호는 100부터라 모두의 가짓수가 늘어도 겹치지 않는다. 누가 주인인지는 서버만 안다(server/stars.js) */
-export const BODY_OWN = { onui: { 1: [100], 3: [100], 4: [100], 9: [100], 14: [100], 16: [100] } };
+export const BODY_OWN = { onui: { 1: [100], 3: [100], 4: [100], 9: [100], 14: [100], 16: [100] }, yuha: { 1: [101], 2: [101], 3: [101], 4: [101], 9: [101], 14: [101], 16: [101] } };
 const owned = (i, n, star) => (star === '*' ? Object.values(BODY_OWN) : Object.hasOwn(BODY_OWN, star || '') ? [BODY_OWN[star]] : []).some((o) => o[i]?.includes(n));
-/** star: 전용 차림까지 받아 줄 이름. '*'는 이미 서버가 가린 것을 그릴 때 */
-export const cleanBody = (v, star = '') => (Array.isArray(v) && v.length === BODY_LOOK.length && v.every((n, i) => Number.isInteger(n) && ((n >= 0 && n < BODY_LOOK[i]) || owned(i, n, star))) ? [...v] : null);
+/** 몽실이 모습: 피부색 칸에 200부터의 번호(털색). 로그인한 사람만 */
+export const PAL = 200, PALS = 8;
+/** pal: 몽실이 모습도 받아 줄지. star: 전용 차림까지 받아 줄 이름. '*'는 이미 서버가 가린 것을 그릴 때 */
+export const cleanBody = (v, star = '', pal = star === '*') => (Array.isArray(v) && v.length === BODY_LOOK.length && v.every((n, i) => Number.isInteger(n) && ((n >= 0 && n < BODY_LOOK[i]) || owned(i, n, star) || (pal && i === 0 && n >= PAL && n < PAL + PALS))) ? [...v] : null);
 /** 나무배 꾸밈새: 칸마다 고를 수 있는 수(0 포함). boatdeco.js와 같아야 한다 */
 export const BOAT_LOOK = [8, 5, 3, 3, 4], cleanLook = (v) => (Array.isArray(v) && v.length === BOAT_LOOK.length && v.every((n, i) => Number.isInteger(n) && n >= 0 && n < BOAT_LOOK[i]) ? [...v] : null);
 /** 권한을 나누는 유형. 로그인하지 않은 사람은 역할은 시청자이지만 권한은 따로 정한다 */

@@ -1,7 +1,7 @@
 // 자전거 경주의 바닥 안내 줄: 분필로 그은 듯한 점선이 길을 따라 다음 깃발까지 이어진다. 달리는 사람의 화면에만 그리고 서버는 쓰지 않는다.
 import * as THREE from './vendor/three.module.min.js';
-import { RACE } from './shared.js?v=228';
-import { PATHS } from './lands.js?v=228';
+import { RACE } from './shared.js?v=229';
+import { PATHS } from './lands.js?v=229';
 export const GAP = 2.3, LEN = 1.25, WIDE = 0.44, STEP = 0.5; const N = 72, CP = RACE.cps, cl = (v) => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const SHY = [[112.2, -137.5], [111.6, -138.2]]; // 줄이 지나는 길가의 나무
 /** 출발문에서 도착문까지 실제 길을 따라가는 선. 0.5m마다 한 점, marks는 깃발마다 몇 번째 점인가 */

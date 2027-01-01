@@ -1,13 +1,13 @@
 // 함께하기: 주소에 multi=1이 있을 때만 켜진다. 혼자 하기에는 아무 영향이 없다.
 //  내 자리는 남들이 어림하는 자리와 20cm 넘게 벌어질 때만 보낸다(곧게 걸으면 2초에 한 번). 받는 쪽은 속도로 이어 그리고, 어긋난 만큼은 0.12초에 걸쳐 맞춘다.
-import { SOCKET } from './where.js?v=228';
+import { SOCKET } from './where.js?v=229';
 import * as THREE from './vendor/three.module.min.js';
-import { createAngler } from './angler.js?v=228';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=228';
-import { createCompany } from './company.js?v=228';
-import { BYE, DAY, POSE, REPORT, ROLES, cleanBody } from './shared.js?v=228'; import { BARE, plainLook } from './person.js?v=228';
-import { drift } from './glider.js?v=228';
-import { settings } from './pause.js?v=228';
+import { createAngler } from './angler.js?v=229';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=229';
+import { createCompany } from './company.js?v=229';
+import { BYE, DAY, POSE, REPORT, ROLES, cleanBody } from './shared.js?v=229'; import { BARE, isPal, plainLook } from './person.js?v=229';
+import { drift } from './glider.js?v=229';
+import { settings } from './pause.js?v=229';
 export const CAPES = ['#8fc9bd', '#f2a9b4', '#a9bdf0', '#f3c97c', '#c3a9e6', '#9ccf8f', '#f0a583', '#88c8e6', '#d9b08c', '#b9bcc8'];
 const EMO = { wave: '👋', heart: '💗', laugh: '😄', wow: '😮' }, SEND = 100,  CALLS = 55000, SIT = 1, WALK = 2, IN = 4, AFLOAT = 8;
 const FACED = { arms: 1, swim: 1, float: 1 };
@@ -135,7 +135,8 @@ export function createNet(g) {
       q.mat.uniforms.uMap.value = look(q.id, mv ? (!back && FACED[mv[0]] ? `${mv[0]}f` : mv[0]) : low ? 'sit' : back ? 'back' : 'front');
       dummy.position.set(x, y + (mv && (a.f >> 4 === POSE.swim || a.f >> 4 === POSE.float) ? 0.38 : 0) + (f & WALK && !low ? Math.abs(Math.sin(q.bob)) * 0.07 : 0), z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1.4, 2.1, 2.1); dummy.updateMatrix(); q.mesh.setMatrixAt(0, dummy.matrix); q.mesh.instanceMatrix.needsUpdate = true;
       q.shade.setMatrixAt(0, g.layFlat(x, z, 0.62, Math.min(y, g.groundAt(x, z)))); q.shade.instanceMatrix.needsUpdate = true;
-      place(q.label, x, y + (low ? 1.85 : a.f >> 4 === POSE.swim || a.f >> 4 === POSE.float ? 2.55 : 2.25) + (q.fish?.p === 'show' ? 0.65 : 0), z, 0.3); if (q.emo && !pop(q.emo, q.emoAt, x, y + (low ? 2.3 : 2.75), z)) { drop(q.emo); q.emo = null; }
+      const aloft = a.f >> 4 === POSE.swim || a.f >> 4 === POSE.float, wee = !aloft && q.body && isPal(q.body) ? (low ? 0.2 : 0.5) : 0; // 몽실이는 키가 작아 이름표도 낮게
+      place(q.label, x, y + (low ? 1.85 : aloft ? 2.55 : 2.25) - wee + (q.fish?.p === 'show' ? 0.65 : 0), z, 0.3); if (q.emo && !pop(q.emo, q.emoAt, x, y + (low ? 2.3 : 2.75) - wee, z)) { drop(q.emo); q.emo = null; }
     }
     if (mine && !pop(mine.s, mine.at, player.x, player.y + 2.5, player.z)) { drop(mine.s); mine = null; }
   }

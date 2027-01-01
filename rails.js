@@ -1,5 +1,5 @@
 // 올라설 수 있는 난간과 울타리: 다리 · 등대 · 대저택 현관과 발코니 · 꽃밭. 네모난 장애물(앞마당 울타리, 전망대, 승강장)은 tops.js가 맡는다
-import { BRIDGES, along, bridgeY, onGate } from './shared.js?v=228';
+import { BRIDGES, along, bridgeY, onGate } from './shared.js?v=229';
 const HALF = 0.2 /* 디딜 수 있는 반폭 */, TAU = Math.PI * 2;
 
 /** g.tower(), g.gate(): 여는 다리가 닫혀 있는가. lines: [x0, z0, x1, z1, y] */

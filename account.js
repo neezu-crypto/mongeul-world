@@ -2,8 +2,8 @@
 //  팬페이지 등 같은 주소의 다른 서비스에서 이미 로그인했으면 저절로 이어진다. 계정 기록을 지운 사람은 다시 로그인을 누를 때까지 잇지 않는다.
 //  로그인하면 가방·도감·일기 등을 계정에도 보관한다: 바뀐 것이 있을 때만, 3분에 한 번까지. 사진은 보내지 않는다.
 //  서로 다른 두 기록이 만나면 저절로 합치거나 지우지 않고 어느 쪽을 쓸지 묻는다. 바뀌기 전 기록은 한 벌 남긴다.
-import { SERVER } from './where.js?v=228';
-import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=228'; import { prepare, session } from './login.js?v=228';
+import { SERVER } from './where.js?v=229';
+import { atStart, cloudData, cloudSum, applyCloud } from './save.js?v=229'; import { prepare, session } from './login.js?v=229';
 const LINK = 'fow:cloud:v1', BEFORE = 'fow:before:v1', GUEST = 'fow:guest:v1', SOLO = 'fow:solo:v1', SEEN = 'fow:seen:v1', GAP = 180000, $ = (id) => document.getElementById(id);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
 /** 로그인 없이 함께하기에 들어갈 때의 열쇠. 이 브라우저에만 있고 기록 파일에는 넣지 않는다 */
@@ -11,8 +11,8 @@ let once = ''; export function guestKey() { let k = read(GUEST) || once; if (typ
 const count = (d, k) => { try { const v = JSON.parse(d[`fow:${k}:v1`] || 'null'); return Array.isArray(v) ? v.reduce((n, q) => n + (q?.n || 0), 0) : v ? Object.keys(v).length : 0; } catch (_) { return 0; } };
 const about = (d) => `도감 ${count(d, 'journal')}가지 · 가방 ${count(d, 'bag')}개`, blank = (d) => !count(d, 'journal') && !count(d, 'bag');
 
-export function createAccount({ toast, playing = () => false, star = () => {} }) { // star(이름): 이 계정의 전용 캐릭터. 없으면 ''
-  let crown = null, cfg = null, kit = null, state = 'off', note = '', other = null, lastUp = 0, wait = GAP, working = null, boot = null, armed = '';
+export function createAccount({ toast, playing = () => false, star = () => {} }) { // star(이름, 로그인했는지): 이 계정의 전용 캐릭터. 없으면 '', 아직 모르면 null
+  let crown = null, seen = false, cfg = null, kit = null, state = 'off', note = '', other = null, lastUp = 0, wait = GAP, working = null, boot = null, armed = '';
   const asTest = new URL(location.href).searchParams.get('as')?.replace(/[^a-z0-9]/g, '').slice(0, 12) || '', link = () => read(LINK), setup = () => (cfg ||= (SERVER ? fetch(`${SERVER}/config.json`, { cache: 'no-store' }) : Promise.reject(new Error('none'))).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   const set = (s, n = '') => { state = s; note = n; draw(); };
   async function token() { const l = link(); if (l?.test) return `Test ${l.test}`; const t = await kit?.token(); return t ? `Bearer ${t}` : null; }
@@ -32,11 +32,11 @@ export function createAccount({ toast, playing = () => false, star = () => {} })
     if (!applyCloud(s.data)) { set('fail', '기록을 불러오지 못했어요. 지금 기록은 그대로예요.'); return false; } state = 'moving'; write(LINK, { ...link(), rev: s.rev, sum: cloudSum(s.data), at: s.at }); location.reload(); return true;
   }
   /** 로그인한 뒤 또는 게임을 켤 때: 양쪽을 견줘 할 일을 정한다. 화면을 새로 열게 되면 true */
-  async function meet(data, sure = false) { crown = null; const moved = await match(data, sure); if (!moved && crown !== null) star(crown); return moved; }
+  async function meet(data, sure = false) { crown = null; seen = false; const moved = await match(data, sure); if (!moved && seen) star(crown, true); return moved; }
   async function match(data, sure) {
     const s = await call('GET'); if (s.code !== 200) { set(s.code === 401 ? 'again' : 'fail'); return false; } let l = link(); if (!l) return false;
     if (l.who && l.who !== s.me && !sure && !s.rev && !blank(data)) { set('again', '전과 다른 계정으로 로그인돼 있어요. 로그인을 누르면 이 브라우저의 기록을 지금 계정에 보관해요.'); return false; }
-    if (typeof s.star === 'string') crown = s.star; if (l.who !== s.me) { l = { ...l, who: s.me, rev: -1, sum: '' }; write(LINK, l); } if (!s.rev) { await up(0); return false; }
+    seen = true; if (typeof s.star === 'string') crown = s.star; if (l.who !== s.me) { l = { ...l, who: s.me, rev: -1, sum: '' }; write(LINK, l); } if (!s.rev) { await up(0); return false; }
     const changed = cloudSum(data) !== l.sum; if (l.rev === s.rev) { if (changed) await up(); else set('on'); return false; }
     if (cloudSum(s.data) === cloudSum(data)) { write(LINK, { ...l, rev: s.rev, sum: cloudSum(data), at: s.at }); set('on'); return false; } if ((l.rev > 0 && !changed) || blank(data)) return take(s); clash(s); return false;
   }
@@ -52,8 +52,8 @@ export function createAccount({ toast, playing = () => false, star = () => {} })
     const c = await setup(); if (!c?.save) { set('none'); return; } const done = () => { write(SOLO, null); if (!link() || (asTest && c.test && link().test !== asTest)) write(LINK, { who: '', rev: -1, sum: '', ...(asTest && c.test ? { test: asTest } : {}) }); set('busy'); guard(solo(() => meet(cloudData(), true))).then((moved) => { if (!moved) then?.(); }); };
     if (asTest && c.test) { done(); return; } set('busy'); kit ||= await prepare().catch(() => null); if (!kit) { set(link() ? 'fail' : 'off', '로그인 창을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; } set(link() ? 'again' : 'off'); if (kit.ready()) done(); else kit.require(done);
   }
-  async function signOut() { set('busy'); await guard(solo(async () => { if (state !== 'ask' && other === null && link()?.rev >= 0 && cloudSum(cloudData()) !== link().sum) await up(); })); const test = link()?.test; write(LINK, null); other = null; if (!test) await kit?.out().catch(() => {}); star(''); set('off', '로그아웃했어요. 시리즈의 다른 서비스에서도 함께 로그아웃돼요. 기록은 이 브라우저에 그대로 있어요.'); }
-  async function erase() { set('busy'); const r = await solo(() => call('DELETE')).catch(() => ({ code: 0 })); if (r.code !== 200) { set('fail', '계정 기록을 지우지 못했어요. 잠시 뒤 다시 해 주세요.'); return; } write(LINK, null); write(SOLO, 1); other = null; star(''); set('off', '계정에 있던 기록을 지우고 보관을 껐어요. 이 브라우저의 기록은 그대로예요. 다시 보관하려면 로그인을 눌러 주세요.'); }
+  async function signOut() { set('busy'); await guard(solo(async () => { if (state !== 'ask' && other === null && link()?.rev >= 0 && cloudSum(cloudData()) !== link().sum) await up(); })); const test = link()?.test; write(LINK, null); other = null; if (!test) await kit?.out().catch(() => {}); star('', false); set('off', '로그아웃했어요. 시리즈의 다른 서비스에서도 함께 로그아웃돼요. 기록은 이 브라우저에 그대로 있어요.'); }
+  async function erase() { set('busy'); const r = await solo(() => call('DELETE')).catch(() => ({ code: 0 })); if (r.code !== 200) { set('fail', '계정 기록을 지우지 못했어요. 잠시 뒤 다시 해 주세요.'); return; } write(LINK, null); write(SOLO, 1); other = null; star('', false); set('off', '계정에 있던 기록을 지우고 보관을 껐어요. 이 브라우저의 기록은 그대로예요. 다시 보관하려면 로그인을 눌러 주세요.'); }
   function undo() { const b = read(BEFORE); if (!b?.data) return; const now = cloudData(); if (!write(BEFORE, { at: Date.now(), data: now }) || !applyCloud(b.data)) { set(state, '되돌리지 못했어요. 지금 기록은 그대로예요.'); return; } state = 'moving'; const l = link(); if (l) write(LINK, { ...l, sum: '' }); location.reload(); }
 
   // ── 어느 기록을 쓸지 묻는 창

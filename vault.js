@@ -1,6 +1,6 @@
 // 월드 보관하기: 관리 화면(admin.html)에서 월드를 파일로 받고, 받은 파일로 되돌린다. 월드가 멈췄을 때는 되살리는 칸이 된다.
 //  할 수 있는지는 서버가 다시 판정한다. 파일에는 계정 번호와 이름이 들어 있으므로 받는 사람에게 알린다.
-import { SERVER } from './where.js?v=228'; import { deskStyle } from './desk.js?v=228';
+import { SERVER } from './where.js?v=229'; import { deskStyle } from './desk.js?v=229';
 const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, o); e.append(...kids.filter(Boolean)); return e; }, small = (t) => el('small', { textContent: t });
 const WHY = { login: '로그인을 다시 확인해 주세요', desk: '운영자 계정만 할 수 있어요', file: '몽글월드에서 받은 파일이 아니에요', world: '월드 내용을 읽을 수 없어서 그대로 뒀어요', access: '파일 속 권한을 읽을 수 없어서 그대로 뒀어요', none: '그 여벌을 찾지 못했어요', big: '파일이 너무 커요', slow: '조금 뒤에 다시 해 주세요', busy: '이미 되돌리고 있어요' };
 const PART = { world: '월드', access: '권한', apply: '예전 신청', meter: '사용량 기록', warned: '알림 기록' }, when = (at) => new Date(at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
