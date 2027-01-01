@@ -1,7 +1,7 @@
 // 산책하는 사람의 그림. 앞·뒤·앉기·매달리기·헤엄·구르기·잠든 얼굴까지 같은 차림으로 그린다.
 //  차림은 고른 번호만 담은 배열이고, 0은 언제나 처음 모습. 칸마다의 수는 shared.js의 BODY_LOOK과 같아야 한다(서버가 그 범위를 검사한다)
-import { drawCharm } from './dolls.js?v=229';
-import { BODY_LOOK, PAL, PALS, cleanBody } from './shared.js?v=229';
+import { drawCharm } from './dolls.js?v=230';
+import { BODY_LOOK, PAL, PALS, cleanBody } from './shared.js?v=230';
 const PI = Math.PI, LINE = 'rgba(110,72,52,.55)';
 const HAIR = [['밤색', '#8a5f47'], ['검정', '#4a3f45'], ['진갈색', '#66463a'], ['밀색', '#e2b872'], ['주황', '#d98a55'], ['빨강', '#c25f52'], ['분홍', '#f0a3b6'], ['보라', '#a68bcf'], ['하늘', '#83b3d8'], ['은빛', '#d5d3dc']];
 const CLOTH = [['처음 색', null], ['딸기', '#e9806f'], ['복숭아', '#f6b79c'], ['레몬', '#f4d27c'], ['풀잎', '#97c48b'], ['민트', '#8fc9bd'], ['하늘', '#93bfe2'], ['남색', '#6b7fa8'], ['포도', '#b7a0dd'], ['분홍', '#f3adbd'], ['초콜릿', '#a37b62'], ['크림', '#fff3dc']];

@@ -1,11 +1,11 @@
 // 유람선: 선착장에 떠 있는 큰 배. 운전 권한이 있는 사람이 몰고, 다른 사람은 갑판을 걸어 다니며 함께 간다.
 //  좌표: 배의 앞이 -z, 물 높이가 y=0. 혼자 하기에서는 내가 선장이다
 import * as THREE from './vendor/three.module.min.js';
-import { LINER, depth, hull } from './hull.js?v=229';
-import { MULTI, store } from './save.js?v=229';
-import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=229';
-import { createFilm } from './film.js?v=229';
-import { BRACE, ELASTIC, MASS, STEP, calmDown, crash, flung, rebound, shove, speedOf } from './laws.js?v=229'; import { bump } from './hull.js?v=229'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=229';
+import { LINER, depth, hull } from './hull.js?v=230';
+import { MULTI, store } from './save.js?v=230';
+import { AHEAD, EASE, FAR, bus, settle, since } from './bus.js?v=230';
+import { createFilm } from './film.js?v=230';
+import { BRACE, ELASTIC, MASS, STEP, calmDown, crash, flung, rebound, shove, speedOf } from './laws.js?v=230'; import { bump } from './hull.js?v=230'; import { DOCKS, HOME_DOCK, SHIP, COME, comeAt, berth, onDock, seaEdge, seaClamp, MID, HALF } from './shared.js?v=230';
 const PI = Math.PI, TAU = PI * 2, KEY = 'fow:ship:v1', { L, W, TOP, GEARS } = SHIP, DECK = 1.05, CRUISE = 5.6, HELM = [0, -2.7], DRAFT = 0.85, REACH = 4.6;
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), turnTo = (a, b) => ((b - a + PI) % TAU + TAU) % TAU - PI, r2 = (v) => +v.toFixed(2);
 const wide = (z) => { const s = z / L; return s < 0 ? W * (1 - (-s) ** 2.8) + 0.06 : W * (1 - 0.14 * s * s); }, sheer = (z) => { const s = z / L; return DECK + (s < 0 ? 0.55 : 0.12) * Math.abs(s) ** 2.4; };
@@ -160,7 +160,7 @@ export function createShip(g) {
     if (on || !close() || !g.may('boat') || (drive && !g.may('ship'))) return false; if (come || Math.abs(S.v) > 3) { toast('배가 멈추면 탈 수 있어요'); return false; } wantHelm = !!drive; const [lx, lz] = walk(...inv(player.x, player.z)); if (!MULTI) { aboard(lx, lz); return true; }
     if (performance.now() - asked < 700) return false; asked = performance.now(); return post({ a: 'on', l: [r2(lx), r2(lz)] });
   }
-  function grab() { helm = true; halt(); if (!fits(S.x, S.z, S.dir)) { const q = nudge(S.x, S.z, S.dir, 4); if (q) { S.x = q[0]; S.z = q[1]; } } pen = 0; /* 예전에 겹친 채 서 있던 배를 떼어 놓는다 */ [D.x, D.z] = HELM; seat(); g.turnTo(S.dir); g.boarded(); sound.ship('toot'); toast('☸️ W 앞으로 · S 멈춤과 뒤로 · A·D 방향 · Shift 빠르게 · 1~4 최대 속도', 6000); }
+  function grab() { helm = true; halt(); if (!fits(S.x, S.z, S.dir)) { const q = nudge(S.x, S.z, S.dir, 4); if (q) { S.x = q[0]; S.z = q[1]; } } pen = 0; /* 예전에 겹친 채 서 있던 배를 떼어 놓는다 */ [D.x, D.z] = HELM; seat(); g.turnTo(S.dir); g.boarded(); sound.ship('toot'); toast('☸️ W 앞으로 · S 멈춤과 뒤로 · A·D 방향 · Shift 빠르게 · 1~4 최대 속도 · 바다 위 점선은 추천 뱃길', 6500); }
   function take() { if (!on || helm || !g.may('ship')) return false; if (S.by >= 0) { toast(`${g.nameOf(S.by)} 님이 운전하고 있어요`); return false; } if (!MULTI) { grab(); return true; } return post({ a: 'helm' }); }
   function free() { if (!helm) return false; halt(); helm = false; rud = 0; if (MULTI) { S.v = S.w = 0; base = null; S.by = -1; post({ a: 'free', c: [r2(S.x), r2(S.z), +S.dir.toFixed(3)] }); } save(); g.boarded(); sound.wood('place'); return true; }
   function off(q, k) { if (helm) free(); on = false; last = null; post({ a: 'off', ...(k >= 0 ? { k } : {}) }); land(q); }
@@ -188,8 +188,9 @@ export function createShip(g) {
   // ───────── 자동항해 ─────────
   //  4m 칸으로 나눈 바다에서 뭍과 얕은 곳을 넉넉히 피하는 길을 찾는다. 바다 지도는 처음 쓸 때 한 번만 만든다
   const CS = 4, NN = Math.floor(HALF * 2 / CS), cx = (v) => Math.max(0, Math.min(NN - 1, Math.floor((v - MID + HALF) / CS))), mid = (i) => (i + 0.5) * CS + MID - HALF; let sea = null, auto = null;
+  let draft = null, row = 0; /** 지도를 몇 줄씩 나눠 그린다(멈칫하지 않게). 다 그렸으면 true */ function survey(n) { if (sea) return true; draft ||= new Float32Array(NN * NN); for (const e = Math.min(NN, row + n); row < e; row += 1) for (let i = 0; i < NN; i += 1) draft[row * NN + i] = wet(mid(i), mid(row), true) ? 99 : 0; return row >= NN; }
   function chart() {
-    if (sea) return sea; sea = new Float32Array(NN * NN); for (let j = 0; j < NN; j += 1) for (let i = 0; i < NN; i += 1) sea[j * NN + i] = wet(mid(i), mid(j), true) ? 99 : 0;
+    if (sea) return sea; survey(NN); sea = draft; draft = null;
     const go = (i, j, L) => { let v = sea[j * NN + i]; if (!v) return; for (const [a, b, d] of L) { const x = i + a, y = j + b; v = Math.min(v, x < 0 || y < 0 || x >= NN || y >= NN ? CS / 2 : (sea[y * NN + x] || -CS / 2) + d * CS); } sea[j * NN + i] = v; }, D2 = 1.414;
     for (let j = 0; j < NN; j += 1) for (let i = 0; i < NN; i += 1) go(i, j, [[-1, 0, 1], [0, -1, 1], [-1, -1, D2], [1, -1, D2]]); for (let j = NN - 1; j >= 0; j -= 1) for (let i = NN - 1; i >= 0; i -= 1) go(i, j, [[1, 0, 1], [0, 1, 1], [1, 1, D2], [-1, 1, D2]]); return sea;
   }
@@ -208,8 +209,10 @@ export function createShip(g) {
   /** 갈 곳: { k } 선착장 번호 또는 { x, z, name } */
   function plan(to) {
     if (to.k === undefined) { const q = seek(S.x, S.z, to.x, to.z); return q && { pts: q.R.slice(1).length ? q.R.slice(1) : q.R, dock: null }; }
-    const b = berth(to.k); let best = null; for (const d of [b.d, b.d + PI]) { const fx = -Math.sin(d), fz = -Math.cos(d); let ok = fits(b.x, b.z, d); for (let u = 3; u <= 26 && ok; u += 1.5) ok = fits(b.x - fx * u, b.z - fz * u, d); if (!ok) continue; const q = seek(S.x, S.z, b.x - fx * 28, b.z - fz * 28, 14); if (q && (!best || q.len < best.len)) best = { len: q.len, pts: [...q.R.slice(1), [b.x - fx * 20, b.z - fz * 20], [b.x, b.z]], dock: { x: b.x, z: b.z, d } }; } return best;
+    let best = null; for (const [o, p, r, d] of mouths(to.k)) { const q = seek(S.x, S.z, ...r, 14); if (q && (!best || q.len < best.len)) best = { len: q.len, pts: [...q.R.slice(1), p, o], dock: { x: o[0], z: o[1], d } }; } return best;
   }
+  /** 선착장에 드나들 수 있는 쪽마다 [댄 자리, 20m 앞, 28m 앞, 뱃머리 방향] */
+  function mouths(k) { const b = berth(k), L = []; for (const d of [b.d, b.d + PI]) { const fx = -Math.sin(d), fz = -Math.cos(d), to = (u) => [b.x - fx * u, b.z - fz * u]; let ok = fits(b.x, b.z, d); for (let u = 3; u <= 26 && ok; u += 1.5) ok = fits(...to(u), d); if (ok) L.push([to(0), to(20), to(28), d]); } return L; }
   function sail(to) { if (!helm) return false; const q = plan(to); if (!q) { toast('🧭 그곳까지 배로 갈 수 있는 길을 찾지 못했어요'); return false; } auto = { ...q, to, name: to.k === undefined ? to.name : DOCKS[to.k].name, i: 0, slow: 0, back: 0, tries: 0, near: 1e9 }; sound.ship('toot'); toast(`🧭 ${auto.name}까지 스스로 가요. 이동 키를 누르면 직접 운전해요`, 5000); return true; }
   function halt(say) { if (!auto) return; auto = null; pace = 0; if (say) toast(say, 3600); }
   // ───────── 부딪침: 바뀐 빠르기는 배와 탄 사람이 식대로 나눠 갖는다 ─────────
@@ -250,7 +253,7 @@ export function createShip(g) {
     return [1, cl(-e * 1.7, -1, 1)];
   }
   /** 여는 다리 앞에서 기다리는 중인가 */
-  const waits = () => { const q = g.gate(); return q.want({ x: S.x, z: S.z, d: S.dir, v: S.v }) && q.k() < 0.95; };
+  const waits = () => { const q = g.gate(); return q.want({ x: S.x, z: S.z, d: S.dir, v: S.v }) && q.gap() < W + 1.2; };
   function drive(dt, t, ahead, side, fast) {
     if (reel > 0 && dt > 0) { reel -= dt; if (reel <= 0 && auto) { const q = plan(auto.to); if (q) Object.assign(auto, q, { i: 0, near: 1e9, slow: 0, back: 0 }); } } if (dt > 0) meet();
     if (auto) { if (Math.abs(ahead) > 0.1 || Math.abs(side) > 0.1) halt('☸️ 직접 운전해요'); else [ahead, side] = reel > 0 ? [0, 0] : pilot(dt); } const soft = !!auto && !(reel > 0); // 스스로 살피는 것은 자동항해뿐이다. 직접 몰 때는 도와주지 않는다
@@ -350,5 +353,5 @@ export function createShip(g) {
   const menu = () => ({ title: '🚢 유람선', note: S.by >= 0 ? `${g.nameOf(S.by)} 님이 운전하는 중` : '', opts: [...(S.by < 0 && g.can() ? [['☸️', '타서 운전하기', () => board(true)]] : []), ['🚢', '유람선에 타기', () => board()]] });
   update(0, 0);
   const rails = [-1, 1].map((s) => ZS.filter((_, i) => i % 2 === 0).map((z) => [s * (wide(z) - 0.02), sheer(z) + RAIL + 0.02, z]));
-  return { film() { if (MULTI) return; wantHelm = true; aboard(...HELM, true); }, waits, rails, edge, mount, offRim, rimSide, get rim() { return on && !!(rim || lad); }, get steady() { return on && !!rim && rim.t >= 1; }, climb, get high() { return on && footUp() > HIGH; }, get spilt() { return on && spilt; }, /** 이 자리에 내려앉을 윗면(세상 높이) */ topAt(x, z, y) { const [a, b] = inv(x, z), h = crown(a, b); return h > 0 && y >= deckY() + h - STEP ? deckY() + h : deckY(); }, under, deckY, get moving() { return speedOf(S); }, hit: (dx, dz, x = S.x, z = S.z) => { shove(S, dx, dz, cl(x - S.x, -L, L), cl(z - S.z, -L, L), L, MIN, TOP); felt(dx, dz); if (auto) reel = Math.max(reel, 1.5); }, get mine() { return helm || (!MULTI && !come); }, meet, get reel() { return reel; }, dropIn() { const q = inv(player.x, player.z), f = footUp(), [lx, lz] = f > HIGH && Math.abs(f - crown(...q)) < 1 ? q : walk(...q); wantHelm = false; if (!MULTI) { aboard(lx, lz); return; } asked = performance.now(); post({ a: 'on', l: [r2(lx), r2(lz)] }); }, setGear, get gear() { return gear; }, sail, get auto() { return auto; }, get route() { return auto ? auto.pts.slice(auto.i) : null; }, S, D, crew, quitDeck, hop, root, ground, fits, glass, roofed, landing, close, board, take, free, leave, home, call, horn, step, update, menu, deckOpts, exits, dockNear, dockSpot, save, inv, at, get on() { return on; }, get helm() { return helm; }, get deck() { if (!on) return deckY(); if (lad) return deckY() + lad.y; const h = rim ? -1 : tread(D.x, D.z, footUp()); return deckY() + (h > 0 ? h : lip(D.x, D.z)); }, get dry() { return shore(); }, mark, resume, get speed() { return S.v; }, get coming() { return come; }, get away() { const k = dockNear(); return k >= 0 && !come && gap() > 12 ? k : -1; }, palSeat() { const [x, z] = at(pal.x, pal.z); return { x, z, y: deckY() - 0.02 }; } };
+  return { film() { if (MULTI) return; wantHelm = true; aboard(...HELM, true); }, waits, seek, room, sea: { docks: DOCKS.length, survey, mouths, seek, room }, rails, edge, mount, offRim, rimSide, get rim() { return on && !!(rim || lad); }, get steady() { return on && !!rim && rim.t >= 1; }, climb, get high() { return on && footUp() > HIGH; }, get spilt() { return on && spilt; }, /** 이 자리에 내려앉을 윗면(세상 높이) */ topAt(x, z, y) { const [a, b] = inv(x, z), h = crown(a, b); return h > 0 && y >= deckY() + h - STEP ? deckY() + h : deckY(); }, under, deckY, get moving() { return speedOf(S); }, hit: (dx, dz, x = S.x, z = S.z) => { shove(S, dx, dz, cl(x - S.x, -L, L), cl(z - S.z, -L, L), L, MIN, TOP); felt(dx, dz); if (auto) reel = Math.max(reel, 1.5); }, get mine() { return helm || (!MULTI && !come); }, meet, get reel() { return reel; }, dropIn() { const q = inv(player.x, player.z), f = footUp(), [lx, lz] = f > HIGH && Math.abs(f - crown(...q)) < 1 ? q : walk(...q); wantHelm = false; if (!MULTI) { aboard(lx, lz); return; } asked = performance.now(); post({ a: 'on', l: [r2(lx), r2(lz)] }); }, setGear, get gear() { return gear; }, sail, get auto() { return auto; }, get route() { return auto ? auto.pts.slice(auto.i) : null; }, S, D, crew, quitDeck, hop, root, ground, fits, glass, roofed, landing, close, board, take, free, leave, home, call, horn, step, update, menu, deckOpts, exits, dockNear, dockSpot, save, inv, at, get on() { return on; }, get helm() { return helm; }, get deck() { if (!on) return deckY(); if (lad) return deckY() + lad.y; const h = rim ? -1 : tread(D.x, D.z, footUp()); return deckY() + (h > 0 ? h : lip(D.x, D.z)); }, get dry() { return shore(); }, mark, resume, get speed() { return S.v; }, get coming() { return come; }, get away() { const k = dockNear(); return k >= 0 && !come && gap() > 12 ? k : -1; }, palSeat() { const [x, z] = at(pal.x, pal.z); return { x, z, y: deckY() - 0.02 }; } };
 }

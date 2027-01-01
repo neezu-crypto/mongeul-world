@@ -1,8 +1,8 @@
 // 갈림길 이정표, 시냇물과 바다의 나무다리, 여는 다리, 바람 언덕의 풍차, 단풍 언덕의 바다 전망대
 import * as THREE from './vendor/three.module.min.js';
-import { BRIDGES, GATE, MILL, SIGNS, VIEW, along, bridgeY, onGate, spotted } from './shared.js?v=229';
-import { FREE, SHOVE, WARN, createGate } from './gate.js?v=229';
-import { bus } from './bus.js?v=229';
+import { BRIDGES, GATE, MILL, SIGNS, VIEW, along, bridgeY, onGate, spotted } from './shared.js?v=230';
+import { SHOVE, WARN, createGate, lean } from './gate.js?v=230';
+import { bus } from './bus.js?v=230';
 const PI = Math.PI, WOOD = 0xc98f5e, DARK = 0x8b5b40, RED = 0xe0796b;
 export function createSights(g) {
   const { scene, kit, heightAt, waterY, player, sound, toast, calm, solids } = g, far = [], faces = [], add = (m, x, z, r, reach = 0) => { scene.add(m); far.push({ m, x, z, r, reach }); return m; };
@@ -36,8 +36,8 @@ export function createSights(g) {
   const gate = createGate(() => performance.now()); let seen = 'idle', down = 0, chime = 0, tick = 0, pushed = false;
   /** 걸어서 건널 수 있는 다리 높이: 들린 가운데는 빈 자리 */
   const floor = (x, z) => (gate.s !== 'idle' && gate.s !== 'warn' && onGate(x, z) ? -99 : bridgeY(x, z));
-  /** 유람선을 막는 다리. all이면 열리는 자리는 길로 친다(자동항해 지도) */
-  const bars = (x, z, all = false) => { if (bridgeY(x, z, 0.4) < -90) return false; const [u, s] = along(GATE.q, x, z); return !(Math.abs(u - GATE.q.len / 2) < GATE.half - 0.35 && Math.abs(s) < 3 && (all || gate.k() > FREE)); };
+  /** 유람선을 막는 다리: 들린 만큼 열린 자리는 지나간다. all이면 열리는 자리는 길로 친다(자동항해 지도) */
+  const bars = (x, z, all = false) => { if (bridgeY(x, z, 0.4) < -90) return false; const [u, s] = along(GATE.q, x, z); return !(Math.abs(u - GATE.q.len / 2) < (all ? GATE.half - 0.35 : gate.gap()) && Math.abs(s) < 3); };
   /** 차단봉이 내려온 동안에는 가운데로 들어서지 못한다 */
   function push(x, z) { if (gate.s === 'idle' || !onGate(x, z, 1.2) || (gate.s === 'warn' && onGate(player.x, player.z, 0.4))) return [x, z]; const [u, s] = along(GATE.q, x, z), v = GATE.q.len / 2 + (u < GATE.q.len / 2 ? -1 : 1) * (GATE.half + 1.2); return [GATE.q.x + GATE.q.dx * v - GATE.q.dz * s, GATE.q.z + GATE.q.dz * v + GATE.q.dx * s]; }
   function gateStep(dt, t) {
@@ -47,7 +47,7 @@ export function createSights(g) {
     const to = s === 'idle' ? 0 : 1; down += Math.sign(to - down) * Math.min(Math.abs(to - down), dt / (WARN / 1000 * 0.8));
     //  가운데에 남아 있는 사람: 잠시 뒤 가까운 끝으로 걸려 나온다
     if (!g.riding() && s !== 'idle' && onGate(player.x, player.z, 0.55) && (s !== 'warn' || performance.now() - gate.at > SHOVE)) { const q = GATE.q, [u, e] = along(q, player.x, player.z), side = u < q.len / 2 ? -1 : 1, end = q.len / 2 + side * (GATE.half + 1.4), v = s === 'warn' ? u + side * Math.min(Math.abs(end - u), 2.4 * dt) : end; player.x = q.x + q.dx * v - q.dz * e; player.z = q.z + q.dz * v + q.dx * e; if (!pushed) { pushed = true; toast('🔔 다리가 열려서 끝으로 옮겨 드릴게요', 3200); } }
-    if (!G) return; const e = k * k * (3 - 2 * k), jog = !calm && k > 0 && k < 1 ? Math.sin(t * 23) * 0.004 : 0; for (const m of G.leaves) m.rotation.x = -(e * 1.24 + jog); for (const a of G.arms) a.rotation.z = (1 - down * down * (3 - 2 * down)) * 1.45; for (const b of G.bells) b.rotation.z = chime > 0 && !calm ? Math.sin(t * 13) * 0.4 : 0;
+    if (!G) return; const e = lean(k), jog = !calm && k > 0 && k < 1 ? Math.sin(t * 23) * 0.004 : 0; for (const m of G.leaves) m.rotation.x = -(e + jog); for (const a of G.arms) a.rotation.z = (1 - down * down * (3 - 2 * down)) * 1.45; for (const b of G.bells) b.rotation.z = chime > 0 && !calm ? Math.sin(t * 13) * 0.4 : 0;
   }
   // ───────── 풍차와 바다 전망대 ─────────
   let blade = 0, high = -99; for (let a = 0; a < 6.2; a += 0.4) high = Math.max(high, heightAt(MILL.x + Math.sin(a) * 2.9, MILL.z + Math.cos(a) * 2.9)); const mill = kit.make('windmill'); mill.show(4); mill.root.scale.setScalar(1.15); mill.root.position.set(MILL.x, high + 0.06, MILL.z); mill.root.rotation.y = -0.5; add(mill.root, MILL.x, MILL.z, 9, 60); solids.push({ x: MILL.x, z: MILL.z, c: 1, s: 0, hx: 0, hz: 0, r: 2.95, top: high + 8.5 });
